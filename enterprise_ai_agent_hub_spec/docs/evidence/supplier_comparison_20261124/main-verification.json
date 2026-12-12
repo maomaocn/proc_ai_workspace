@@ -1,0 +1,59 @@
+{
+  "request_id": "b58ac7aa-9f29-4b54-a7e4-983b0150eeea",
+  "report_id": "7dc8300f-be53-4887-aa6e-52fb3216e7fd",
+  "report_version": 5,
+  "provider": "OLLAMA",
+  "mode": "ONLINE",
+  "status": "DRAFT",
+  "report_file": "/Users/robert/Desktop/github_project/proc_ai_workspace/output/test-data/采购分析报告_三家供应商评分_v5_20261124.md",
+  "url": "http://127.0.0.1:5174/procurements/b58ac7aa-9f29-4b54-a7e4-983b0150eeea",
+  "document_count": 8,
+  "chunk_count": 13,
+  "supplier_count": 4,
+  "shortlisted_count": 3,
+  "ranking": [
+    {
+      "name": "TEST优选办公设备（虚构）",
+      "total_score": "91.46",
+      "rank": 1,
+      "shortlisted": true,
+      "comparison_status": "符合记载条件",
+      "executable": false
+    },
+    {
+      "name": "TEST稳供设备（虚构）",
+      "total_score": "74.00",
+      "rank": 2,
+      "shortlisted": true,
+      "comparison_status": "符合记载条件",
+      "executable": false
+    },
+    {
+      "name": "TEST低价限量设备（虚构）",
+      "total_score": "50.00",
+      "rank": 3,
+      "shortlisted": true,
+      "comparison_status": "待补齐条件",
+      "executable": false
+    },
+    {
+      "name": "TEST超预算设备（虚构）",
+      "total_score": "50.00",
+      "rank": 4,
+      "shortlisted": false,
+      "comparison_status": "待补齐条件",
+      "executable": false
+    }
+  ],
+  "warnings": [],
+  "blockers": [
+    "没有来源有效、库存充足且预算内的真实报价。请由采购员登记核对后的报价，再重新生成分析报告。",
+    "入围供应商尚无满足本次预算、数量及来源条件的已登记报价，请核对登记后重新分析。"
+  ],
+  "sha256": "f38b5778adc971e486d1bc32174b009b92ad930f2d8a866acc224598da615ea6",
+  "browserVerified": true,
+  "scoreAndBasisConsistent": true,
+  "sourceLinkOpened": true,
+  "mobileNoOverflow": true,
+  "pageErrors": []
+}

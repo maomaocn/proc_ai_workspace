@@ -1,0 +1,33 @@
+{
+  "date": "2026-11-24",
+  "environment": "isolated PostgreSQL codex_proc_paging_20261124, Mock models, production frontend build and headless Chrome",
+  "frontendTests": 106,
+  "backendRelatedTests": 10,
+  "checks": [
+    "真实服务端分页：首尾页、每页条数、总数及范围、筛选保留、空结果、越界页修正",
+    "从详情返回及刷新后保留页码和筛选条件",
+    "分页请求失败保留原页并可重试",
+    "账号位于右上角，桌面和390px视口滚动后坐标不变；侧栏不再显示账号",
+    "移动分页无横向溢出，采购助手输入框没有被固定头部挤出视口",
+    "新位置退出登录成功"
+  ],
+  "pageErrors": [],
+  "realProcurementsWritten": false,
+  "runningServices": [
+    {
+      "origin": "http://127.0.0.1:5173",
+      "serverPagination": "passed",
+      "pageSizeChange": "passed",
+      "accountFixedAfterScroll": "passed",
+      "pageErrors": []
+    },
+    {
+      "origin": "http://127.0.0.1:5174",
+      "serverPagination": "passed",
+      "pageSizeChange": "passed",
+      "accountFixedAfterScroll": "passed",
+      "pageErrors": []
+    }
+  ],
+  "temporaryDatabaseRemoved": true
+}

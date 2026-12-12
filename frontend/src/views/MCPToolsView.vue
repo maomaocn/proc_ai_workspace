@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { displayStatus } from "../ui/labels"
 import { CheckCircle2, Play, RefreshCw, Server, ShieldCheck, Wrench } from "@lucide/vue"
 import { computed, onMounted, ref, watch } from "vue"
 import { useRoute, useRouter } from "vue-router"
@@ -103,7 +104,7 @@ onMounted(load)
     </div>
     <template v-else>
       <section class="mcp-server-strip">
-        <Server :size="22" /><div><small>SERVER</small><strong>{{ servers[0]?.name || "未配置" }}</strong><span>{{ servers[0]?.transport.toUpperCase() }} · SDK {{ servers[0]?.version || "未知" }}</span></div><span :class="['status-badge', servers[0]?.health_status.toLowerCase()]">{{ servers[0]?.health_status }}</span><span>{{ servers[0]?.tool_count || 0 }} TOOLS</span>
+        <Server :size="22" /><div><small>SERVER</small><strong>{{ servers[0]?.name || "未配置" }}</strong><span>{{ servers[0]?.transport.toUpperCase() }} · SDK {{ servers[0]?.version || "未知" }}</span></div><span :class="['status-badge', servers[0]?.health_status.toLowerCase()]">{{ displayStatus(servers[0]?.health_status) }}</span><span>{{ servers[0]?.tool_count || 0 }} TOOLS</span>
       </section>
       <div class="tool-center-layout">
         <section class="tool-catalog">

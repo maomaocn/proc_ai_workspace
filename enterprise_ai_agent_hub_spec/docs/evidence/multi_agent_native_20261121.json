@@ -1,0 +1,93 @@
+{
+  "api": "http://127.0.0.1:8008",
+  "events": [
+    {
+      "arrival_s": 0.0375,
+      "status": "PENDING",
+      "agent": "QUEUED",
+      "completed": 0
+    },
+    {
+      "arrival_s": 1.0748,
+      "status": "RUNNING",
+      "agent": "requirements_agent",
+      "completed": 0
+    },
+    {
+      "arrival_s": 11.2797,
+      "status": "RUNNING",
+      "agent": "supplier_agent",
+      "completed": 1
+    },
+    {
+      "arrival_s": 25.5611,
+      "status": "RUNNING",
+      "agent": "price_agent",
+      "completed": 2
+    },
+    {
+      "arrival_s": 43.9981,
+      "status": "RUNNING",
+      "agent": "risk_agent",
+      "completed": 3
+    },
+    {
+      "arrival_s": 74.6484,
+      "status": "RUNNING",
+      "agent": "report_agent",
+      "completed": 4
+    },
+    {
+      "arrival_s": 94.0421,
+      "status": "READY",
+      "agent": "COMPLETED",
+      "completed": 5
+    }
+  ],
+  "approval": [
+    {
+      "stage": 1,
+      "status": "PENDING_APPROVAL"
+    },
+    {
+      "stage": 2,
+      "status": "APPROVED"
+    }
+  ],
+  "request_id": "7c6bc91d-23a6-4da6-a355-79ea5829572f",
+  "enqueue_s": 0.027,
+  "analysis_id": "293807f6-0c58-4269-bae5-eab31e5f82f7",
+  "model": "qwen2.5:7b",
+  "report_sha256": "c5ed22117fac6e0c94ab0b4ca7a05363302b7635083d5a0d195de514524044da",
+  "risk_level": "MEDIUM",
+  "steps": [
+    {
+      "node_name": "requirements_agent",
+      "status": "SUCCEEDED",
+      "duration_ms": 10190
+    },
+    {
+      "node_name": "supplier_agent",
+      "status": "SUCCEEDED",
+      "duration_ms": 14575
+    },
+    {
+      "node_name": "price_agent",
+      "status": "SUCCEEDED",
+      "duration_ms": 18329
+    },
+    {
+      "node_name": "risk_agent",
+      "status": "SUCCEEDED",
+      "duration_ms": 30580
+    },
+    {
+      "node_name": "report_agent",
+      "status": "SUCCEEDED",
+      "duration_ms": 19178
+    }
+  ],
+  "tool_call_count": 5,
+  "export_verified": true,
+  "total_s": 94.3365
+}

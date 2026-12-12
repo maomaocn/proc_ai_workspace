@@ -8,12 +8,13 @@ from sqlalchemy.orm import selectinload
 from app.core.security import hash_password
 from app.db.session import SessionFactory
 from app.models.approval import ApprovalRule, MCPServerRecord, ToolPolicy
-from app.models.identity import Department, User, UserRole
+from app.models.identity import Department, User
 from app.models.knowledge import KnowledgeACL, KnowledgeCollection
 from app.models.procurement import InventoryItem, Supplier, SupplierQuote
 
 DEMO_PASSWORD = "DemoPass123!"
 DEMO_USERS = {
+    "superadmin": ("信息技术部", {"SUPER_ADMIN"}),
     "employee": ("研发部", {"EMPLOYEE"}),
     "manager": ("研发部", {"EMPLOYEE", "APPROVER"}),
     "approver": ("财务部", {"EMPLOYEE", "APPROVER"}),
@@ -49,6 +50,8 @@ async def seed_demo_data() -> None:
     async with SessionFactory() as session:
         departments: dict[str, Department] = {}
         users: dict[str, User] = {}
+        new_employee_ids = []
+        initial_role_memberships = []
         for department_name in sorted({item[0] for item in DEMO_USERS.values()}):
             department = await session.scalar(
                 select(Department).where(Department.name == department_name)
@@ -63,28 +66,78 @@ async def seed_demo_data() -> None:
             user = await session.scalar(
                 select(User)
                 .where(User.username == username)
+                .execution_options(include_deleted=True)
                 .options(selectinload(User.role_assignments))
             )
             if user is None:
                 user = User(
                     username=username,
+                    account_type="super_admin"
+                    if "SUPER_ADMIN" in roles
+                    else ("admin" if roles & {"ADMIN", "TECH_ADMIN"} else "employee"),
                     password_hash=hash_password(DEMO_PASSWORD),
                     department=departments[department_name],
                     role_assignments=[],
                 )
                 session.add(user)
                 await session.flush()
-                existing_roles: set[str] = set()
-            else:
-                existing_roles = user.roles
-            for role in sorted(roles - existing_roles):
-                user.role_assignments.append(UserRole(role=role))
+                initial_role_memberships.extend(
+                    (user.id, role) for role in roles if role != "SUPER_ADMIN"
+                )
+                if roles & {"ADMIN", "TECH_ADMIN"}:
+                    initial_role_memberships.append((user.id, "admin_base"))
+                if "EMPLOYEE" in roles:
+                    new_employee_ids.append(user.id)
             users[username] = user
 
         await session.flush()
+        from app.services.role_groups import add_role_member
+
+        for uid, role in initial_role_memberships:
+            await add_role_member(session, uid, role, users["superadmin"].id)
+        # Explicit compatibility group is only initialized for brand-new demo accounts.
+        # Re-running seed never restores a removed member or a changed existing group grant.
+        from app.core.rbac_catalog import BASE
+        from app.models.rbac import GroupMember, GroupPermission, Permission, UserGroup
+
+        if new_employee_ids:
+            base_group = await session.scalar(
+                select(UserGroup).where(UserGroup.code == "legacy_employee_access")
+            )
+            if base_group is None:
+                base_group = UserGroup(
+                    code="legacy_employee_access",
+                    name="既有员工基础权限",
+                    description="演示账号的基础业务权限；新建业务账号通过组或额外权限授权。",
+                    created_by=users["superadmin"].id,
+                )
+                session.add(base_group)
+                await session.flush()
+                for pid in (
+                    await session.scalars(select(Permission.id).where(Permission.code.in_(BASE)))
+                ).all():
+                    session.add(
+                        GroupPermission(
+                            group_id=base_group.id,
+                            permission_id=pid,
+                            grantor_id=users["superadmin"].id,
+                        )
+                    )
+            for uid in new_employee_ids:
+                session.add(
+                    GroupMember(
+                        group_id=base_group.id, user_id=uid, added_by=users["superadmin"].id
+                    )
+                )
+        from app.knowledge.taxonomy import ensure_categories
+
+        await ensure_categories(session)
         collection = await session.scalar(
             select(KnowledgeCollection)
-            .where(KnowledgeCollection.name == "企业采购制度")
+            .where(
+                KnowledgeCollection.name == "企业采购制度",
+                KnowledgeCollection.created_by == users["admin"].id,
+            )
             .options(selectinload(KnowledgeCollection.acl_entries))
         )
         if collection is None:

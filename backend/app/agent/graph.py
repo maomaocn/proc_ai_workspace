@@ -10,7 +10,7 @@ from app.agent.state import GraphState
 class ResumeDecision(BaseModel):
     decision_id: str
     task_id: str
-    action: Literal["APPROVE", "REJECT"]
+    action: Literal["APPROVE", "REJECT", "CANCEL"]
     actor_id: str
     comment: str | None = None
 
@@ -28,7 +28,7 @@ def resolve_approval_chain(state: GraphState) -> dict[str, object]:
 
 def await_approval(
     state: GraphState,
-) -> Command[Literal["await_approval", "finalize", "record_rejection"]]:
+) -> Command[Literal["await_approval", "finalize", "record_rejection", "record_cancellation"]]:
     stage = state["approval_stages"][state["current_stage_index"]]
     # interrupt() persists the state and returns control to FastAPI. A later protected approval API
     # validates the actor/business row and supplies ResumeDecision through Command(resume=...).
@@ -43,7 +43,7 @@ def await_approval(
         }
     )
     decision = ResumeDecision.model_validate(raw_decision)
-    if decision.task_id != stage["task_id"]:
+    if decision.action != "CANCEL" and decision.task_id != stage["task_id"]:
         raise ValueError("resume task does not match the current approval stage")
 
     update: dict[str, object] = {
@@ -51,6 +51,8 @@ def await_approval(
         "pending_human_action": False,
         "step_count": state["step_count"] + 1,
     }
+    if decision.action == "CANCEL":
+        return Command(update=update, goto="record_cancellation")
     if decision.action == "REJECT":
         return Command(update=update, goto="record_rejection")
 
@@ -87,6 +89,15 @@ def record_rejection(state: GraphState) -> dict[str, object]:
     }
 
 
+def record_cancellation(state: GraphState) -> dict[str, object]:
+    return {
+        "current_stage": None,
+        "pending_human_action": False,
+        "status": "CANCELLED",
+        "step_count": state["step_count"] + 1,
+    }
+
+
 def build_approval_graph(checkpointer):
     """Compile the human-in-the-loop state machine with durable PostgreSQL checkpoints."""
 
@@ -95,8 +106,10 @@ def build_approval_graph(checkpointer):
     builder.add_node("await_approval", await_approval)
     builder.add_node("finalize", finalize)
     builder.add_node("record_rejection", record_rejection)
+    builder.add_node("record_cancellation", record_cancellation)
     builder.add_edge(START, "resolve_approval_chain")
     builder.add_edge("resolve_approval_chain", "await_approval")
     builder.add_edge("finalize", END)
     builder.add_edge("record_rejection", END)
+    builder.add_edge("record_cancellation", END)
     return builder.compile(checkpointer=checkpointer)

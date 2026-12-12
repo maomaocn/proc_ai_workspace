@@ -4,7 +4,18 @@ import uuid
 from datetime import datetime
 from typing import TYPE_CHECKING, Any
 
-from sqlalchemy import JSON, CheckConstraint, DateTime, ForeignKey, Index, String, Text, Uuid
+from sqlalchemy import (
+    JSON,
+    BigInteger,
+    CheckConstraint,
+    DateTime,
+    ForeignKey,
+    Index,
+    String,
+    Text,
+    Uuid,
+)
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base
@@ -21,13 +32,24 @@ class ChatSession(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     """
 
     __tablename__ = "chat_sessions"
-    __table_args__ = (Index("ix_chat_sessions_owner_updated", "owner_id", "updated_at"),)
+    __table_args__ = (
+        Index("ix_chat_sessions_owner_updated", "owner_id", "updated_at"),
+        Index("ix_chat_sessions_owner_position", "owner_id", "sort_position", "id"),
+    )
 
     owner_id: Mapped[uuid.UUID] = mapped_column(
         Uuid, ForeignKey("users.id", ondelete="CASCADE"), nullable=False
     )
     title: Mapped[str] = mapped_column(String(120), nullable=False)
     archived_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    deleted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    sort_position: Mapped[int] = mapped_column(BigInteger, default=0, server_default="0")
+    knowledge_category_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("knowledge_categories.id", ondelete="RESTRICT"), nullable=True
+    )
+    knowledge_collection_ids: Mapped[list[str]] = mapped_column(
+        JSONB, default=list, server_default="[]", nullable=False
+    )
 
     owner: Mapped[User] = relationship(back_populates="chat_sessions")
     messages: Mapped[list[ChatMessage]] = relationship(

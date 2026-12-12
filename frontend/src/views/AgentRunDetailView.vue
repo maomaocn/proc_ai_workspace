@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { displayStatus } from "../ui/labels"
 import { ArrowLeft, CheckCircle2, CircleAlert, Clock3 } from "@lucide/vue"
 import { onMounted, ref } from "vue"
 import { useRoute } from "vue-router"
@@ -51,7 +52,7 @@ onMounted(load)
           <p class="overline">
             RUN {{ run.id }}
           </p><h1>Harness 执行轨迹</h1><p>{{ run.username }} · {{ run.model_provider.toUpperCase() }} · 最大 {{ run.max_steps }} 步 / {{ run.total_timeout_ms }} ms</p>
-        </div><span :class="['status-badge', run.status.toLowerCase()]">{{ run.status }}</span>
+        </div><span :class="['status-badge', run.status.toLowerCase()]">{{ displayStatus(run.status) }}</span>
       </header>
       <section class="run-metrics">
         <div><span>执行步数</span><strong>{{ run.step_count }}</strong></div><div><span>工具调用</span><strong>{{ run.tool_call_count }}</strong></div><div><span>有限重试</span><strong>{{ run.retry_count }}</strong></div><div><span>总耗时</span><strong>{{ run.duration_ms === null ? "运行中" : `${run.duration_ms} ms` }}</strong></div><div><span>错误码</span><strong>{{ run.error_code || "无" }}</strong></div>
@@ -73,7 +74,7 @@ onMounted(load)
             :size="18"
           /></span><div>
             <div class="timeline-heading">
-              <span><small>STEP {{ step.step_index + 1 }}</small><strong>{{ step.node_name }}</strong></span><span :class="['status-badge', step.status.toLowerCase()]">{{ step.status }}</span>
+              <span><small>STEP {{ step.step_index + 1 }}</small><strong>{{ step.node_name }}</strong></span><span :class="['status-badge', step.status.toLowerCase()]">{{ displayStatus(step.status) }}</span>
             </div><dl class="technical-facts horizontal">
               <div><dt>工具</dt><dd>{{ step.tool_name || "-" }}</dd></div><div><dt>耗时</dt><dd>{{ step.duration_ms === null ? "未提供" : `${step.duration_ms} ms` }}</dd></div><div><dt>错误码</dt><dd>{{ step.error_code || "无" }}</dd></div>
             </dl><details>

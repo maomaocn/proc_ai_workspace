@@ -17,6 +17,7 @@ from sqlalchemy import (
     String,
     Text,
     UniqueConstraint,
+    text,
     true,
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -25,7 +26,7 @@ from app.db.base import Base
 from app.models.base import TimestampMixin, UUIDPrimaryKeyMixin
 
 if TYPE_CHECKING:
-    from app.models.identity import User
+    from app.models.identity import Department, User
     from app.models.procurement import PurchaseRequest
 
 
@@ -42,6 +43,23 @@ class ApprovalRule(UUIDPrimaryKeyMixin, TimestampMixin, Base):
         Index("ix_approval_rules_active_range", "active", "min_amount", "max_amount"),
     )
 
+    department_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("departments.id", ondelete="RESTRICT"), index=True
+    )
+    assignee_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("users.id", ondelete="RESTRICT"), index=True
+    )
+    department: Mapped[Department | None] = relationship(foreign_keys=[department_id])
+    assignee: Mapped[User | None] = relationship(foreign_keys=[assignee_id])
+
+    @property
+    def department_name(self):
+        return self.department.name if self.department else None
+
+    @property
+    def assignee_username(self):
+        return self.assignee.username if self.assignee else None
+
     min_amount: Mapped[Decimal] = mapped_column(Numeric(14, 2), nullable=False)
     max_amount: Mapped[Decimal | None] = mapped_column(Numeric(14, 2), nullable=True)
     stage: Mapped[int] = mapped_column(Integer, nullable=False)
@@ -52,9 +70,17 @@ class ApprovalRule(UUIDPrimaryKeyMixin, TimestampMixin, Base):
 class ApprovalTask(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     __tablename__ = "approval_tasks"
     __table_args__ = (
-        UniqueConstraint(
-            "request_id", "stage", "assignee_id", name="uq_approval_tasks_request_stage_assignee"
+        Index(
+            "uq_approval_tasks_round_stage_assignee",
+            "request_id",
+            "workflow_run_id",
+            "stage",
+            "assignee_id",
+            unique=True,
+            postgresql_where=text("is_delete = false"),
+            postgresql_nulls_not_distinct=True,
         ),
+        CheckConstraint("kind IN ('PURCHASE', 'VOID')", name="ck_approval_tasks_kind"),
         CheckConstraint("stage > 0", name="ck_approval_tasks_stage"),
         CheckConstraint(
             "status IN ('WAITING', 'PENDING', 'APPROVED', 'REJECTED', 'SKIPPED')",
@@ -66,6 +92,13 @@ class ApprovalTask(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     request_id: Mapped[uuid.UUID] = mapped_column(
         ForeignKey("purchase_requests.id", ondelete="CASCADE"), nullable=False, index=True
     )
+    workflow_run_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("agent_runs.id", ondelete="RESTRICT"), index=True
+    )
+    kind: Mapped[str] = mapped_column(
+        String(16), nullable=False, default="PURCHASE", server_default="PURCHASE"
+    )
+    workflow_run: Mapped[AgentRun | None] = relationship(foreign_keys=[workflow_run_id])
     stage: Mapped[int] = mapped_column(Integer, nullable=False)
     approver_role: Mapped[str] = mapped_column(String(32), nullable=False)
     assignee_id: Mapped[uuid.UUID] = mapped_column(
@@ -117,7 +150,7 @@ class AgentRun(UUIDPrimaryKeyMixin, TimestampMixin, Base):
         CheckConstraint("max_steps > 0", name="ck_agent_runs_max_steps"),
         CheckConstraint("total_timeout_ms > 0", name="ck_agent_runs_total_timeout"),
         CheckConstraint(
-            "run_type IN ('WORKFLOW', 'HARNESS', 'CHAT')",
+            "run_type IN ('WORKFLOW', 'HARNESS', 'CHAT', 'ANALYSIS')",
             name="ck_agent_runs_run_type",
         ),
         Index("ix_agent_runs_user_status", "user_id", "status"),
@@ -141,8 +174,9 @@ class AgentRun(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     step_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     tool_call_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     retry_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    purchase_snapshot: Mapped[dict[str, Any] | None] = mapped_column(JSON, nullable=True)
 
-    user: Mapped[User] = relationship(foreign_keys=[user_id])
+    user: Mapped[User] = relationship(info={"historical_metadata": True}, foreign_keys=[user_id])
     request: Mapped[PurchaseRequest | None] = relationship(back_populates="workflow_runs")
     steps: Mapped[list[AgentStep]] = relationship(
         back_populates="run", cascade="all, delete-orphan", order_by="AgentStep.step_index"
@@ -278,8 +312,8 @@ class WorkflowResumeEvent(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     run_id: Mapped[uuid.UUID] = mapped_column(
         ForeignKey("agent_runs.id", ondelete="CASCADE"), nullable=False, index=True
     )
-    decision_id: Mapped[uuid.UUID] = mapped_column(
-        ForeignKey("approval_decisions.id", ondelete="CASCADE"), nullable=False
+    decision_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("approval_decisions.id", ondelete="CASCADE")
     )
     status: Mapped[str] = mapped_column(String(24), nullable=False, default="PENDING")
     payload_json: Mapped[dict[str, Any]] = mapped_column(JSON, nullable=False)

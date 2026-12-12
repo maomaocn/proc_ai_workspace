@@ -1,0 +1,139 @@
+{
+  "api": "http://127.0.0.1:8008",
+  "events": [
+    {
+      "arrival_s": 0.0346,
+      "status": "PENDING",
+      "agent": "QUEUED",
+      "completed": 0
+    },
+    {
+      "arrival_s": 1.0494,
+      "status": "RUNNING",
+      "agent": "requirements_agent",
+      "completed": 0
+    },
+    {
+      "arrival_s": 12.1961,
+      "status": "RUNNING",
+      "agent": "supplier_agent",
+      "completed": 1
+    },
+    {
+      "arrival_s": 37.9843,
+      "status": "RUNNING",
+      "agent": "price_agent",
+      "completed": 2
+    },
+    {
+      "arrival_s": 65.6463,
+      "status": "RUNNING",
+      "agent": "risk_agent",
+      "completed": 3
+    },
+    {
+      "arrival_s": 111.2777,
+      "status": "RUNNING",
+      "agent": "report_agent",
+      "completed": 4
+    },
+    {
+      "arrival_s": 148.754,
+      "status": "READY",
+      "agent": "COMPLETED",
+      "completed": 5
+    }
+  ],
+  "approval": [
+    {
+      "stage": 1,
+      "status": "APPROVED"
+    }
+  ],
+  "public_offer": {
+    "product_name": "70W 电源适配器",
+    "specification": "Apple 商品编号 MKFP4CH/A",
+    "sku": "MKFP4CH/A",
+    "seller": "Apple 中国官网",
+    "unit_price": "449.00",
+    "currency": "CNY",
+    "price_kind": "EXACT",
+    "verification": "MANUFACTURER_PAGE_DATA",
+    "conditions": {
+      "refurbished": false,
+      "tax_shipping_delivery": "NEEDS_REVIEW"
+    },
+    "excerpt": "MKFP4CH/A currentPrice.raw_amount=449.00; priceCurrency=CNY",
+    "id": "market:bda293546bb5cf1e31537c69",
+    "source_url": "https://www.apple.com.cn/shop/product/mkfp4ch/a",
+    "page_title": "70W 电源适配器 - Apple (中国大陆)",
+    "observed_at": "2026-11-20T21:44:50.145057+00:00",
+    "content_sha256": "6875d90cb69185e54acb560fe70ba59b68be957f93cf747a105c8cb799fa27b6",
+    "comparison_status": "NEEDS_SPECIFICATION_AND_TERMS_REVIEW"
+  },
+  "quote_id": "8fb56bc4-061c-4945-b2fb-068702f3835b",
+  "request_id": "091e7495-960b-49ce-b334-4cd4592d3812",
+  "enqueue_s": 0.0255,
+  "analysis_id": "bb31ba76-4af4-4b71-ab98-71610c7e0382",
+  "market_prices": [
+    {
+      "comparison_status": "NEEDS_SPECIFICATION_AND_TERMS_REVIEW",
+      "conditions": {
+        "refurbished": false,
+        "tax_shipping_delivery": "NEEDS_REVIEW"
+      },
+      "content_sha256": "6875d90cb69185e54acb560fe70ba59b68be957f93cf747a105c8cb799fa27b6",
+      "currency": "CNY",
+      "excerpt": "MKFP4CH/A currentPrice.raw_amount=449.00; priceCurrency=CNY",
+      "id": "market:bda293546bb5cf1e31537c69",
+      "observed_at": "2026-11-20T21:45:32.755785+00:00",
+      "page_title": "70W 电源适配器 - Apple (中国大陆)",
+      "price_kind": "EXACT",
+      "product_name": "70W 电源适配器",
+      "seller": "Apple 中国官网",
+      "sku": "MKFP4CH/A",
+      "source": "web:market:d880dd6b1ea5d876786c",
+      "source_url": "https://www.apple.com.cn/shop/product/mkfp4ch/a",
+      "specification": "Apple 商品编号 MKFP4CH/A",
+      "unit_price": "449.00",
+      "verification": "MANUFACTURER_PAGE_DATA"
+    }
+  ],
+  "research_status": {
+    "price_agent": "EVIDENCE_COLLECTED",
+    "supplier_agent": "EVIDENCE_COLLECTED"
+  },
+  "model": "qwen2.5:7b",
+  "report_sha256": "83fdf2b9356322fd0383983088b193037f300899875a841fcf188af6cc0b76d8",
+  "risk_level": "MEDIUM",
+  "steps": [
+    {
+      "node_name": "requirements_agent",
+      "status": "SUCCEEDED",
+      "duration_ms": 11111
+    },
+    {
+      "node_name": "supplier_agent",
+      "status": "SUCCEEDED",
+      "duration_ms": 26027
+    },
+    {
+      "node_name": "price_agent",
+      "status": "SUCCEEDED",
+      "duration_ms": 27267
+    },
+    {
+      "node_name": "risk_agent",
+      "status": "SUCCEEDED",
+      "duration_ms": 45962
+    },
+    {
+      "node_name": "report_agent",
+      "status": "SUCCEEDED",
+      "duration_ms": 37385
+    }
+  ],
+  "tool_call_count": 7,
+  "export_verified": true,
+  "total_s": 149.011
+}

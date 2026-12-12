@@ -1,0 +1,24 @@
+第二天课堂代码包验证记录
+日期：2026-12-07
+系统：macOS；Python 3.12.0（已有项目 Conda 环境）
+依赖：FastAPI 0.115.12；Pydantic 2.14.1；SQLAlchemy 2.0.41；
+Uvicorn 0.34.2；HTTPX 0.28.1；pytest 8.4.2。
+
+1. python -m pytest
+结果：20 passed, 1 warning。
+覆盖：最小路由及默认 422；创建/读取；输入边界；预算重算；
+换题 12×2800；3×0.10；身份缺失；跨用户详情/列表；UUID；分页；同文件重建应用读取。
+提醒：Starlette TestClient 中 AnyIO BlockingPortal 别名的 DeprecationWarning，不影响本次通过结果。
+
+2. python lesson_demo.py --output results/authoring_run.json
+结果：14/14 通过，真实本机 HTTP、Uvicorn 进程和独立 SQLite 文件。
+包括：创建10×3500、换题12×2800、小额精度、零数量、空白用途、伪造申请人、
+三位小数、布尔数量、未提供身份、他人读取、记录不存在、本人列表与无效写入核验、
+他人列表隔离、关闭并重启子进程后同库读取。
+原始响应见 results/authoring_run.json。
+
+3. python check_exercise.py --answer
+结果：8/8 通过。学生起步文件故意保留未完成练习，不能声称它已通过。
+
+验证范围：仅随包课堂版。未运行或验证主项目完整测试、PostgreSQL、真实认证、
+审批、模型、生产网络及运维；结果不代表这些能力已具备。

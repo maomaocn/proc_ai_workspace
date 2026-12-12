@@ -2,10 +2,14 @@ import uuid
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, Header, Query, Request
+from fastapi.responses import PlainTextResponse
+from pydantic import AnyHttpUrl
 from sqlalchemy import func, select
 from sqlalchemy.orm import selectinload
 
-from app.api.deps import DatabaseSession, require_roles
+from app.analysis.evidence import report_markdown
+from app.api.deps import DatabaseSession, require_permission
+from app.core.errors import AppError
 from app.models.approval import ApprovalDecision, ApprovalTask
 from app.models.identity import User
 from app.models.procurement import PurchaseRequest
@@ -24,8 +28,8 @@ from app.services.approval import approval_service
 
 router = APIRouter(prefix="/approvals", tags=["Approvals"])
 rules_router = APIRouter(prefix="/admin/approval-rules", tags=["Approval Rules"])
-ApproverUser = Annotated[User, Depends(require_roles("APPROVER"))]
-AdminUser = Annotated[User, Depends(require_roles("ADMIN"))]
+ApproverUser = Annotated[User, Depends(require_permission("approval:use"))]
+AdminUser = Annotated[User, Depends(require_permission("approval_rule:manage"))]
 IdempotencyKey = Annotated[uuid.UUID, Header(alias="Idempotency-Key")]
 
 
@@ -51,6 +55,7 @@ async def list_tasks(
                 select(ApprovalTask)
                 .where(*filters)
                 .options(
+                    selectinload(ApprovalTask.workflow_run),
                     selectinload(ApprovalTask.assignee),
                     selectinload(ApprovalTask.decisions).selectinload(ApprovalDecision.actor),
                     selectinload(ApprovalTask.request).selectinload(PurchaseRequest.requester),
@@ -67,9 +72,17 @@ async def list_tasks(
         items=[
             ApprovalInboxItem(
                 task=ApprovalTaskRead.model_validate(task),
-                request_title=task.request.title,
+                request_title=(task.workflow_run.purchase_snapshot or {}).get(
+                    "title", task.request.title
+                )
+                if task.workflow_run
+                else task.request.title,
                 requester_username=task.request.requester.username,
-                total_budget=task.request.total_budget,
+                total_budget=(task.workflow_run.purchase_snapshot or {}).get(
+                    "total_budget", task.request.total_budget
+                )
+                if task.workflow_run
+                else task.request.total_budget,
                 purchase_status=task.request.status,
                 submitted_at=task.created_at,
             )
@@ -104,6 +117,28 @@ async def decide_task(
         idempotency_key,
         actor,
         request.state.request_id,
+    )
+
+
+@router.get("/tasks/{task_id}/report", response_class=PlainTextResponse)
+async def download_task_report(
+    task_id: uuid.UUID,
+    actor: ApproverUser,
+    session: DatabaseSession,
+    app_origin: AnyHttpUrl | None = None,
+):
+    # task_detail checks the assignee before exposing the immutable submitted report. This endpoint
+    # deliberately accepts no analysis ID and grants no access to the underlying knowledge library.
+    detail = await approval_service.task_detail(session, task_id, actor)
+    report = detail.procurement.submitted_report
+    if not report:
+        raise AppError(409, "REPORT_NOT_READY", "本申请提交时未附分析报告")
+    return PlainTextResponse(
+        report_markdown(report, app_origin=str(app_origin) if app_origin else None),
+        headers={
+            "Content-Disposition": f'attachment; filename="approval-report-{task_id}.md"',
+            "Cache-Control": "no-store",
+        },
     )
 
 

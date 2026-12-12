@@ -48,6 +48,9 @@ class AgentRunner:
         max_steps: int | None = None,
         total_timeout_seconds: float | None = None,
     ) -> AgentRunResult:
+        from app.services.access import load_access
+
+        await load_access(session, user)
         actual_max_steps = max_steps or settings.agent_max_steps
         actual_timeout = total_timeout_seconds or settings.agent_total_timeout_seconds
         if actual_max_steps < 1 or actual_max_steps > settings.agent_max_steps:

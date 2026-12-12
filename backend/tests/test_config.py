@@ -3,7 +3,7 @@ import pytest
 from app.core.config import Settings
 
 
-def test_mock_providers_are_the_keyless_defaults(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_ollama_providers_are_the_local_defaults(monkeypatch: pytest.MonkeyPatch) -> None:
     for variable in (
         "MODEL_PROVIDER",
         "EMBEDDING_PROVIDER",
@@ -14,7 +14,7 @@ def test_mock_providers_are_the_keyless_defaults(monkeypatch: pytest.MonkeyPatch
 
     settings = Settings(_env_file=None)
 
-    assert settings.model_provider == "mock"
-    assert settings.embedding_provider == "mock"
+    assert settings.model_provider == "ollama"
+    assert settings.embedding_provider == "ollama"
     assert settings.openai_compatible_api_key == ""
     assert settings.remote_embedding_api_key == ""

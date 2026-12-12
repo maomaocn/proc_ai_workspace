@@ -224,6 +224,9 @@ backend/data/
 .idea/
 .vscode/
 
+# Baidu Netdisk upload metadata
+*.baiduyun.uploading.cfg
+
 # Marimo
 marimo/_static/
 marimo/_lsp/

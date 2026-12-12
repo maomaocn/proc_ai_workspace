@@ -9,7 +9,7 @@ import { ShieldX } from "@lucide/vue"
       403 · FORBIDDEN
     </p>
     <h1>当前账号没有访问权限</h1>
-    <p>页面权限由后端角色策略决定。请返回工作台选择可访问的业务模块。</p>
+    <p>页面权限由当前有效授权决定。请返回工作台选择可访问的业务模块。</p>
     <RouterLink
       class="primary-button"
       to="/"

@@ -1,6 +1,7 @@
 import re
 from decimal import Decimal
 
+from app.core.delivery import delivery_workdays
 from app.llm.intents import build_intent_response
 from app.schemas.chat import IntentParseResponse, PurchaseIntent
 
@@ -40,9 +41,7 @@ class MockLLMProvider:
         )
         purpose = purpose_match.group(1).strip() if purpose_match else None
         priority = (
-            "HIGH"
-            if any(word in normalized for word in ("紧急", "加急", "尽快"))
-            else "NORMAL"
+            "HIGH" if any(word in normalized for word in ("紧急", "加急", "尽快")) else "NORMAL"
         )
 
         intent = PurchaseIntent(
@@ -51,6 +50,7 @@ class MockLLMProvider:
             quantity=quantity,
             unit_price_limit=unit_price,
             total_budget=total_budget,
+            max_delivery_workdays=delivery_workdays(normalized),
             purpose=purpose,
             priority=priority,
         )

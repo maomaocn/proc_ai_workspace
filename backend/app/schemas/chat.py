@@ -5,6 +5,9 @@ from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
+from app.core.delivery import MAX_DELIVERY_WORKDAYS
+from app.schemas.knowledge import SearchResponse
+
 PositiveMoney = Annotated[Decimal, Field(gt=0, max_digits=14, decimal_places=2)]
 
 
@@ -14,6 +17,7 @@ class PurchaseIntent(BaseModel):
     quantity: int | None = Field(default=None, gt=0, le=100_000)
     unit_price_limit: PositiveMoney | None = None
     total_budget: PositiveMoney | None = None
+    max_delivery_workdays: int | None = Field(default=None, gt=0, le=MAX_DELIVERY_WORKDAYS)
     purpose: str | None = Field(default=None, max_length=500)
     priority: Literal["LOW", "NORMAL", "HIGH"] = "NORMAL"
     notes: str | None = Field(default=None, max_length=1000)
@@ -48,27 +52,52 @@ class IntentParseResponse(BaseModel):
     missing_fields: list[str]
     follow_up_question: str | None
     requires_confirmation: bool = True
-    source: Literal["MOCK", "OPENAI_COMPATIBLE"]
+    source: Literal["MOCK", "OPENAI_COMPATIBLE", "OLLAMA"]
 
 
 class ChatSessionCreate(BaseModel):
     title: str = Field(default="新的采购对话", min_length=1, max_length=120)
+    knowledge_category_id: uuid.UUID | None = None
+    knowledge_collection_ids: list[uuid.UUID] = Field(default_factory=list, max_length=50)
 
 
 class ChatSessionUpdate(BaseModel):
     title: str | None = Field(default=None, min_length=1, max_length=120)
     archived: bool | None = None
+    knowledge_category_id: uuid.UUID | None = None
+    knowledge_collection_ids: list[uuid.UUID] | None = Field(default=None, max_length=50)
 
 
 class ChatSessionRead(BaseModel):
+    is_delete: bool = False
     model_config = ConfigDict(from_attributes=True)
 
     id: uuid.UUID
     owner_id: uuid.UUID
     title: str
     archived_at: datetime | None
+    sort_position: int = 0
+    knowledge_category_id: uuid.UUID | None = None
+    knowledge_collection_ids: list[uuid.UUID] = Field(default_factory=list)
     created_at: datetime
     updated_at: datetime
+
+
+class ChatSessionSelection(BaseModel):
+    session_ids: list[uuid.UUID] = Field(min_length=1, max_length=5000)
+
+    @field_validator("session_ids")
+    @classmethod
+    def unique_ids(cls, value):
+        return list(dict.fromkeys(value))
+
+
+class ChatSessionMove(ChatSessionSelection):
+    action: Literal["UP", "DOWN", "TOP", "BOTTOM"]
+
+
+class ChatSessionDeleteResult(BaseModel):
+    deleted_ids: list[uuid.UUID]
 
 
 class ChatMessageCreate(BaseModel):
@@ -96,11 +125,35 @@ class ChatMessageRead(BaseModel):
     created_at: datetime
 
 
+class ChatProcurementRead(BaseModel):
+    """Current business state, independent of the immutable intent confirmation message."""
+
+    id: uuid.UUID
+    status: str
+    version: int
+    updated_at: datetime
+
+
 class ChatTurnResponse(BaseModel):
     run_id: uuid.UUID
     user_message: ChatMessageRead
     assistant_message: ChatMessageRead
-    parse_result: IntentParseResponse
+    source_message: ChatMessageRead | None = None
+    parse_result: IntentParseResponse | None = None
+    knowledge_result: SearchResponse | None = None
+
+
+class ProgressSelection(BaseModel):
+    purchase_request_ids: list[uuid.UUID] = Field(min_length=1, max_length=100)
+
+    @field_validator("purchase_request_ids")
+    @classmethod
+    def unique_ids(cls, value):
+        return list(dict.fromkeys(value))
+
+
+class ReminderDecision(BaseModel):
+    action: Literal["SEND", "SKIP"]
 
 
 class IntentConfirmationRequest(BaseModel):

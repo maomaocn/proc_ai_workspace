@@ -2,12 +2,15 @@ import uuid
 from datetime import UTC, datetime
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Query
-from sqlalchemy import case, func, select
+from fastapi import APIRouter, Depends, Query, Request
+from sqlalchemy import String, case, cast, func, select
 
+from app.analysis.service import start_analysis
 from app.api.deps import CurrentUser, DatabaseSession
 from app.core.config import settings
 from app.core.errors import AppError
+from app.db.soft_delete import get_live
+from app.knowledge.scope import selected_search, validate_scope
 from app.llm import LLMProvider, ModelProviderError, get_llm_provider
 from app.llm.intents import FIELD_LABELS, REQUIRED_INTENT_FIELDS
 from app.models.approval import AgentEvent, AgentRun, AgentStep
@@ -16,16 +19,24 @@ from app.models.procurement import PurchaseRequest
 from app.schemas.chat import (
     ChatMessageCreate,
     ChatMessageRead,
+    ChatProcurementRead,
     ChatSessionCreate,
+    ChatSessionDeleteResult,
+    ChatSessionMove,
     ChatSessionRead,
+    ChatSessionSelection,
     ChatSessionUpdate,
     ChatTurnResponse,
     IntentConfirmationRequest,
     IntentConfirmationResponse,
     IntentParseRequest,
     IntentParseResponse,
+    ProgressSelection,
+    ReminderDecision,
 )
 from app.schemas.common import Page
+from app.services import chat_progress
+from app.services.chat_history import delete_history, lock_history, move_history
 from app.services.procurement import procurement_service
 
 router = APIRouter(prefix="/chat", tags=["Chat"])
@@ -33,10 +44,23 @@ LLMDependency = Annotated[LLMProvider, Depends(get_llm_provider)]
 
 
 async def owned_session(
-    session_id: uuid.UUID, user_id: uuid.UUID, session: DatabaseSession
+    session_id: uuid.UUID,
+    user_id: uuid.UUID,
+    session: DatabaseSession,
+    *,
+    for_update: bool = False,
 ) -> ChatSession:
-    chat_session = await session.get(ChatSession, session_id)
-    if chat_session is None:
+    chat_session = (
+        await session.scalar(
+            select(ChatSession)
+            .where(ChatSession.id == session_id)
+            .with_for_update()
+            .execution_options(populate_existing=True)
+        )
+        if for_update
+        else await get_live(session, ChatSession, session_id)
+    )
+    if chat_session is None or chat_session.deleted_at is not None:
         raise AppError(404, "NOT_FOUND", "会话不存在")
     if chat_session.owner_id != user_id:
         raise AppError(403, "FORBIDDEN", "无权访问此会话")
@@ -51,16 +75,14 @@ async def list_sessions(
     page_size: Annotated[int, Query(ge=1, le=100)] = 20,
     include_archived: bool = False,
 ) -> Page[ChatSessionRead]:
-    filters = [ChatSession.owner_id == user.id]
+    filters = [ChatSession.owner_id == user.id, ChatSession.deleted_at.is_(None)]
     if not include_archived:
         filters.append(ChatSession.archived_at.is_(None))
-    total = await session.scalar(
-        select(func.count()).select_from(ChatSession).where(*filters)
-    ) or 0
+    total = await session.scalar(select(func.count()).select_from(ChatSession).where(*filters)) or 0
     query = (
         select(ChatSession)
         .where(*filters)
-        .order_by(ChatSession.updated_at.desc())
+        .order_by(ChatSession.sort_position, ChatSession.id)
         .offset((page - 1) * page_size)
         .limit(page_size)
     )
@@ -72,11 +94,48 @@ async def list_sessions(
 async def create_session(
     body: ChatSessionCreate, user: CurrentUser, session: DatabaseSession
 ) -> ChatSession:
-    chat_session = ChatSession(owner_id=user.id, title=body.title.strip())
+    ids = await validate_scope(
+        session, user, body.knowledge_category_id, body.knowledge_collection_ids
+    )
+    await lock_history(session, user.id)
+    first_position = await session.scalar(
+        select(func.min(ChatSession.sort_position)).where(
+            ChatSession.owner_id == user.id,
+            ChatSession.deleted_at.is_(None),
+            ChatSession.archived_at.is_(None),
+        )
+    )
+    chat_session = ChatSession(
+        owner_id=user.id,
+        title=body.title.strip(),
+        knowledge_category_id=body.knowledge_category_id,
+        knowledge_collection_ids=ids,
+        sort_position=(first_position - 1) if first_position is not None else 0,
+    )
     session.add(chat_session)
     await session.commit()
     await session.refresh(chat_session)
     return chat_session
+
+
+@router.post("/sessions/reorder", response_model=list[ChatSessionRead])
+async def reorder_sessions(body: ChatSessionMove, user: CurrentUser, session: DatabaseSession):
+    return await move_history(session, user.id, body)
+
+
+@router.post("/sessions/batch-delete", response_model=ChatSessionDeleteResult)
+async def batch_delete_sessions(
+    body: ChatSessionSelection, request: Request, user: CurrentUser, session: DatabaseSession
+):
+    identifiers = await delete_history(session, user.id, body.session_ids, request.state.request_id)
+    return ChatSessionDeleteResult(deleted_ids=identifiers)
+
+
+@router.delete("/sessions/{session_id}", status_code=204)
+async def delete_session(
+    session_id: uuid.UUID, request: Request, user: CurrentUser, session: DatabaseSession
+):
+    await delete_history(session, user.id, [session_id], request.state.request_id)
 
 
 @router.get("/sessions/{session_id}", response_model=ChatSessionRead)
@@ -93,7 +152,21 @@ async def update_session(
     user: CurrentUser,
     session: DatabaseSession,
 ) -> ChatSession:
-    chat_session = await owned_session(session_id, user.id, session)
+    await lock_history(session, user.id)
+    chat_session = await owned_session(session_id, user.id, session, for_update=True)
+    if {"knowledge_category_id", "knowledge_collection_ids"}.intersection(body.model_fields_set):
+        category = (
+            body.knowledge_category_id
+            if "knowledge_category_id" in body.model_fields_set
+            else chat_session.knowledge_category_id
+        )
+        ids = (
+            body.knowledge_collection_ids
+            if "knowledge_collection_ids" in body.model_fields_set
+            else []
+        )
+        chat_session.knowledge_collection_ids = await validate_scope(session, user, category, ids)
+        chat_session.knowledge_category_id = category
     if body.title is not None:
         chat_session.title = body.title.strip()
     if body.archived is not None:
@@ -112,9 +185,14 @@ async def list_messages(
     page_size: Annotated[int, Query(ge=1, le=100)] = 50,
 ) -> Page[ChatMessageRead]:
     await owned_session(session_id, user.id, session)
-    total = await session.scalar(
-        select(func.count()).select_from(ChatMessage).where(ChatMessage.session_id == session_id)
-    ) or 0
+    total = (
+        await session.scalar(
+            select(func.count())
+            .select_from(ChatMessage)
+            .where(ChatMessage.session_id == session_id)
+        )
+        or 0
+    )
     query = (
         select(ChatMessage)
         .where(ChatMessage.session_id == session_id)
@@ -128,6 +206,43 @@ async def list_messages(
     )
     items = list((await session.scalars(query)).all())
     return Page(items=items, page=page, page_size=page_size, total=total)
+
+
+@router.get("/sessions/{session_id}/procurements", response_model=list[ChatProcurementRead])
+async def session_procurements(
+    session_id: uuid.UUID, user: CurrentUser, session: DatabaseSession
+) -> list[ChatProcurementRead]:
+    await owned_session(session_id, user.id, session)
+    # Read only the current business rows linked to this user's confirmed messages. Never infer
+    # business status from message.status, or rewrite historical messages when approval advances.
+    rows = (
+        (
+            await session.execute(
+                select(
+                    PurchaseRequest.id,
+                    PurchaseRequest.status,
+                    PurchaseRequest.version,
+                    PurchaseRequest.updated_at,
+                )
+                .join(
+                    ChatMessage,
+                    cast(PurchaseRequest.id, String)
+                    == ChatMessage.payload_json["purchase_request_id"].as_string(),
+                )
+                .where(
+                    ChatMessage.session_id == session_id,
+                    ChatMessage.sender == "ASSISTANT",
+                    ChatMessage.status == "CONFIRMED",
+                    PurchaseRequest.requester_id == user.id,
+                )
+                .distinct()
+                .order_by(PurchaseRequest.id)
+            )
+        )
+        .mappings()
+        .all()
+    )
+    return [ChatProcurementRead.model_validate(row) for row in rows]
 
 
 @router.post("/parse-intent", response_model=IntentParseResponse)
@@ -156,12 +271,26 @@ async def send_message(
     chat_session = await owned_session(session_id, user.id, session)
     if chat_session.archived_at is not None:
         raise AppError(409, "STATE_CONFLICT", "归档会话不能继续发送消息")
+    if chat_progress.is_progress_query(body.content):
+        chat_session = await owned_session(session_id, user.id, session, for_update=True)
+        if chat_session.archived_at is not None:
+            raise AppError(409, "STATE_CONFLICT", "归档会话不能继续发送消息")
+        return await chat_progress.lookup_turn(session, chat_session, user, body.content)
+    selected_ids = await validate_scope(
+        session, user, chat_session.knowledge_category_id, chat_session.knowledge_collection_ids
+    )
     # Current-turn text is sent to the provider for structured extraction. Persisted chat history
     # is conversation memory for display/audit, but is intentionally not injected into this call.
     try:
         result = await provider.extract_purchase_intent(body.content)
     except ModelProviderError as exc:
         raise AppError(503, "MODEL_UNAVAILABLE", "模型暂时无法解析采购需求") from exc
+
+    knowledge_result = await selected_search(session, user, selected_ids, body.content)
+    # The model call may outlive a deletion or archive request from another browser tab.
+    chat_session = await owned_session(session_id, user.id, session, for_update=True)
+    if chat_session.archived_at is not None:
+        raise AppError(409, "STATE_CONFLICT", "归档会话不能继续发送消息")
 
     started_at = datetime.now(UTC)
     # CHAT runs use the same run/step/event observability model as workflows and the Harness.
@@ -195,13 +324,24 @@ async def send_message(
     assistant_content = result.follow_up_question or (
         f"已整理 {result.intent.quantity} 项 {result.intent.category} 采购需求，请核对并确认。"
     )
+    if knowledge_result.has_sufficient_evidence:
+        assistant_content = f"{knowledge_result.answer}\n\n{assistant_content}"
     assistant_message = ChatMessage(
         session_id=session_id,
         sender="ASSISTANT",
         content=assistant_content,
         status="COMPLETED",
         run_id=run_id,
-        payload_json=result.model_dump(mode="json"),
+        payload_json={
+            **result.model_dump(mode="json"),
+            "knowledge_result": knowledge_result.model_dump(mode="json"),
+            "knowledge_scope": {
+                "category_id": str(chat_session.knowledge_category_id)
+                if chat_session.knowledge_category_id
+                else None,
+                "collection_ids": selected_ids,
+            },
+        },
     )
     finished_at = datetime.now(UTC)
     duration_ms = max(0, round((finished_at - started_at).total_seconds() * 1000))
@@ -250,36 +390,39 @@ async def send_message(
         user_message=ChatMessageRead.model_validate(user_message),
         assistant_message=ChatMessageRead.model_validate(assistant_message),
         parse_result=result,
+        knowledge_result=knowledge_result,
     )
 
 
-@router.post(
-    "/messages/{message_id}/confirm-intent", response_model=IntentConfirmationResponse
-)
+@router.post("/messages/{message_id}/confirm-intent", response_model=IntentConfirmationResponse)
 async def confirm_intent(
     message_id: uuid.UUID,
     body: IntentConfirmationRequest,
     user: CurrentUser,
     session: DatabaseSession,
 ) -> IntentConfirmationResponse:
+    await lock_history(session, user.id)
     message = await session.scalar(
         select(ChatMessage).where(ChatMessage.id == message_id).with_for_update()
     )
     if message is None:
         raise AppError(404, "NOT_FOUND", "消息不存在")
-    chat_session = await session.get(ChatSession, message.session_id)
-    if chat_session is None or chat_session.owner_id != user.id:
-        raise AppError(403, "FORBIDDEN", "无权确认此采购意图")
-    if message.sender != "ASSISTANT" or message.payload_json is None:
+    chat_session = await owned_session(message.session_id, user.id, session, for_update=True)
+    if (
+        message.sender != "ASSISTANT"
+        or message.payload_json is None
+        or "intent" not in message.payload_json
+    ):
         raise AppError(409, "STATE_CONFLICT", "该消息不包含可确认的采购意图")
 
     existing_id = message.payload_json.get("purchase_request_id")
     if existing_id:
-        existing_intent = message.payload_json.get("confirmed_intent")
+        existing_intent = {**(message.payload_json.get("confirmed_intent") or {})}
+        existing_intent.setdefault("max_delivery_workdays", None)
         submitted_intent = body.intent.model_dump(mode="json")
         if existing_intent != submitted_intent:
             raise AppError(409, "STATE_CONFLICT", "该采购意图已按其他内容确认")
-        purchase = await session.get(PurchaseRequest, uuid.UUID(existing_id))
+        purchase = await get_live(session, PurchaseRequest, uuid.UUID(existing_id))
         if purchase is None or purchase.requester_id != user.id:
             raise AppError(409, "STATE_CONFLICT", "已确认采购草稿状态异常")
         return IntentConfirmationResponse(
@@ -302,6 +445,12 @@ async def confirm_intent(
     # Human confirmation is the trust boundary between model-derived data and a business write.
     # ProcurementService/Pydantic recompute deterministic values such as total_budget.
     purchase = procurement_service.from_confirmed_intent(user, body.intent, message.run_id)
+    scope = message.payload_json.get("knowledge_scope") or {
+        "collection_ids": chat_session.knowledge_collection_ids
+    }
+    purchase.knowledge_collection_ids = await validate_scope(
+        session, user, None, scope["collection_ids"]
+    )
     session.add(purchase)
     await session.flush()
     message.status = "CONFIRMED"
@@ -312,11 +461,53 @@ async def confirm_intent(
         "purchase_request_id": str(purchase.id),
     }
     chat_session.updated_at = datetime.now(UTC)
-    await session.commit()
+    await start_analysis(session, purchase, user, purchase.version)
     await session.refresh(message)
     return IntentConfirmationResponse(
         message=ChatMessageRead.model_validate(message),
         confirmed_intent=body.intent,
         purchase_request_created=True,
         purchase_request_id=purchase.id,
+    )
+
+
+@router.get("/messages/{message_id}/progress-candidates")
+async def progress_candidates(
+    message_id: uuid.UUID,
+    user: CurrentUser,
+    session: DatabaseSession,
+    page: Annotated[int, Query(ge=1)] = 1,
+    page_size: Annotated[int, Query(ge=1, le=100)] = 10,
+):
+    message, _ = await chat_progress.progress_context(session, user, message_id, "SELECT")
+    return await chat_progress.candidates(session, user, message, page, page_size)
+
+
+@router.post("/messages/{message_id}/confirm-progress", response_model=ChatTurnResponse)
+async def confirm_progress(
+    message_id: uuid.UUID,
+    body: ProgressSelection,
+    user: CurrentUser,
+    session: DatabaseSession,
+):
+    message, chat = await chat_progress.progress_context(session, user, message_id, "SELECT")
+    return await chat_progress.report_turn(session, user, message, chat, body.purchase_request_ids)
+
+
+@router.post("/messages/{message_id}/reminder-decision", response_model=ChatMessageRead)
+async def reminder_decision(
+    message_id: uuid.UUID,
+    body: ReminderDecision,
+    request: Request,
+    user: CurrentUser,
+    session: DatabaseSession,
+):
+    message, chat = await chat_progress.progress_context(session, user, message_id, "REPORT")
+    return await chat_progress.decide_reminders(
+        session,
+        user,
+        message,
+        chat,
+        body.action,
+        request.state.request_id,
     )

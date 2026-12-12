@@ -1,0 +1,26 @@
+{
+  "date": "2026-11-24",
+  "backendUnitTests": 8,
+  "backendIntegrationTests": 8,
+  "frontendTests": 111,
+  "frontendReportTestsAfterStockColumn": 3,
+  "originalUnchanged": true,
+  "testRequestId": "21e5fc2c-7f2a-4bc2-b8bf-c5327f849ea6",
+  "testReportId": "b54f75c8-690d-4dfa-8f4d-b47c3e04b8b2",
+  "testStatus": "DRAFT",
+  "candidateEligibility": [
+    false,
+    true,
+    true,
+    false
+  ],
+  "checks": [
+    "原环境ONLINE零候选阻止提交，显示补录真实凭证说明",
+    "TEST环境4条DEMO报价、2条满足库存和预算，提交预览包含两级审批",
+    "当前需求用途保留，模型不能用文档示例替换需求及报告摘要",
+    "提交前需勾选报告核对，预览后退出，未代替用户提交或审批",
+    "Markdown表格连续行、模式和原JSON签名保留",
+    "390px页面无横向溢出，浏览器无运行错误"
+  ],
+  "pageErrors": []
+}

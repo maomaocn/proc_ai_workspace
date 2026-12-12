@@ -1,0 +1,87 @@
+{
+  "backend_tests": 238,
+  "frontend_tests": 134,
+  "session_id": "ef66ddd6-679c-49f0-ac53-3b7eaee3f4c1",
+  "request_id": "456a492e-63c9-411c-8e3e-4a7e1ed4e2a1",
+  "uploaded_document_id": "908f5fe7-16c0-4295-a793-1a8519c3c1a0",
+  "report_id": "67f3435f-04ae-44d2-9c3d-c196405aa92e",
+  "copy_id": "793d8d2e-0c74-4e8b-b875-947e60ee3bb3",
+  "final_status": "APPROVED",
+  "copy_count": 2,
+  "supplier_count": 5,
+  "shortlisted_count": 3,
+  "ranked_suppliers": [
+    {
+      "name": "DEMO青禾办公设备（虚构）",
+      "score": "96.35",
+      "shortlisted": true
+    },
+    {
+      "name": "DEMO恒信文印设备（虚构）",
+      "score": "90.88",
+      "shortlisted": true
+    },
+    {
+      "name": "DEMO远航办公科技（虚构）",
+      "score": "90.13",
+      "shortlisted": true
+    },
+    {
+      "name": "DEMO限量办公设备（虚构）",
+      "score": "80.00",
+      "shortlisted": false
+    },
+    {
+      "name": "DEMO高配文印设备（虚构）",
+      "score": "65.00",
+      "shortlisted": false
+    }
+  ],
+  "checks": {
+    "upload_ready": true,
+    "checklist_confirmed_in_ui": true,
+    "report_scored_three_of_five": true,
+    "submitted_in_ui": true,
+    "finance_cannot_skip_manager": true,
+    "no_copy_before_final_approval": true,
+    "manager_and_finance_approved_in_ui": true,
+    "buyer_received_and_read_in_ui": true,
+    "unrelated_employee_denied": true,
+    "seeded_manual_stages_preserved": true
+  },
+  "browser_errors": [],
+  "schema_head": "20261125_0021",
+  "application_tables": 47,
+  "dataset": {
+    "new_named_accounts": 5,
+    "baseline_documents": 9,
+    "browser_uploaded_documents": 1,
+    "registered_fictional_suppliers": 5,
+    "registered_quotes": 5,
+    "inventory_models": 2,
+    "prepared_demo_starts": 5,
+    "seeded_requests": 4,
+    "browser_verification_requests": 1,
+    "personal_source_read_granted_only_to_designated_demo_actors": true,
+    "ready_report_revalidated_after_browser_upload": true,
+    "repeat_import_preserves_progress": true,
+    "manual_upload_file_left_for_user": "examples/procurement_demo_20261125/live_upload/09_现场上传_需求补充说明.md"
+  },
+  "preservation": {
+    "main": {
+      "existing_request_count": 12,
+      "existing_approval_task_count": 10,
+      "existing_states_versions_unchanged": true,
+      "physical_record_counts_not_decreased": true
+    },
+    "test": {
+      "existing_request_count": 4,
+      "existing_approval_task_count": 4,
+      "existing_states_versions_unchanged": true,
+      "physical_record_counts_not_decreased": true
+    }
+  },
+  "main_fixture_import_explicitly_refused": true,
+  "main_demo_account_count": 0,
+  "temporary_verification_database_removed": true
+}

@@ -22,6 +22,7 @@ from app.models.approval import AgentRun, ToolPolicy
 from app.models.identity import User
 from app.rag.vector_store import get_vector_store
 from app.tools.registry import ToolDefinition, ToolRegistry
+from tests.analysis_helpers import complete_analysis
 
 pytestmark = pytest.mark.skipif(
     os.getenv("RUN_DB_TESTS", "false").lower() != "true",
@@ -243,14 +244,13 @@ async def test_workflow_endpoint_uses_persisted_m4_nodes(
     )
     assert created.status_code == 201
     request_id = created.json()["id"]
-    planned = await client.post(
-        f"/api/v1/procurements/{request_id}/plan", headers=auth(employee)
-    )
+    planned = await client.post(f"/api/v1/procurements/{request_id}/plan", headers=auth(employee))
     assert planned.status_code == 200, planned.text
+    report = await complete_analysis(client, employee, planned.json()["procurement"])
     submitted = await client.post(
         f"/api/v1/procurements/{request_id}/submit",
         headers={**auth(employee), "Idempotency-Key": str(uuid.uuid4())},
-        json={"version": planned.json()["procurement"]["version"]},
+        json={"version": planned.json()["procurement"]["version"], "report_id": report["id"]},
     )
     assert submitted.status_code == 200, submitted.text
     run_id = submitted.json()["run"]["id"]

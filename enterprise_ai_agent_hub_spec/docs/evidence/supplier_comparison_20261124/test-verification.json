@@ -1,0 +1,56 @@
+{
+  "request_id": "21e5fc2c-7f2a-4bc2-b8bf-c5327f849ea6",
+  "report_id": "48997661-1f59-4d0d-86af-b44f5d1f247f",
+  "report_version": 3,
+  "provider": "MOCK",
+  "mode": "OFFLINE_DEMO",
+  "status": "DRAFT",
+  "report_file": "/Users/robert/Desktop/github_project/proc_ai_workspace/output/test-data/TEST_采购分析报告_三家供应商评分_v3_20261124.md",
+  "url": "http://127.0.0.1:5175/procurements/21e5fc2c-7f2a-4bc2-b8bf-c5327f849ea6",
+  "document_count": 8,
+  "chunk_count": 13,
+  "supplier_count": 4,
+  "shortlisted_count": 3,
+  "ranking": [
+    {
+      "name": "TEST优选办公设备（虚构）",
+      "total_score": "96.46",
+      "rank": 1,
+      "shortlisted": true,
+      "comparison_status": "符合记载条件",
+      "executable": true
+    },
+    {
+      "name": "TEST稳供设备（虚构）",
+      "total_score": "79.00",
+      "rank": 2,
+      "shortlisted": true,
+      "comparison_status": "符合记载条件",
+      "executable": true
+    },
+    {
+      "name": "TEST低价限量设备（虚构）",
+      "total_score": "50.00",
+      "rank": 3,
+      "shortlisted": true,
+      "comparison_status": "待补齐条件",
+      "executable": false
+    },
+    {
+      "name": "TEST超预算设备（虚构）",
+      "total_score": "50.00",
+      "rank": 4,
+      "shortlisted": false,
+      "comparison_status": "待补齐条件",
+      "executable": false
+    }
+  ],
+  "warnings": [],
+  "blockers": [],
+  "sha256": "0c79d0d964b49e25052bb5e13cb3c4e23f97a53a764800380ba7683def4836fe",
+  "browserVerified": true,
+  "scoreAndBasisConsistent": true,
+  "sourceLinkOpened": true,
+  "mobileNoOverflow": true,
+  "pageErrors": []
+}

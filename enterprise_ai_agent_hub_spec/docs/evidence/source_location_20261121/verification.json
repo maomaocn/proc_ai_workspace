@@ -1,0 +1,23 @@
+{
+  "document_id": "1d2d1b5a-cb48-42dc-8af3-89f42787d039",
+  "filename": "AI大模型企业面试宝典.pdf",
+  "sha256": "f3ab09a072953504508e02f057a097a8576cded797627560044c97260e41dc6f",
+  "chunk_id": "72829428-7d3e-49c5-b27d-3fbda5928666",
+  "page": 140,
+  "url": "http://localhost:5173/knowledge/documents/1d2d1b5a-cb48-42dc-8af3-89f42787d039?chunk=72829428-7d3e-49c5-b27d-3fbda5928666&page=140",
+  "original_pdf_sha_matches": true,
+  "authenticated_range_verified": true,
+  "unauthenticated_and_unauthorized_rejected": true,
+  "markdown": {
+    "document_id": "36a279e9-b232-48eb-99b9-ace2d4b726d7",
+    "chunk_id": "c2f6a00a-cef0-45c7-9367-742b95490244",
+    "source_text": "采购总金额超过一万元，需要依次完成部门与财务审批。\n\n申请人不得自审。",
+    "chunk_text": "申请人不得自审。",
+    "original_sha_matches": true,
+    "page": 1
+  },
+  "native_pdf_toolbar_page": 140,
+  "native_pdf_total_pages": 140,
+  "native_markdown_line": 3,
+  "native_markdown_from_search_click": true
+}

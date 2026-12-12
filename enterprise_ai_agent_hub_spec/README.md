@@ -1,10 +1,12 @@
-# Enterprise AI Agent Hub — V1.1 完整需求基线
+# Enterprise AI Agent Hub 需求包
 
-**状态：待产品负责人评审，尚未授权实施；适用：Codex CLI；语言：中文。**
+当前项目以 [V2.1 业务需求规格说明书（Word）](docs/智能采购平台需求规格说明书_V2.1.docx)和 [V2.1 需求与重建规范（Markdown）](docs/CURRENT_REQUIREMENTS.md)为入口。Markdown 首节提供可直接交给开发 Agent 的任务说明，及独立启动、测试和验收步骤。
 
-目标：在企业采购与办公协同场景中，将 LLM、Embedding、RAG、Agent、Tool Calling、LangGraph、Agent Workflow、MCP、Mini Agent Harness 串成可追溯的真实业务闭环。采购、报价和库存均使用演示数据；不连接真实付款、外部采购或生产 ERP。
+平台覆盖企业采购与办公协同，以 LLM、Embedding、RAG、Tool Calling、LangGraph、MCP 和 Harness 支撑可追溯的业务流程。可使用演练数据验证全流程，也支持授权资料及有出处的公开市场标价。履约在本地模拟环境中执行。
 
 ## 如何阅读
+
+以下文档保留 V1.1 阶段基线与专项设计，阅读时按 V2.1 当前业务规则核对。
 
 1. `docs/PRD.md`：产品目标、用户故事、权限、状态与业务不变量。
 2. `docs/FRONTEND_PRD.md`：完整页面清单、字段、操作、角色、状态、异常与路由。
@@ -17,10 +19,12 @@
 9. `docs/AI_AGENT_PIPELINE_GUIDE.md`：按真实源码调用链理解 LLM、RAG、Workflow、Harness、MCP 与 Memory。
 
 ## 文档优先级
-安全和业务不变量 > PRD > API/数据库/工作流专项规范 > 前端 PRD/UI > 架构建议 > 阶段计划。冲突须报告，不得静默自行改变业务规则。
+
+V2.1 规定当前业务行为和验收口径，仓库接口与迁移提供工程契约。涉及早期阶段设计的差异应在实现和验收记录中说明。
 
 ## 使用方法
-将本需求包文件放到项目根目录。Codex 在项目根目录启动后输入 `开始 M0 阶段任务`，后续输入 `开始 M1 阶段任务` 等。阶段自动化仅在 Codex 能读取本地仓库且具备必要执行权限时生效。**本包只包含需求、规范、种子示例，不包含已实现的系统代码。**
+
+将 [重建规范](docs/CURRENT_REQUIREMENTS.md)交给开发 Agent，在独立目录实施并按规范运行 Mock 验收。本仓库的 `backend/`、`frontend/` 和 `compose.yaml` 位于需求包外一层。复用旧阶段任务时可查阅 [阶段开发约定](AGENTS.md)。
 
 ## 范围说明
 - P0：认证、AI 对话/意图、知识库、采购申请、审批闭环、基本追踪。

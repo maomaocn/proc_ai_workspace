@@ -17,7 +17,7 @@ describe("SourceCitation", () => {
         },
       },
       global: {
-        stubs: { RouterLink: { template: "<a><slot /></a>" } },
+        stubs: { RouterLink: { name: "RouterLink", props: ["to"], template: "<a><slot /></a>" } },
       },
     })
 
@@ -25,6 +25,9 @@ describe("SourceCitation", () => {
     expect(wrapper.text()).toContain("第 2 页")
     expect(wrapper.text()).toContain("82.3%")
     expect(wrapper.text()).toContain("超过一万元需要财务审批。")
+    expect(wrapper.findComponent({ name: "RouterLink" }).props("to")).toEqual({
+      name: "knowledge-document", params: { documentId: "doc-1" }, query: { chunk: "chunk-1", page: "2" },
+    })
   })
 
   it("does not invent a page number when none is available", () => {

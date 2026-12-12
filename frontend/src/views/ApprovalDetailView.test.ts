@@ -1,8 +1,11 @@
-import { flushPromises, mount } from "@vue/test-utils"
-import { beforeEach, describe, expect, it, vi } from "vitest"
+import { enableAutoUnmount, flushPromises, mount } from "@vue/test-utils"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import { api } from "../api/client"
 import ApprovalDetailView from "./ApprovalDetailView.vue"
+
+enableAutoUnmount(afterEach)
+afterEach(() => { vi.useRealTimers(); vi.restoreAllMocks(); document.body.innerHTML = "" })
 
 vi.mock("vue-router", () => ({
   useRoute: () => ({ params: { taskId: "task-1" } }),
@@ -81,15 +84,65 @@ describe("ApprovalDetailView", () => {
 
   it("requires a reason before rejecting", async () => {
     const wrapper = mount(ApprovalDetailView, {
+      attachTo: document.body,
       global: { stubs: { RouterLink: true, MoneyDisplay: true } },
     })
     await flushPromises()
+    vi.useFakeTimers()
 
     const reject = wrapper.findAll("button").find(button => button.text().includes("驳回"))
     await reject?.trigger("click")
 
-    expect(wrapper.text()).toContain("驳回理由至少需要 5 个字符")
+    expect(document.body.querySelector('[role="alert"]')?.textContent).toContain("驳回理由至少需要 5 个字符")
+    expect(wrapper.find('.inline-error').exists()).toBe(false)
+    expect(document.activeElement).toBe(wrapper.get('textarea').element)
+    expect(wrapper.get('textarea').attributes('aria-invalid')).toBe('true')
+    expect(window.confirm).not.toHaveBeenCalled()
     expect(api.decideApproval).not.toHaveBeenCalled()
+    await vi.advanceTimersByTimeAsync(1000)
+    expect(document.body.querySelector('[role="alert"]')).toBeNull()
+  })
+
+  it("restarts the flash duration on repeated validation and supports closing it", async () => {
+    const wrapper = mount(ApprovalDetailView, {
+      global: { stubs: { RouterLink: true, MoneyDisplay: true } },
+    })
+    await flushPromises()
+    vi.useFakeTimers()
+    await wrapper.get('textarea').setValue('  四个字符  ')
+    const reject = wrapper.findAll('button').find(button => button.text() === '驳回')!
+    await reject.trigger('click')
+    await vi.advanceTimersByTimeAsync(500)
+    await wrapper.findAll('button').find(button => button.text() === '驳回')!.trigger('click')
+    await vi.advanceTimersByTimeAsync(750)
+    expect(document.body.querySelectorAll('[role="alert"]')).toHaveLength(1)
+    const close = document.body.querySelector<HTMLButtonElement>('[aria-label="关闭消息提示"]')!
+    close.click()
+    await flushPromises()
+    expect(document.body.querySelector('[role="alert"]')).toBeNull()
+    expect(api.decideApproval).not.toHaveBeenCalled()
+  })
+
+  it("clears the flash when a valid reason is submitted and releases its timer on leaving", async () => {
+    const wrapper = mount(ApprovalDetailView, {
+      global: { stubs: { RouterLink: true, MoneyDisplay: true } },
+    })
+    await flushPromises()
+    vi.useFakeTimers()
+    const reject = wrapper.findAll('button').find(button => button.text() === '驳回')!
+    await reject.trigger('click')
+    expect(document.body.querySelector('[role="alert"]')).not.toBeNull()
+    await wrapper.get('textarea').setValue('预算依据不足')
+    expect(wrapper.get('textarea').attributes('aria-invalid')).toBe('false')
+    await reject.trigger('click')
+    await flushPromises()
+    expect(api.decideApproval).toHaveBeenCalledWith('task-1', { action: 'REJECT', comment: '预算依据不足' }, expect.any(String))
+    expect(document.body.querySelector('[role="alert"]')).toBeNull()
+    await wrapper.get('textarea').setValue('不足')
+    await wrapper.findAll('button').find(button => button.text() === '驳回')!.trigger('click')
+    expect(document.body.querySelector('[role="alert"]')).not.toBeNull()
+    wrapper.unmount()
+    expect(vi.getTimerCount()).toBe(0)
   })
 
   it("submits an approval once with a UUID idempotency key", async () => {
@@ -108,5 +161,19 @@ describe("ApprovalDetailView", () => {
       { action: "APPROVE", comment: null },
       expect.stringMatching(/^[0-9a-f-]{36}$/),
     )
+  })
+
+  it('clearly identifies a void review and locks it after the leader approves', async () => {
+    const review = { ...detail, task: { ...detail.task, kind: 'VOID' as const }, procurement: { ...detail.procurement, status: 'VOID_PENDING' as const }, void_reason: '项目取消，无需继续采购' }
+    vi.mocked(api.approvalTask).mockResolvedValueOnce(review).mockResolvedValue({ ...review, task: { ...review.task, status: 'APPROVED' as const } })
+    vi.mocked(api.decideApproval).mockResolvedValue({ task_id: 'task-1', task_status: 'APPROVED', purchase_status: 'VOIDED', decision_id: 'decision-1', workflow_run_id: 'void-run', next_task_id: null, idempotent_replay: false })
+    const wrapper = mount(ApprovalDetailView, { global: { stubs: { RouterLink: true, MoneyDisplay: true } } })
+    await flushPromises()
+    expect(wrapper.text()).toContain('作废申请审批')
+    expect(wrapper.text()).toContain('项目取消，无需继续采购')
+    await wrapper.findAll('button').find(button => button.text() === '同意作废')!.trigger('click'); await flushPromises()
+    expect(window.confirm).toHaveBeenCalledWith(expect.stringContaining('批准作废'))
+    expect(wrapper.text()).toContain('采购申请已标记为已作废')
+    expect(wrapper.findAll('button').find(button => button.text() === '同意作废')!.attributes('disabled')).toBeDefined()
   })
 })

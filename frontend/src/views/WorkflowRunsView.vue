@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { displayStatus } from "../ui/labels"
 import { ArrowRight, GitBranch } from "@lucide/vue"
 import { onMounted, ref } from "vue"
 
@@ -79,7 +80,7 @@ onMounted(load)
             <td><span class="table-primary"><GitBranch :size="16" />{{ run.id.slice(0, 8).toUpperCase() }}</span><small>{{ run.graph_thread_id?.slice(0, 12) }}</small></td>
             <td>{{ run.request_id?.slice(0, 8).toUpperCase() || "-" }}</td>
             <td>{{ run.username }}</td>
-            <td><span :class="['status-badge', run.status.toLowerCase()]">{{ run.status }}</span></td>
+            <td><span :class="['status-badge', run.status.toLowerCase()]">{{ displayStatus(run.status) }}</span></td>
             <td>{{ run.step_count }}</td>
             <td>{{ duration(run) }}</td>
             <td>{{ new Date(run.started_at).toLocaleString("zh-CN", { hour12: false }) }}</td>

@@ -1,11 +1,15 @@
 import uuid
 from decimal import Decimal
 
-from sqlalchemy import delete, select
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
+from app.analysis.service import require_analysis_idle
+from app.core.config import settings
 from app.core.errors import AppError
+from app.core.quote_facts import available_quantity
+from app.db.soft_delete import soft_delete
 from app.models.approval import AgentRun, ApprovalDecision, ApprovalTask, AuditEvent
 from app.models.identity import User
 from app.models.procurement import PurchaseCandidate, PurchaseRequest, SupplierQuote
@@ -46,6 +50,7 @@ class ProcurementService:
             .execution_options(populate_existing=True)
             .options(
                 selectinload(PurchaseRequest.requester),
+                selectinload(PurchaseRequest.copies),
                 selectinload(PurchaseRequest.candidates).selectinload(PurchaseCandidate.item),
                 selectinload(PurchaseRequest.candidates).selectinload(PurchaseCandidate.supplier),
                 selectinload(PurchaseRequest.candidates)
@@ -81,14 +86,20 @@ class ProcurementService:
         return purchase
 
     def require_read(self, purchase: PurchaseRequest, user: User) -> None:
-        procurement_visible = (
-            "PROCUREMENT" in user.roles
-            and purchase.status in {"APPROVED", "ORDERED", "RECEIVED", "CLOSED"}
-        )
+        procurement_visible = "PROCUREMENT" in user.roles and purchase.status in {
+            "APPROVED",
+            "ORDERED",
+            "RECEIVED",
+            "CLOSED",
+        }
         if (
             purchase.requester_id != user.id
             and "ADMIN" not in user.roles
             and not procurement_visible
+            and not (
+                "procurement:copy:view" in user.permissions
+                and any(c.recipient_id == user.id and not c.is_delete for c in purchase.copies)
+            )
         ):
             raise AppError(403, "FORBIDDEN", "无权查看此采购申请")
 
@@ -115,6 +126,7 @@ class ProcurementService:
             quantity=body.quantity,
             unit_price_limit=money(body.unit_price_limit),
             total_budget=money(body.total_budget),
+            max_delivery_workdays=body.max_delivery_workdays,
             purpose=body.purpose,
             priority=body.priority,
             notes=body.notes,
@@ -132,7 +144,6 @@ class ProcurementService:
         if not all(
             (
                 intent.category,
-                intent.item_description,
                 intent.quantity,
                 intent.unit_price_limit,
                 intent.purpose,
@@ -142,10 +153,11 @@ class ProcurementService:
         body = PurchaseRequestCreate(
             title=f"{intent.category}采购",
             category=intent.category,
-            item_description=intent.item_description,
+            item_description=intent.item_description or intent.category,
             quantity=intent.quantity,
             unit_price_limit=intent.unit_price_limit,
             total_budget=intent.total_budget,
+            max_delivery_workdays=intent.max_delivery_workdays,
             purpose=intent.purpose,
             priority=intent.priority,
             notes=intent.notes,
@@ -158,6 +170,7 @@ class ProcurementService:
         purchase: PurchaseRequest,
         body: PurchaseRequestUpdate,
     ) -> PurchaseRequest:
+        await require_analysis_idle(session, purchase.id)
         if purchase.version != body.version:
             raise AppError(
                 409,
@@ -178,7 +191,7 @@ class ProcurementService:
         purchase.total_budget = expected
         purchase.version += 1
         await session.execute(
-            delete(PurchaseCandidate).where(PurchaseCandidate.request_id == purchase.id)
+            soft_delete(PurchaseCandidate).where(PurchaseCandidate.request_id == purchase.id)
         )
         await session.commit()
         return await self.get(session, purchase.id)
@@ -188,6 +201,8 @@ class ProcurementService:
         session: AsyncSession,
         purchase: PurchaseRequest,
         user: User,
+        *,
+        analysis_internal: bool = False,
     ) -> ProcurementPlanResponse:
         """Compose a proposal through tools while keeping orchestration deterministic.
 
@@ -195,6 +210,9 @@ class ProcurementService:
         inventory, policy RAG, then quotes in a fixed order and computes money in backend code.
         """
         self.require_owner_draft(purchase, user)
+        if not analysis_internal:
+            await require_analysis_idle(session, purchase.id)
+            purchase.version += 1
         executions: list[ToolExecution] = []
         inventory = await tool_registry.invoke(
             "inventory.search",
@@ -206,19 +224,28 @@ class ProcurementService:
 
         policy = await tool_registry.invoke(
             "policy.search",
-            {"query": f"{purchase.category} 采购预算与审批要求", "top_k": 3},
+            {
+                "query": f"{purchase.category} 采购预算与审批要求",
+                "top_k": 3,
+                "collection_ids": purchase.knowledge_collection_ids,
+            },
             user,
             session,
         )
         executions.append(policy)
 
         await session.execute(
-            delete(PurchaseCandidate).where(PurchaseCandidate.request_id == purchase.id)
+            soft_delete(PurchaseCandidate).where(PurchaseCandidate.request_id == purchase.id)
         )
         for item in inventory.output.get("items", []):
             quote_result = await tool_registry.invoke(
                 "supplier.quote",
-                {"item_id": item["id"], "quantity": purchase.quantity, "limit": 10},
+                {
+                    "item_id": item["id"],
+                    "quantity": purchase.quantity,
+                    "limit": 10,
+                    "include_demo": not settings.web_research_enabled,
+                },
                 user,
                 session,
             )
@@ -243,6 +270,7 @@ class ProcurementService:
             procurement=self.to_detail(refreshed),
             policy=SearchResponse.model_validate(policy_payload),
             tool_calls=[self._tool_call(item) for item in executions],
+            source="REAL" if settings.web_research_enabled else "DEMO",
         )
 
     def to_detail(self, purchase: PurchaseRequest) -> PurchaseRequestDetail:
@@ -256,6 +284,7 @@ class ProcurementService:
             "quantity": purchase.quantity,
             "unit_price_limit": purchase.unit_price_limit,
             "total_budget": purchase.total_budget,
+            "max_delivery_workdays": purchase.max_delivery_workdays,
             "purpose": purchase.purpose,
             "priority": purchase.priority,
             "notes": purchase.notes,
@@ -265,8 +294,25 @@ class ProcurementService:
             "created_at": purchase.created_at,
             "updated_at": purchase.updated_at,
             "candidates": [self._candidate(item, purchase) for item in purchase.candidates],
-            "approval_tasks": purchase.approval_tasks,
-            "workflow_run": purchase.workflow_runs[-1] if purchase.workflow_runs else None,
+            "copy_count": len(purchase.copies),
+            "approval_tasks": purchase.current_approval_tasks if purchase.status != "DRAFT" else [],
+            "previous_approval_tasks": [
+                task
+                for task in purchase.approval_tasks
+                if purchase.status == "DRAFT" or task not in purchase.current_approval_tasks
+            ],
+            "void_reason": next(
+                (
+                    r.purchase_snapshot.get("void_reason")
+                    for r in reversed(purchase.workflow_runs)
+                    if r.id == purchase.linked_run_id and r.purchase_snapshot
+                ),
+                None,
+            ),
+            "workflow_run": next(
+                (r for r in reversed(purchase.workflow_runs) if r.run_type == "WORKFLOW"), None
+            ),
+            "submitted_report": purchase.submitted_report,
             "audit_events": getattr(purchase, "_audit_events", []),
         }
         return PurchaseRequestDetail.model_validate(payload)
@@ -287,7 +333,10 @@ class ProcurementService:
                 "item": candidate.item,
                 "supplier": candidate.supplier,
                 "source_quote": candidate.source_quote,
-                "stock_sufficient": candidate.item.available_qty >= candidate.quantity,
+                "stock_sufficient": available_quantity(
+                    candidate.item.available_qty, candidate.source_quote.evidence
+                )
+                >= candidate.quantity,
                 "within_unit_limit": candidate.unit_price <= purchase.unit_price_limit,
                 "within_total_budget": candidate.total_price <= purchase.total_budget,
             }

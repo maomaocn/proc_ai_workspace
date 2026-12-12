@@ -79,7 +79,7 @@ describe("MCPToolsView", () => {
     })
     await flushPromises()
 
-    expect(wrapper.text()).toContain("HEALTHY")
+    expect(wrapper.get('.mcp-server-strip .status-badge').text()).toBe("正常")
     expect(wrapper.text()).toContain("mcp.inventory.search")
     await wrapper.find("form").trigger("submit")
     await flushPromises()

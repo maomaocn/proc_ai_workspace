@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { displayRole } from "../ui/labels"
 import { Plus, Power } from "@lucide/vue"
 import { onMounted, reactive, ref } from "vue"
 
@@ -71,7 +72,7 @@ onMounted(load)
         <p class="overline">
           DETERMINISTIC POLICY
         </p><h1>审批规则</h1><p>规则按金额区间与级别确定审批链；有效区间不可重叠。</p>
-      </div><span class="source-chip">SERVER RULES</span>
+      </div><span class="source-chip">审批规则配置</span>
     </header>
     <div
       v-if="error"
@@ -140,7 +141,7 @@ onMounted(load)
       class="business-table-wrap"
     >
       <table class="business-table">
-        <thead><tr><th>金额区间</th><th>级别</th><th>审批角色</th><th>状态</th><th>操作</th></tr></thead>
+        <thead><tr><th>金额区间</th><th>级别</th><th>审批角色</th><th>适用部门 / 指定审批人</th><th>状态</th><th>操作</th></tr></thead>
         <tbody>
           <tr
             v-for="rule in rules"
@@ -152,7 +153,7 @@ onMounted(load)
                 :value="rule.max_amount"
               /><span v-else>无上限</span>
             </td>
-            <td>第 {{ rule.stage }} 级</td><td>{{ rule.approver_role }}</td>
+            <td>第 {{ rule.stage }} 级</td><td>{{ displayRole(rule.approver_role) }}</td><td>{{ rule.department_name || "全公司默认" }}<small>{{ rule.assignee_username || "按直属领导或部门规则选择" }}</small></td>
             <td><span :class="['status-badge', rule.active ? 'approved' : 'cancelled']">{{ rule.active ? "启用" : "停用" }}</span></td>
             <td>
               <button

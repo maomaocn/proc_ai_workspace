@@ -10,11 +10,14 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
 from app.agent import workflow_runtime
+from app.analysis.worker import analysis_worker
 from app.api.v1 import router as api_v1_router
 from app.core.config import settings
 from app.core.errors import register_exception_handlers
 from app.core.logging import configure_logging
 from app.db.session import check_database, close_database
+from app.rag.worker import knowledge_indexer
+from app.services.supplier_extraction_worker import supplier_extraction_worker
 
 logger = logging.getLogger(__name__)
 
@@ -39,9 +42,15 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     # Compile LangGraph and initialize its PostgreSQL saver before accepting requests, so a process
     # never reports healthy while durable approval resume is unavailable.
     await workflow_runtime.start()
+    knowledge_indexer.start()
+    analysis_worker.start()
+    supplier_extraction_worker.start()
     try:
         yield
     finally:
+        await supplier_extraction_worker.close()
+        await analysis_worker.close()
+        await knowledge_indexer.close()
         await workflow_runtime.close()
         await close_database()
 

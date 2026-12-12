@@ -25,8 +25,10 @@ from app.models.approval import (
     IdempotencyRecord,
     WorkflowResumeEvent,
 )
+from app.models.notification import ApprovalReminder
 from app.models.procurement import PurchaseCandidate, PurchaseRequest
 from app.rag.vector_store import get_vector_store
+from tests.analysis_helpers import complete_analysis
 
 pytestmark = pytest.mark.skipif(
     os.getenv("RUN_DB_TESTS", "false").lower() != "true",
@@ -54,9 +56,7 @@ async def context(tmp_path: Path) -> AsyncIterator[tuple[httpx.AsyncClient, Asyn
         async def override_session() -> AsyncIterator[AsyncSession]:
             yield db_session
 
-        existing_threads = set(
-            (await db_session.scalars(select(AgentRun.graph_thread_id))).all()
-        )
+        existing_threads = set((await db_session.scalars(select(AgentRun.graph_thread_id))).all())
         app.dependency_overrides[get_session] = override_session
         created_threads: set[str] = set()
         try:
@@ -119,7 +119,10 @@ async def create_planned_draft(
         f"/api/v1/procurements/{created.json()['id']}/plan", headers=auth(token)
     )
     assert planned.status_code == 200, planned.text
-    return planned.json()["procurement"]
+    draft = planned.json()["procurement"]
+    report = await complete_analysis(client, token, draft)
+    refreshed = await client.get(f"/api/v1/procurements/{draft['id']}", headers=auth(token))
+    return {**refreshed.json(), "report_id": report["id"]}
 
 
 async def submit_draft(
@@ -129,7 +132,7 @@ async def submit_draft(
     response = await client.post(
         f"/api/v1/procurements/{draft['id']}/submit",
         headers=auth(token, actual_key),
-        json={"version": draft["version"]},
+        json={"version": draft["version"], "report_id": draft["report_id"]},
     )
     assert response.status_code == 200, response.text
     return response.json(), actual_key
@@ -164,7 +167,7 @@ async def test_rule_threshold_submission_idempotency_and_checkpoint(
     missing_key = await client.post(
         f"/api/v1/procurements/{high['id']}/submit",
         headers=auth(employee),
-        json={"version": high["version"]},
+        json={"version": high["version"], "report_id": high["report_id"]},
     )
     assert missing_key.status_code == 400
 
@@ -177,7 +180,7 @@ async def test_rule_threshold_submission_idempotency_and_checkpoint(
     replay = await client.post(
         f"/api/v1/procurements/{high['id']}/submit",
         headers=auth(employee, key),
-        json={"version": high["version"]},
+        json={"version": high["version"], "report_id": high["report_id"]},
     )
     assert replay.status_code == 200
     assert replay.json() == submitted
@@ -430,6 +433,12 @@ async def test_concurrent_decisions_create_only_one_immutable_record() -> None:
             .where(ApprovalTask.request_id == request_id)
         )
         assert count == 1
+        notice_kinds = await session.scalars(
+            select(ApprovalReminder.kind)
+            .where(ApprovalReminder.task_id == uuid.UUID(task_id))
+            .order_by(ApprovalReminder.kind)
+        )
+        assert notice_kinds.all() == ["APPROVAL_PENDING", "APPROVAL_RESULT"]
         run_ids = list(
             (
                 await session.scalars(select(AgentRun.id).where(AgentRun.request_id == request_id))
@@ -447,6 +456,9 @@ async def test_concurrent_decisions_create_only_one_immutable_record() -> None:
         )
         await session.execute(
             delete(ApprovalDecision).where(ApprovalDecision.task_id.in_(task_ids))
+        )
+        await session.execute(
+            delete(ApprovalReminder).where(ApprovalReminder.task_id.in_(task_ids))
         )
         await session.execute(delete(AgentStep).where(AgentStep.run_id.in_(run_ids)))
         await session.execute(delete(ApprovalTask).where(ApprovalTask.request_id == request_id))

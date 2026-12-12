@@ -1,0 +1,61 @@
+{
+  "migration": "20261125_0020",
+  "backend_tests": 234,
+  "frontend_tests": 129,
+  "migration_clone_access_unchanged": true,
+  "deployments": {
+    "main": {
+      "active_users": 7,
+      "permissions_and_runtime_roles_unchanged": true,
+      "application_table_count": 46,
+      "physical_row_counts_never_decreased": true,
+      "procurement_statuses_versions_unchanged": true,
+      "approval_task_statuses_unchanged": true,
+      "procurements": 12
+    },
+    "test": {
+      "active_users": 12,
+      "permissions_and_runtime_roles_unchanged": true,
+      "application_table_count": 46,
+      "physical_row_counts_never_decreased": true,
+      "procurement_statuses_versions_unchanged": true,
+      "approval_task_statuses_unchanged": true,
+      "procurements": 4
+    }
+  },
+  "browser": {
+    "role_groups_visible": true,
+    "personal_extra_save_omits_role_ids": true,
+    "group_role_survives_extras_save": true,
+    "removing_group_returns_403_on_old_token": true,
+    "personal_extra_survives_removal": true,
+    "menu_delete_confirmed_in_ui": true,
+    "deleted_user_token_401": true,
+    "browser_errors": []
+  },
+  "test_only_deleted_records": {
+    "user": "4c18b6f4-3bd1-418a-aeb4-d1e1caa11020",
+    "group": "eef2802c-ec41-4616-94ad-d72b2e257399",
+    "menu": "36f9eab1-825e-458e-90ff-cfa24f9f6d73",
+    "member_user": "4c18b6f4-3bd1-418a-aeb4-d1e1caa11020"
+  },
+  "physical_tombstone_checks": {
+    "users": "physically retained; is_delete=true",
+    "user_groups": "physically retained; is_delete=true",
+    "menus": "physically retained; is_delete=true",
+    "user_group_members": "physically retained; is_delete=true"
+  },
+  "all_46_tables_have_nonnull_boolean_false_default": true,
+  "live_direct_user_roles": 0,
+  "temporary_databases_removed": true,
+  "checks": [
+    "Ruff",
+    "ESLint",
+    "TypeScript",
+    "MAIN Vite build",
+    "TEST Vite build",
+    "Alembic check",
+    "Chrome UI and old-token authorization",
+    "MAIN/TEST physical retention and flow preservation"
+  ]
+}

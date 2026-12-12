@@ -1,0 +1,42 @@
+{
+  "date": "2026-11-24",
+  "frontendTests": 111,
+  "backendAccountAndConfigTests": 17,
+  "knowledgeFiles": 8,
+  "chunksPerLibrary": 13,
+  "mainCollectionId": "c9a69aab-1ead-4b70-99fb-de2c09894223",
+  "testCollectionId": "2622695a-f1b2-4248-b8bd-363ccf906f59",
+  "fullFlow": {
+    "session_id": "0b0fe419-dc67-4b08-bf70-259806b644a7",
+    "request_id": "9b1ad3e4-1f2d-485a-9324-38f00529a6c1",
+    "report_id": "d04663e7-8a06-4d11-84d2-bfd9eeaa7720",
+    "status": "CLOSED",
+    "candidate_eligibility": {
+      "A": true,
+      "B": true,
+      "C": false,
+      "D": false
+    },
+    "approval_stages": 2,
+    "self_approval_denied": true,
+    "employee_fulfillment_denied": true,
+    "report_source": "MOCK"
+  },
+  "starterSessionId": "bc4b4141-0ee0-4226-b1ab-67853e4624bd",
+  "testUrl": "http://127.0.0.1:5175",
+  "checks": [
+    "独立数据库、文件卷、Chroma和签名密钥；测试令牌不能访问原环境",
+    "登录和退出测试环境不会清除原环境Cookie",
+    "8份知识库文件全部READY且已预选到空演练会话",
+    "四家报价中A/B合格、C超预算、D数量不足",
+    "确认、五阶段分析、两级审批、模拟下单、收货、关闭完整闭环",
+    "自审、员工越权履约被拒绝；报告可下载且标明MOCK",
+    "桌面及390px页面显示TEST标识，无横向溢出"
+  ],
+  "pageErrors": [],
+  "mainKnowledgePrivate": true,
+  "mainTestInventoryCount": 0,
+  "mainSeedGuardVerified": true,
+  "retrievalVerifiedBothEnvironments": true,
+  "testEnvironmentLeftRunning": true
+}

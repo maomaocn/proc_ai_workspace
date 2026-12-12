@@ -92,8 +92,20 @@ class ToolRegistry:
         # Tool selection is not authorization. The registry re-checks the authenticated actor and
         # validates model/UI supplied arguments before entering local code or an MCP process.
         definition = self.get(name)
-        if user.roles.isdisjoint(definition.allowed_roles):
-            raise AppError(403, "TOOL_NOT_ALLOWED", "当前角色无权调用此工具")
+        from app.services.access import load_access
+
+        await load_access(session, user)
+        required = {
+            "inventory.search": {"inventory:view", "procurement:use"},
+            "mcp.inventory.search": {"inventory:view", "procurement:use", "ops:view"},
+            "supplier.quote": {"supplier:view", "procurement:use"},
+            "mcp.supplier.quote": {"supplier:view", "procurement:use", "ops:view"},
+            "policy.search": {"knowledge:use"},
+        }.get(name)
+        if required and not required & set(user.permissions):
+            raise AppError(403, "TOOL_NOT_ALLOWED", "当前有效权限不允许调用此工具")
+        if required is None and user.roles.isdisjoint(definition.allowed_roles):
+            raise AppError(403, "TOOL_NOT_ALLOWED", "当前权限无权调用此工具")
         try:
             parameters = definition.input_model.model_validate(payload)
         except ValidationError as exc:
@@ -144,11 +156,24 @@ async def _policy_search(
     # This adapter is where RAG becomes an Agent tool. ACL selection stays server-side instead of
     # trusting a collection ID or policy text chosen by a model.
     request = PolicySearchInput.model_validate(parameters)
+    if request.collection_ids is not None:
+        from app.knowledge.scope import selected_search
+
+        result = await selected_search(
+            session, user, request.collection_ids, request.query, request.top_k
+        )
+        payload = result.model_dump(mode="json")
+        payload["tool_source"] = f"{result.source}_RAG"
+        return payload
     collection_id = request.collection_id
     if collection_id is None:
         collections = list((await session.scalars(accessible_collection_query(user))).all())
         preferred = next(
-            (item for item in collections if item.name == "企业采购制度"),
+            (
+                item
+                for item in collections
+                if item.name == "企业采购制度" and item.visibility == "INTERNAL"
+            ),
             collections[0] if collections else None,
         )
         if preferred is None:
@@ -163,7 +188,7 @@ async def _policy_search(
     await require_collection_permission(session, user, collection_id, "READ")
     result = await knowledge_service.search(session, collection_id, request.query, request.top_k)
     payload = result.model_dump(mode="json")
-    payload["tool_source"] = "MOCK_RAG"
+    payload["tool_source"] = f"{result.source}_RAG"
     return payload
 
 

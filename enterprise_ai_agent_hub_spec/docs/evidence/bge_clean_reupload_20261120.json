@@ -1,0 +1,194 @@
+{
+  "model": "bge-m3:latest",
+  "batch_size": 32,
+  "concurrency": 2,
+  "cleanup": {
+    "before_document_rows": 4,
+    "before_chunk_rows": 276,
+    "cleared_vector_collections": {
+      "enterprise_ai_knowledge-27ccc0f6bf33d416": 276,
+      "enterprise_ai_knowledge-87883fad0c1a447e": 0,
+      "enterprise_ai_knowledge": 0
+    },
+    "cleared_vector_count": 276,
+    "cleared_upload_files_and_parse_caches": 6,
+    "after_document_rows": 0,
+    "after_chunk_rows": 0,
+    "after_vector_collections": 0,
+    "after_vector_count": 0,
+    "after_upload_files": 0,
+    "preserved_table_row_counts": {
+      "approval_rules": 3,
+      "approval_tasks": 6,
+      "approval_decisions": 3,
+      "agent_runs": 14,
+      "agent_steps": 23,
+      "agent_events": 49,
+      "mcp_servers": 1,
+      "tool_policies": 2,
+      "audit_events": 6,
+      "idempotency_records": 3,
+      "workflow_resume_events": 3,
+      "chat_sessions": 7,
+      "chat_messages": 14,
+      "departments": 4,
+      "users": 6,
+      "user_roles": 10,
+      "knowledge_collections": 2,
+      "knowledge_acl": 2,
+      "inventory_items": 3,
+      "suppliers": 2,
+      "supplier_quotes": 4,
+      "purchase_requests": 6,
+      "purchase_candidates": 12
+    },
+    "other_table_counts_unchanged": true
+  },
+  "resident_models_before_upload": [
+    "qwen3-embedding:0.6b",
+    "bge-m3:latest"
+  ],
+  "documents": [
+    {
+      "filename": "验证采购制度.md",
+      "size_bytes": 101,
+      "document_id": "36a279e9-b232-48eb-99b9-ace2d4b726d7",
+      "collection_id": "665c2925-e56e-4ef2-be34-297f6ef676e6",
+      "upload_response_s": 0.0141,
+      "index_settings": {
+        "split_mode": "semantic",
+        "chunk_size": 700,
+        "chunk_overlap": 0,
+        "semantic_threshold": 0.65
+      },
+      "status": "READY",
+      "chunk_count": 2,
+      "embedding_profile": "ollama:bge-m3:latest:query-profile-v1",
+      "index_stats": {
+        "parse_s": 0.0075,
+        "split_s": 0.2039,
+        "total_s": 0.3079,
+        "write_s": 0.0167,
+        "page_count": 1,
+        "chunk_count": 2,
+        "embedding_s": 0.0784,
+        "pdf_workers": 0,
+        "reused_texts": 0,
+        "embedded_texts": 2,
+        "physical_pages": 1,
+        "parse_cache_hit": false
+      }
+    },
+    {
+      "filename": "AI大模型企业面试宝典.pdf",
+      "size_bytes": 2842004,
+      "document_id": "1d2d1b5a-cb48-42dc-8af3-89f42787d039",
+      "collection_id": "665c2925-e56e-4ef2-be34-297f6ef676e6",
+      "upload_response_s": 0.0318,
+      "index_settings": {
+        "split_mode": "recursive",
+        "chunk_size": 700,
+        "chunk_overlap": 100,
+        "semantic_threshold": 0.65
+      },
+      "status": "READY",
+      "chunk_count": 273,
+      "embedding_profile": "ollama:bge-m3:latest:query-profile-v1",
+      "index_stats": {
+        "parse_s": 1.8537,
+        "split_s": 0.003,
+        "total_s": 13.7699,
+        "write_s": 0.2613,
+        "page_count": 140,
+        "chunk_count": 273,
+        "embedding_s": 11.6511,
+        "pdf_workers": 3,
+        "reused_texts": 0,
+        "embedded_texts": 273,
+        "physical_pages": 140,
+        "parse_cache_hit": false
+      }
+    },
+    {
+      "filename": "采购管理制度.md",
+      "size_bytes": 1207,
+      "document_id": "5448599c-e264-4822-aab8-5da8e5dcd6ab",
+      "collection_id": "c0fe3075-4f2a-4c2f-b353-a56a7073f795",
+      "upload_response_s": 0.007,
+      "index_settings": {
+        "split_mode": "legacy",
+        "chunk_size": 700,
+        "chunk_overlap": 100,
+        "semantic_threshold": 0.65
+      },
+      "status": "READY",
+      "chunk_count": 1,
+      "embedding_profile": "ollama:bge-m3:latest:query-profile-v1",
+      "index_stats": {
+        "parse_s": 0.001,
+        "split_s": 0.0009,
+        "total_s": 0.0609,
+        "write_s": 0.0093,
+        "page_count": 1,
+        "chunk_count": 1,
+        "embedding_s": 0.0489,
+        "pdf_workers": 0,
+        "reused_texts": 0,
+        "embedded_texts": 1,
+        "physical_pages": 1,
+        "parse_cache_hit": false
+      }
+    }
+  ],
+  "all_documents_end_to_end_s": 14.9748,
+  "searches": [
+    {
+      "collection_id": "665c2925-e56e-4ef2-be34-297f6ef676e6",
+      "source": "OLLAMA",
+      "hits": 3,
+      "has_sufficient_evidence": true
+    },
+    {
+      "collection_id": "c0fe3075-4f2a-4c2f-b353-a56a7073f795",
+      "source": "OLLAMA",
+      "hits": 1,
+      "has_sufficient_evidence": true
+    }
+  ],
+  "after_reupload": {
+    "table_counts": {
+      "approval_rules": 3,
+      "approval_tasks": 6,
+      "approval_decisions": 3,
+      "agent_runs": 14,
+      "agent_steps": 23,
+      "agent_events": 49,
+      "mcp_servers": 1,
+      "tool_policies": 2,
+      "audit_events": 6,
+      "idempotency_records": 3,
+      "workflow_resume_events": 3,
+      "chat_sessions": 7,
+      "chat_messages": 14,
+      "departments": 4,
+      "users": 6,
+      "user_roles": 10,
+      "knowledge_collections": 2,
+      "knowledge_acl": 2,
+      "knowledge_documents": 3,
+      "knowledge_chunks": 276,
+      "inventory_items": 3,
+      "suppliers": 2,
+      "supplier_quotes": 4,
+      "purchase_requests": 6,
+      "purchase_candidates": 12
+    },
+    "vectors_by_collection": {
+      "enterprise_ai_knowledge-27ccc0f6bf33d416": 276
+    },
+    "vector_count": 276,
+    "upload_files_and_parse_caches": 6
+  },
+  "other_table_counts_unchanged_after_reupload": true,
+  "test_date": "2026-11-20"
+}

@@ -1,0 +1,184 @@
+{
+  "date": "2026-12-07T22:25:14",
+  "models": {
+    "embedding": "bge-m3:latest",
+    "chat": "qwen2.5:7b"
+  },
+  "mode": "live_ollama",
+  "passed": 12,
+  "records": [
+    {
+      "case": "真实向量入库",
+      "data": {
+        "reused": false,
+        "chunks": 6,
+        "profile": {
+          "model": "bge-m3:latest",
+          "dimension": 1024,
+          "size": 96,
+          "overlap": 24
+        },
+        "fingerprint": "2cc2fbad015452e3b1fe198d964d62c26a3b51e648ac14deec7ac9515b782bdf"
+      }
+    },
+    {
+      "case": "独立进程加载并查询且索引未改",
+      "data": {
+        "mode": "live_ollama",
+        "elapsed_s": 0.0235,
+        "result": {
+          "question": "采购申请需要说明用途吗？",
+          "hits": [
+            {
+              "start": 0,
+              "end": 96,
+              "text": "教学采购制度，版本2026-12-07，仅为课堂样例，不是真实企业制度。\n员工提交采购申请时，必须说明采购品类、数量、单价预算上限和采购用途。采购用途用于解释业务目的，不能留空。\n采购总预算由",
+              "id": "POLICY-C1",
+              "source": "POLICY",
+              "owner": "admin",
+              "shared": true,
+              "score": 0.706844
+            },
+            {
+              "start": 72,
+              "end": 168,
+              "text": "购用途用于解释业务目的，不能留空。\n采购总预算由数量乘以单价预算上限计算，金额保留两位小数。模型不得修改预算，也不得替代指定人员审批。\n本课堂示例的采购审批由直属领导和财务依次处理。直属领导同",
+              "id": "POLICY-C2",
+              "source": "POLICY",
+              "owner": "admin",
+              "shared": true,
+              "score": 0.675725
+            }
+          ]
+        }
+      }
+    },
+    {
+      "case": "真实生成与原始输出",
+      "data": {
+        "answer": "根据证据POLICY-C1，采购申请需要说明用途。用途用于解释业务目的，不能留空。因此，采购申请必须包含采购用途说明。",
+        "citations": [
+          "POLICY-C1"
+        ],
+        "raw_model_output": "{\"answer\": \"根据证据POLICY-C1，采购申请需要说明用途。用途用于解释业务目的，不能留空。因此，采购申请必须包含采购用途说明。\",\"citations\": [\"POLICY-C1\"]}",
+        "model_called": true,
+        "model": "qwen2.5:7b",
+        "check_scope": "仅校验结构与来源存在性；事实是否被证据支持仍需人工核对"
+      }
+    },
+    {
+      "case": "空选择不兜底",
+      "data": {
+        "hits": [],
+        "generation": {
+          "answer": "当前授权资料中没有足够依据",
+          "citations": [],
+          "model_called": false
+        }
+      }
+    },
+    {
+      "case": "他人私有库被隔离",
+      "data": {
+        "hits": [],
+        "generation": {
+          "answer": "当前授权资料中没有足够依据",
+          "citations": [],
+          "model_called": false
+        }
+      }
+    },
+    {
+      "case": "无答案问题",
+      "data": {
+        "hits": [],
+        "generation": {
+          "answer": "当前授权资料中没有足够依据",
+          "citations": [],
+          "model_called": false
+        }
+      }
+    },
+    {
+      "case": "B读取本人私有资料",
+      "data": [
+        {
+          "start": 0,
+          "end": 64,
+          "text": "员工B私人教学资料，代号PRIVATE-B-2026。该资料不能提供给员工A。私人设备项目预算为88000元，数据为人造样例。\n",
+          "id": "PRIVATE_B-C1",
+          "source": "PRIVATE_B",
+          "owner": "employee_b",
+          "shared": false,
+          "score": 0.679232
+        }
+      ]
+    },
+    {
+      "case": "相同指纹复用",
+      "data": {
+        "reused": true,
+        "fingerprint": "2cc2fbad015452e3b1fe198d964d62c26a3b51e648ac14deec7ac9515b782bdf"
+      }
+    },
+    {
+      "case": "改参重建64与16",
+      "data": {
+        "reused": false,
+        "chunks": 7,
+        "profile": {
+          "model": "bge-m3:latest",
+          "dimension": 1024,
+          "size": 64,
+          "overlap": 16
+        },
+        "fingerprint": "4c0d79da857e51eb653f4d27f039cc27b7b1b4b143d0952ec74317cb1699fd44"
+      }
+    },
+    {
+      "case": "原文更新后重建",
+      "data": {
+        "reused": false,
+        "chunks": 6,
+        "profile": {
+          "model": "bge-m3:latest",
+          "dimension": 1024,
+          "size": 96,
+          "overlap": 24
+        },
+        "fingerprint": "e58e15dbbbd228751570ba205e93c095059ead5b3425cde081332dce14d1badf"
+      }
+    },
+    {
+      "case": "更新事实检索",
+      "data": [
+        {
+          "start": 216,
+          "end": 270,
+          "text": "改。已批准未下单的申请需要领导同意作废；作废后新需求另建申请。\n\n新增教学条款：供应商报价有效期为30天。\n",
+          "id": "POLICY-C4",
+          "source": "POLICY",
+          "owner": "admin",
+          "shared": true,
+          "score": 0.744665
+        },
+        {
+          "start": 0,
+          "end": 96,
+          "text": "教学采购制度，版本2026-12-07，仅为课堂样例，不是真实企业制度。\n员工提交采购申请时，必须说明采购品类、数量、单价预算上限和采购用途。采购用途用于解释业务目的，不能留空。\n采购总预算由",
+          "id": "POLICY-C1",
+          "source": "POLICY",
+          "owner": "admin",
+          "shared": true,
+          "score": 0.535275
+        }
+      ]
+    },
+    {
+      "case": "失败构建保留有效索引",
+      "data": {
+        "preserved": true
+      }
+    }
+  ]
+}

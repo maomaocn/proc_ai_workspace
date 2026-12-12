@@ -1,0 +1,106 @@
+{
+  "api": "http://localhost:5173/api",
+  "events": [
+    {
+      "arrival_s": 0.0171,
+      "status": "PENDING",
+      "agent": "QUEUED",
+      "completed": 0
+    },
+    {
+      "arrival_s": 1.5443,
+      "status": "RUNNING",
+      "agent": "requirements_agent",
+      "completed": 0
+    },
+    {
+      "arrival_s": 22.3404,
+      "status": "RUNNING",
+      "agent": "supplier_agent",
+      "completed": 1
+    },
+    {
+      "arrival_s": 36.1076,
+      "status": "RUNNING",
+      "agent": "price_agent",
+      "completed": 2
+    },
+    {
+      "arrival_s": 56.5421,
+      "status": "RUNNING",
+      "agent": "risk_agent",
+      "completed": 3
+    },
+    {
+      "arrival_s": 79.9747,
+      "status": "RUNNING",
+      "agent": "report_agent",
+      "completed": 4
+    },
+    {
+      "arrival_s": 126.8666,
+      "status": "READY",
+      "agent": "COMPLETED",
+      "completed": 5
+    }
+  ],
+  "approval": [
+    {
+      "stage": 1,
+      "status": "PENDING_APPROVAL"
+    },
+    {
+      "stage": 2,
+      "status": "APPROVED"
+    }
+  ],
+  "request_id": "524154df-dbc3-4d8d-9b9a-7ed7eba23ac0",
+  "enqueue_s": 0.0125,
+  "analysis_id": "ba3bc879-8d9d-40ef-b1c3-3e2c50f85a70",
+  "model": "qwen2.5:7b",
+  "report_sha256": "dc7d78a87b9a80d80c7a41f8c5b067e07b3833197846c948013a9c7427e42574",
+  "risk_level": "MEDIUM",
+  "steps": [
+    {
+      "node_name": "requirements_agent",
+      "status": "SUCCEEDED",
+      "duration_ms": 20608
+    },
+    {
+      "node_name": "supplier_agent",
+      "status": "SUCCEEDED",
+      "duration_ms": 13473
+    },
+    {
+      "node_name": "price_agent",
+      "status": "SUCCEEDED",
+      "duration_ms": 20722
+    },
+    {
+      "node_name": "risk_agent",
+      "status": "SUCCEEDED",
+      "duration_ms": 23561
+    },
+    {
+      "node_name": "report_agent",
+      "status": "SUCCEEDED",
+      "duration_ms": 46701
+    }
+  ],
+  "tool_call_count": 5,
+  "export_verified": true,
+  "total_s": 127.0185,
+  "existing_business_records_preserved": true,
+  "knowledge_documents": 3,
+  "knowledge_chunks": 276,
+  "checks": {
+    "backend_tests": 89,
+    "frontend_tests": 39,
+    "ruff": true,
+    "eslint": true,
+    "typecheck": true,
+    "build": true,
+    "alembic_schema": true,
+    "pip_check": true
+  }
+}

@@ -1,0 +1,174 @@
+{
+  "pdfSha256": "e6a0a1a0db811ebd36ab9a61e02fd61ea8fa9ccba225b4927bb2f96323d1a6e2",
+  "injectedFault": "只在初次上传时让第 2 和第 3 页的 Tesseract 调用返回错误。重建时，第 3 页运行真实 Tesseract。",
+  "initialIndex": {
+    "version": 1,
+    "pages": 3,
+    "indexedPages": [
+      1
+    ],
+    "toolCalls": [
+      {
+        "generation": "initial",
+        "stage": "render",
+        "page": 2,
+        "strategy": "-"
+      },
+      {
+        "generation": "initial",
+        "stage": "ocr",
+        "page": 2,
+        "strategy": "3"
+      },
+      {
+        "generation": "initial",
+        "stage": "ocr",
+        "page": 2,
+        "strategy": "6"
+      },
+      {
+        "generation": "initial",
+        "stage": "ocr",
+        "page": 2,
+        "strategy": "1"
+      },
+      {
+        "generation": "initial",
+        "stage": "render",
+        "page": 3,
+        "strategy": "-"
+      },
+      {
+        "generation": "initial",
+        "stage": "ocr",
+        "page": 3,
+        "strategy": "3"
+      },
+      {
+        "generation": "initial",
+        "stage": "ocr",
+        "page": 3,
+        "strategy": "6"
+      },
+      {
+        "generation": "initial",
+        "stage": "ocr",
+        "page": 3,
+        "strategy": "1"
+      }
+    ]
+  },
+  "beforeReport": {
+    "version": 1,
+    "formal": 1,
+    "quote": {
+      "company": "清页办公设备有限公司",
+      "page": 1,
+      "stock": 36,
+      "unit": 2680,
+      "days": 3,
+      "total": 80400,
+      "reviewed": false,
+      "matchingChunk": "11c57ee2-e3de-42e1-a1ae-77231d8dbe58",
+      "sourceExcerpt": "供应商报价单\n演练资料 / 报价编号 MIXED-TEXT-001\n供应商名称：清页办公设备有限公司（虚构）\n供货品类：打印机\n工商登记状态：存续\n单价：2680 元\n可供数量：36台\n交货期：3 个工作日\n样例公司和报价均为虚构，仅用于验收。",
+      "checked": true
+    }
+  },
+  "reindexed": {
+    "version": 2,
+    "reviewed": [
+      2
+    ],
+    "recognized": [
+      3
+    ],
+    "trace": [
+      {
+        "page": 3,
+        "result": "RECOVERED",
+        "strategy": "TESSERACT_PSM_3",
+        "duration_ms": 348
+      }
+    ],
+    "toolCalls": [
+      {
+        "generation": "reindex",
+        "stage": "render",
+        "page": 3,
+        "strategy": "-"
+      },
+      {
+        "generation": "reindex",
+        "stage": "ocr",
+        "page": 3,
+        "strategy": "3"
+      }
+    ],
+    "physicalPages": [
+      1,
+      2,
+      3
+    ],
+    "preservedOriginalBytes": true,
+    "page3StockInScan": "42 台",
+    "page3StockInOcr": "可供数量: 42人台",
+    "page3HasNoManualConfirmation": true
+  },
+  "report": {
+    "version": 2,
+    "requestId": "bc7a6017-c11a-4e98-a76d-97af39ded9af",
+    "matchedSuppliers": 3,
+    "formalCount": 2,
+    "quoteChecks": [
+      {
+        "company": "清页办公设备有限公司",
+        "page": 1,
+        "stock": 36,
+        "unit": 2680,
+        "days": 3,
+        "total": 80400,
+        "reviewed": false,
+        "matchingChunk": "3a57ec88-24f4-4d6d-a8ad-e0a73ca24290",
+        "sourceExcerpt": "供应商报价单\n演练资料 / 报价编号 MIXED-TEXT-001\n供应商名称：清页办公设备有限公司（虚构）\n供货品类：打印机\n工商登记状态：存续\n单价：2680 元\n可供数量：36台\n交货期：3 个工作日\n样例公司和报价均为虚构，仅用于验收。",
+        "checked": true
+      },
+      {
+        "company": "澄印办公设备有限公司",
+        "page": 2,
+        "stock": 30,
+        "unit": 2490,
+        "days": 4,
+        "total": 74700,
+        "reviewed": true,
+        "matchingChunk": "f08cfe8d-82dc-473f-ba2e-7dcd3b41a5b8",
+        "sourceExcerpt": "供应商报价单\n演练资料 / 报价编号 OCR-QUOTE-001\n供应商名称：澄印办公设备有限公司（虚构）\n供货品类：打印机\n工商登记状态：存续\n单价：2490 元\n可供数量：30 台\n交货期：4 个工作日\n样例企业与交易均为虚构，仅用于采购系统验收。",
+        "checked": true
+      }
+    ],
+    "page3": {
+      "supplier": "拓墨办公设备有限公司 《虚构)",
+      "shortlisted": false,
+      "notes": [
+        "该 OCR 原页尚未校准，其字段待核验",
+        "产品规格与税运口径尚须核对；知识库记载未作为本次有效报价",
+        "经营状态待核验，须确认企业处于存续状态"
+      ],
+      "excludedStock": true
+    }
+  },
+  "browserSourceLinks": [
+    {
+      "supplier": "清页办公设备有限公司",
+      "physicalPage": 1,
+      "openedCorrectPage": true
+    },
+    {
+      "supplier": "澄印办公设备有限公司",
+      "physicalPage": 2,
+      "openedCorrectPage": true
+    }
+  ],
+  "sameApplicationImagesAsLocal": true,
+  "apiImage": "sha256:32d534bcd76aef2843858e2c51eda0794176db8007c9e6d81a7cf243a054f9c6",
+  "frontendImage": "sha256:6653791359f645138c4b84146baae6c2a112900762a50384e044c1388ae034c4"
+}

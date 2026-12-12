@@ -1,0 +1,290 @@
+{
+  "collection_id": "ee444fe2-af1a-4d3c-9f90-8f84ed574312",
+  "upload_response_s": 0.037,
+  "events": [
+    {
+      "arrival_s": 0.0445,
+      "documents": [
+        {
+          "id": "75f27486-0bbf-4bbc-a890-a2d3da5e9e60",
+          "status": "PENDING",
+          "stage": "QUEUED",
+          "progress": 0,
+          "completed": 0,
+          "total": 0
+        },
+        {
+          "id": "8d9ac461-ee0f-42d6-927b-7ab6c0687287",
+          "status": "PENDING",
+          "stage": "QUEUED",
+          "progress": 0,
+          "completed": 0,
+          "total": 0
+        }
+      ]
+    },
+    {
+      "arrival_s": 0.0528,
+      "documents": [
+        {
+          "id": "75f27486-0bbf-4bbc-a890-a2d3da5e9e60",
+          "status": "PENDING",
+          "stage": "QUEUED",
+          "progress": 0,
+          "completed": 0,
+          "total": 0
+        },
+        {
+          "id": "8d9ac461-ee0f-42d6-927b-7ab6c0687287",
+          "status": "PENDING",
+          "stage": "QUEUED",
+          "progress": 0,
+          "completed": 0,
+          "total": 0
+        }
+      ]
+    },
+    {
+      "arrival_s": 1.2801,
+      "documents": [
+        {
+          "id": "75f27486-0bbf-4bbc-a890-a2d3da5e9e60",
+          "status": "INDEXING",
+          "stage": "EMBEDDING",
+          "progress": 30,
+          "completed": 0,
+          "total": 1
+        },
+        {
+          "id": "8d9ac461-ee0f-42d6-927b-7ab6c0687287",
+          "status": "INDEXING",
+          "stage": "PARSING",
+          "progress": 5,
+          "completed": 0,
+          "total": 0
+        }
+      ]
+    },
+    {
+      "arrival_s": 2.094,
+      "documents": [
+        {
+          "id": "75f27486-0bbf-4bbc-a890-a2d3da5e9e60",
+          "status": "READY",
+          "stage": "READY",
+          "progress": 100,
+          "completed": 1,
+          "total": 1
+        },
+        {
+          "id": "8d9ac461-ee0f-42d6-927b-7ab6c0687287",
+          "status": "INDEXING",
+          "stage": "PARSING",
+          "progress": 5,
+          "completed": 0,
+          "total": 0
+        }
+      ]
+    },
+    {
+      "arrival_s": 3.3199,
+      "documents": [
+        {
+          "id": "75f27486-0bbf-4bbc-a890-a2d3da5e9e60",
+          "status": "READY",
+          "stage": "READY",
+          "progress": 100,
+          "completed": 1,
+          "total": 1
+        },
+        {
+          "id": "8d9ac461-ee0f-42d6-927b-7ab6c0687287",
+          "status": "INDEXING",
+          "stage": "EMBEDDING",
+          "progress": 30,
+          "completed": 0,
+          "total": 273
+        }
+      ]
+    },
+    {
+      "arrival_s": 5.3732,
+      "documents": [
+        {
+          "id": "75f27486-0bbf-4bbc-a890-a2d3da5e9e60",
+          "status": "READY",
+          "stage": "READY",
+          "progress": 100,
+          "completed": 1,
+          "total": 1
+        },
+        {
+          "id": "8d9ac461-ee0f-42d6-927b-7ab6c0687287",
+          "status": "INDEXING",
+          "stage": "EMBEDDING",
+          "progress": 40,
+          "completed": 64,
+          "total": 273
+        }
+      ]
+    },
+    {
+      "arrival_s": 8.2443,
+      "documents": [
+        {
+          "id": "75f27486-0bbf-4bbc-a890-a2d3da5e9e60",
+          "status": "READY",
+          "stage": "READY",
+          "progress": 100,
+          "completed": 1,
+          "total": 1
+        },
+        {
+          "id": "8d9ac461-ee0f-42d6-927b-7ab6c0687287",
+          "status": "INDEXING",
+          "stage": "EMBEDDING",
+          "progress": 51,
+          "completed": 128,
+          "total": 273
+        }
+      ]
+    },
+    {
+      "arrival_s": 11.1177,
+      "documents": [
+        {
+          "id": "75f27486-0bbf-4bbc-a890-a2d3da5e9e60",
+          "status": "READY",
+          "stage": "READY",
+          "progress": 100,
+          "completed": 1,
+          "total": 1
+        },
+        {
+          "id": "8d9ac461-ee0f-42d6-927b-7ab6c0687287",
+          "status": "INDEXING",
+          "stage": "EMBEDDING",
+          "progress": 61,
+          "completed": 192,
+          "total": 273
+        }
+      ]
+    },
+    {
+      "arrival_s": 13.5756,
+      "documents": [
+        {
+          "id": "75f27486-0bbf-4bbc-a890-a2d3da5e9e60",
+          "status": "READY",
+          "stage": "READY",
+          "progress": 100,
+          "completed": 1,
+          "total": 1
+        },
+        {
+          "id": "8d9ac461-ee0f-42d6-927b-7ab6c0687287",
+          "status": "INDEXING",
+          "stage": "EMBEDDING",
+          "progress": 72,
+          "completed": 256,
+          "total": 273
+        }
+      ]
+    },
+    {
+      "arrival_s": 14.4828,
+      "documents": [
+        {
+          "id": "75f27486-0bbf-4bbc-a890-a2d3da5e9e60",
+          "status": "READY",
+          "stage": "READY",
+          "progress": 100,
+          "completed": 1,
+          "total": 1
+        },
+        {
+          "id": "8d9ac461-ee0f-42d6-927b-7ab6c0687287",
+          "status": "INDEXING",
+          "stage": "WRITING",
+          "progress": 87,
+          "completed": 273,
+          "total": 273
+        }
+      ]
+    },
+    {
+      "arrival_s": 14.8906,
+      "documents": [
+        {
+          "id": "75f27486-0bbf-4bbc-a890-a2d3da5e9e60",
+          "status": "READY",
+          "stage": "READY",
+          "progress": 100,
+          "completed": 1,
+          "total": 1
+        },
+        {
+          "id": "8d9ac461-ee0f-42d6-927b-7ab6c0687287",
+          "status": "READY",
+          "stage": "READY",
+          "progress": 100,
+          "completed": 273,
+          "total": 273
+        }
+      ]
+    }
+  ],
+  "disconnect_resume_verified": true,
+  "final": [
+    {
+      "id": "8d9ac461-ee0f-42d6-927b-7ab6c0687287",
+      "filename": "AI大模型企业面试宝典.pdf",
+      "status": "READY",
+      "chunk_count": 273,
+      "index_stats": {
+        "parse_s": 2.038,
+        "split_s": 0.0075,
+        "total_s": 13.5684,
+        "write_s": 0.2557,
+        "page_count": 140,
+        "started_at": "2026-11-20T15:37:04.409445+00:00",
+        "chunk_count": 273,
+        "embedding_s": 11.2638,
+        "pdf_workers": 3,
+        "reused_texts": 0,
+        "total_chunks": 273,
+        "embedded_texts": 273,
+        "physical_pages": 140,
+        "written_chunks": 273,
+        "parse_cache_hit": false,
+        "completed_chunks": 273
+      }
+    },
+    {
+      "id": "75f27486-0bbf-4bbc-a890-a2d3da5e9e60",
+      "filename": "SSE短文档.md",
+      "status": "READY",
+      "chunk_count": 1,
+      "index_stats": {
+        "parse_s": 0.0038,
+        "split_s": 0.0037,
+        "total_s": 0.6541,
+        "write_s": 0.013,
+        "page_count": 1,
+        "started_at": "2026-11-20T15:37:04.524585+00:00",
+        "chunk_count": 1,
+        "embedding_s": 0.6308,
+        "pdf_workers": 0,
+        "reused_texts": 0,
+        "total_chunks": 1,
+        "embedded_texts": 1,
+        "physical_pages": 1,
+        "written_chunks": 1,
+        "parse_cache_hit": false,
+        "completed_chunks": 1
+      }
+    }
+  ],
+  "incremental_before_completion": true,
+  "total_s": 14.9249
+}

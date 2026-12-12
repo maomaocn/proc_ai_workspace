@@ -4,7 +4,7 @@ import { computed } from "vue"
 
 import type { AgentEvent } from "../api/types"
 
-const props = defineProps<{ events: AgentEvent[] }>()
+const props = withDefaults(defineProps<{ events: AgentEvent[]; title?: string }>(), { title: "运行事件" })
 
 const orderedEvents = computed(() => {
   const bySequence = new Map<number, AgentEvent>()
@@ -34,7 +34,7 @@ function label(event: AgentEvent): string {
   >
     <div class="run-event-heading">
       <Activity :size="15" />
-      <strong>运行事件</strong>
+      <strong>{{ title }}</strong>
       <span>{{ orderedEvents.length }}</span>
     </div>
     <ol>

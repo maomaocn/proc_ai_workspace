@@ -200,12 +200,12 @@ onMounted(refreshStatus)
           /></span>
           <div class="service-copy">
             <h3>AI Providers</h3>
-            <p>Mock LLM 与 Mock Embedding</p>
+            <p>Ollama 本地对话与向量模型</p>
           </div>
           <span
             class="state-label"
             data-state="online"
-          >mock</span>
+          >local</span>
         </article>
       </div>
     </section>

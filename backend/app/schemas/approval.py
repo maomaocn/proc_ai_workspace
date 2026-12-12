@@ -10,6 +10,8 @@ TaskStatus = Literal["WAITING", "PENDING", "APPROVED", "REJECTED", "SKIPPED"]
 
 
 class ApprovalRuleCreate(BaseModel):
+    department_id: uuid.UUID | None = None
+    assignee_id: uuid.UUID | None = None
     min_amount: Money
     max_amount: Money | None = None
     stage: int = Field(gt=0, le=20)
@@ -24,6 +26,8 @@ class ApprovalRuleCreate(BaseModel):
 
 
 class ApprovalRuleUpdate(BaseModel):
+    department_id: uuid.UUID | None = None
+    assignee_id: uuid.UUID | None = None
     min_amount: Money | None = None
     max_amount: Money | None = None
     stage: int | None = Field(default=None, gt=0, le=20)
@@ -32,6 +36,10 @@ class ApprovalRuleUpdate(BaseModel):
 
 
 class ApprovalRuleRead(BaseModel):
+    department_id: uuid.UUID | None = None
+    department_name: str | None = None
+    assignee_id: uuid.UUID | None = None
+    assignee_username: str | None = None
     model_config = ConfigDict(from_attributes=True)
 
     id: uuid.UUID
@@ -88,6 +96,8 @@ class ApprovalTaskRead(BaseModel):
 
     id: uuid.UUID
     request_id: uuid.UUID
+    workflow_run_id: uuid.UUID | None = None
+    kind: Literal["PURCHASE", "VOID"] = "PURCHASE"
     stage: int
     approver_role: str
     assignee_id: uuid.UUID
@@ -117,7 +127,7 @@ class ApprovalCandidateRead(BaseModel):
     quantity: int
     unit_price: Decimal
     total_price: Decimal
-    source_type: Literal["DEMO"] = "DEMO"
+    source_type: Literal["DEMO", "WEB_PUBLIC", "MANUAL_CONFIRMED"] = "DEMO"
 
 
 class ApprovalPurchaseRead(BaseModel):
@@ -130,6 +140,7 @@ class ApprovalPurchaseRead(BaseModel):
     quantity: int
     unit_price_limit: Decimal
     total_budget: Decimal
+    max_delivery_workdays: int | None = None
     purpose: str
     priority: Literal["LOW", "NORMAL", "HIGH"]
     notes: str | None
@@ -137,6 +148,7 @@ class ApprovalPurchaseRead(BaseModel):
     version: int
     linked_run_id: uuid.UUID | None
     candidates: list[ApprovalCandidateRead]
+    submitted_report: dict[str, Any] | None = None
     created_at: datetime
     updated_at: datetime
 
@@ -145,6 +157,8 @@ class ApprovalTaskDetail(BaseModel):
     task: ApprovalTaskRead
     procurement: ApprovalPurchaseRead
     approval_chain: list[ApprovalTaskRead]
+    void_reason: str | None = None
+    historical: bool = False
 
 
 class ApprovalPreviewStage(BaseModel):
@@ -202,10 +216,15 @@ class ProcurementStateResponse(BaseModel):
     purchase_status: str
     version: int
     idempotent_replay: bool = False
+    resume_event_id: uuid.UUID | None = None
 
 
 class ProcurementVersionRequest(BaseModel):
     version: int = Field(ge=0)
+
+
+class ProcurementSubmitRequest(ProcurementVersionRequest):
+    report_id: uuid.UUID | None = None
 
 
 class ApprovalDecisionResponse(BaseModel):

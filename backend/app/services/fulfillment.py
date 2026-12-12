@@ -47,17 +47,13 @@ class FulfillmentService:
             "note": body.note,
         }
         request_hash = _payload_hash(payload)
-        replay = await self._replay(
-            session, actor.id, operation, idempotency_key, request_hash
-        )
+        replay = await self._replay(session, actor.id, operation, idempotency_key, request_hash)
         if replay is not None:
             return replay
 
         # Recheck after locking: another transaction may have committed this key while we waited.
         purchase = await procurement_service.get(session, purchase_id, for_update=True)
-        replay = await self._replay(
-            session, actor.id, operation, idempotency_key, request_hash
-        )
+        replay = await self._replay(session, actor.id, operation, idempotency_key, request_hash)
         if replay is not None:
             return replay
         if purchase.version != body.version:
@@ -128,9 +124,7 @@ class FulfillmentService:
         except IntegrityError as exc:
             await session.rollback()
             # The unique idempotency constraint selects a deterministic winner under concurrency.
-            replay = await self._replay(
-                session, actor.id, operation, idempotency_key, request_hash
-            )
+            replay = await self._replay(session, actor.id, operation, idempotency_key, request_hash)
             if replay is not None:
                 return replay
             raise AppError(409, "STATE_CONFLICT", "采购履约发生并发冲突") from exc

@@ -11,7 +11,7 @@ from fastapi.responses import StreamingResponse
 from sqlalchemy import func, select
 from sqlalchemy.orm import selectinload
 
-from app.api.deps import CurrentUser, DatabaseSession, require_roles
+from app.api.deps import CurrentUser, DatabaseSession, require_permission
 from app.core.errors import AppError
 from app.harness import AgentCall, agent_runner
 from app.mcp.client import mcp_client
@@ -33,7 +33,7 @@ from app.tools.registry import tool_registry
 
 router = APIRouter(tags=["Agent Observability"])
 mcp_router = APIRouter(prefix="/mcp", tags=["MCP"])
-TechnicalUser = Annotated[User, Depends(require_roles("TECH_ADMIN", "ADMIN"))]
+TechnicalUser = Annotated[User, Depends(require_permission("ops:view"))]
 
 
 def _duration_ms(run: AgentRun) -> int | None:

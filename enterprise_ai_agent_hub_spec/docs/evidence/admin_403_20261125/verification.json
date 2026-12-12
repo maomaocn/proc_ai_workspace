@@ -1,0 +1,28 @@
+{
+  "verified_at": "2026-11-24T16:20:56.234Z",
+  "backend_permission_tests": 13,
+  "frontend_tests": 125,
+  "checks": [
+    {
+      "port": 5173,
+      "identity": "admin",
+      "empty_scope_explained": true,
+      "save_disabled": true,
+      "stale_candidate_simulated": false,
+      "real_backend_denial_status": null,
+      "operation_denial_preserves_page": null,
+      "browser_errors": []
+    },
+    {
+      "port": 5175,
+      "identity": "admin",
+      "empty_scope_explained": true,
+      "save_disabled": true,
+      "stale_candidate_simulated": true,
+      "real_backend_denial_status": 403,
+      "operation_denial_preserves_page": true,
+      "browser_errors": []
+    }
+  ],
+  "authorization_changes": 0
+}

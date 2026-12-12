@@ -1,0 +1,23 @@
+{
+  "request_id": "8dc6b5f5-7517-4abc-acd5-7a0f2e2ac33d",
+  "title": "页面实操验收：Apple 70W适配器采购 20261121",
+  "status": "PENDING_APPROVAL",
+  "version": 1,
+  "analysis_id": "f87d5d34-3d31-45f1-929e-c0842595272a",
+  "report_version": 2,
+  "sha256": "8157c7ebd8c0b80a1697bfcbb42c5eb9fc51dbc80ec838879c94307be94f3aec",
+  "provider": "OLLAMA",
+  "model": "qwen2.5:7b",
+  "budget": "998.00",
+  "quantity": 2,
+  "approval_tasks": [
+    {
+      "id": "db18fa9b-6509-4ab7-a7de-55b89f362ee9",
+      "stage": 1,
+      "assignee": "manager",
+      "status": "PENDING"
+    }
+  ],
+  "frozen_report_verified_for_approver": true,
+  "distinct_agent_summaries": 5
+}

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import {
   BookOpenCheck,
+  ChevronDown,
   FileSearch,
   FileText,
   RefreshCw,
@@ -8,22 +9,39 @@ import {
   Trash2,
   Upload,
 } from "@lucide/vue"
-import { computed, onMounted, ref, watch } from "vue"
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from "vue"
 
 import { ApiError, api } from "../api/client"
+import { auth } from "../auth/store"
 import type {
   KnowledgeCollection,
+  KnowledgeConfiguration,
+  IndexSettings,
+  BatchUploadResponse,
   KnowledgeDocument,
+  KnowledgeProgressSnapshot,
   KnowledgeSearchResponse,
 } from "../api/types"
-import { auth } from "../auth/store"
 import ConfirmDialog from "../components/ConfirmDialog.vue"
 import SourceCitation from "../components/SourceCitation.vue"
+import SplitSettings from "../components/SplitSettings.vue"
+import { splitLabel } from "../knowledge"
+import KnowledgeProgress from "../components/KnowledgeProgress.vue"
+import KnowledgeLibraryPanel from "../components/KnowledgeLibraryPanel.vue"
+import KnowledgeChangeDialog from "../components/KnowledgeChangeDialog.vue"
+import DocumentGuide from "../components/DocumentGuide.vue"
+import { useKnowledgeProgress } from "../composables/useKnowledgeProgress"
 
 const collections = ref<KnowledgeCollection[]>([])
 const selectedCollectionId = ref("")
 const documents = ref<KnowledgeDocument[]>([])
-const selectedFile = ref<File | null>(null)
+const selectedFiles = ref<File[]>([])
+const fileInput = ref<HTMLInputElement | null>(null)
+const configuration = ref<KnowledgeConfiguration | null>(null)
+const splitSettings = ref<IndexSettings>({ split_mode: "recursive", chunk_size: 700, chunk_overlap: 100, semantic_threshold: 0.65 })
+const uploadResults = ref<BatchUploadResponse | null>(null)
+let pollTimer: ReturnType<typeof setTimeout> | undefined
+let disposed = false
 const query = ref("")
 const topK = ref(5)
 const result = ref<KnowledgeSearchResponse | null>(null)
@@ -35,11 +53,48 @@ const deleting = ref(false)
 const error = ref("")
 const notice = ref("")
 const pendingDelete = ref<KnowledgeDocument | null>(null)
+const expandedDocumentId = ref("")
+const openedLibrary = ref<HTMLElement | null>(null)
+const queryInput = ref<HTMLTextAreaElement | null>(null)
+const topicNotice = ref("")
+let searchRevision = 0
 
-const isAdmin = computed(() => auth.user.value?.roles.includes("ADMIN") ?? false)
+const progress = useKnowledgeProgress(applyProgress)
+const hasProcessing = computed(() => documents.value.some(doc => ["PENDING", "INDEXING"].includes(doc.status)))
+
+function applyProgress(snapshot: KnowledgeProgressSnapshot): void {
+  if (disposed || snapshot.collection_id !== selectedCollectionId.value) return
+  const updates = new Map(snapshot.documents.map(doc => [doc.id, doc]))
+  const currentIds = new Set(documents.value.map(doc => doc.id))
+  let reload = snapshot.documents.some(doc => !currentIds.has(doc.id))
+  documents.value = documents.value.filter(doc => updates.has(doc.id)).map(doc => {
+    const update = updates.get(doc.id)!
+    if (update.index_version < doc.index_version || (update.index_version === doc.index_version && Date.parse(update.updated_at) < Date.parse(doc.updated_at))) return doc
+    if (["PENDING", "INDEXING"].includes(doc.status) && !["PENDING", "INDEXING"].includes(update.status)) reload = true
+    return { ...doc, ...update, chunk_count: Number(update.index_stats.chunk_count ?? doc.chunk_count) }
+  })
+  scheduleRefresh()
+  if (reload) void loadDocuments(true)
+}
+
 const selectedCollection = computed(() =>
   collections.value.find((collection) => collection.id === selectedCollectionId.value),
 )
+
+const documentChangeTarget = ref<{ id: string; name: string; action: 'DELETE_DOCUMENT'; documentId: string; documentName: string } | null>(null)
+const collectionLocked = computed(() => Boolean(selectedCollection.value?.pending_change_action) || selectedCollection.value?.publication_status === 'PENDING' || selectedCollection.value?.visibility === 'PUBLIC')
+const canWrite = computed(() => Boolean(selectedCollection.value && selectedCollection.value.effective_permission !== 'READ' && !collectionLocked.value))
+const canManage = computed(() => selectedCollection.value?.effective_permission === 'ADMIN' && !collectionLocked.value)
+const canRequestDocumentDelete = computed(() => selectedCollection.value?.created_by === auth.user.value?.id && !selectedCollection.value?.pending_change_action && selectedCollection.value?.publication_status !== 'PENDING')
+
+function requestDocumentDelete(document: KnowledgeDocument) {
+  const collection = selectedCollection.value
+  if (!collection) return
+  if (collection.ever_public || collection.visibility === 'PUBLIC') {
+    documentChangeTarget.value = { id: collection.id, name: collection.name, action: 'DELETE_DOCUMENT', documentId: document.id, documentName: document.filename }
+  } else pendingDelete.value = document
+}
+async function documentChangeSaved(message: string) { notice.value = message; await refreshAll() }
 
 function errorMessage(value: unknown): string {
   return value instanceof ApiError ? value.message : "请求失败，请稍后重试"
@@ -67,7 +122,7 @@ async function loadCollections(): Promise<void> {
   try {
     collections.value = await api.knowledgeCollections()
     if (!collections.value.some((item) => item.id === selectedCollectionId.value)) {
-      selectedCollectionId.value = collections.value[0]?.id ?? ""
+      selectedCollectionId.value = collections.value.find(item => item.created_by === auth.user.value?.id)?.id || ""
     }
   } catch (value) {
     error.value = errorMessage(value)
@@ -76,17 +131,58 @@ async function loadCollections(): Promise<void> {
   }
 }
 
-async function loadDocuments(): Promise<void> {
+function scheduleRefresh(): void {
+  clearTimeout(pollTimer)
+  if (disposed) return
+  if (progress.state.value === "denied") {
+    documents.value = []
+    error.value = "知识库访问权限已失效，请重新登录或刷新授权。"
+    return
+  }
+  if (!hasProcessing.value) { progress.stop(); return }
+  progress.start(selectedCollectionId.value)
+  if (progress.state.value !== "live") {
+    pollTimer = setTimeout(() => { void loadDocuments(true) }, 1500)
+  }
+}
+
+watch(progress.state, scheduleRefresh)
+
+async function refreshAll(): Promise<void> {
+  progress.stop()
+  await loadCollections()
+  await loadDocuments()
+}
+
+async function openLibrary(id: string): Promise<void> {
+  selectedCollectionId.value = id
+  await nextTick()
+  openedLibrary.value?.scrollIntoView?.({ block: "start", behavior: "smooth" })
+}
+
+async function loadDocuments(quiet = false): Promise<void> {
   if (!selectedCollectionId.value) {
     documents.value = []
     return
   }
-  documentsLoading.value = true
+  if (!quiet) documentsLoading.value = true
   error.value = ""
+  const collectionId = selectedCollectionId.value
   try {
-    documents.value = (await api.knowledgeDocuments(selectedCollectionId.value)).items
+    const page = await api.knowledgeDocuments(collectionId)
+    if (collectionId !== selectedCollectionId.value || disposed) return
+    documents.value = page.items
+    scheduleRefresh()
   } catch (value) {
     error.value = errorMessage(value)
+    clearTimeout(pollTimer)
+    if (value instanceof ApiError && [401, 403, 404].includes(value.status)) {
+      documents.value = []
+      progress.stop()
+    } else if (!disposed) {
+      // Transient failures must not permanently stop progress polling.
+      pollTimer = setTimeout(() => { void loadDocuments(true) }, 4000)
+    }
   } finally {
     documentsLoading.value = false
   }
@@ -94,22 +190,35 @@ async function loadDocuments(): Promise<void> {
 
 function chooseFile(event: Event): void {
   const input = event.target as HTMLInputElement
-  selectedFile.value = input.files?.[0] ?? null
+  selectedFiles.value = Array.from(input.files ?? [])
+  uploadResults.value = null
   notice.value = ""
 }
 
 async function uploadDocument(): Promise<void> {
-  if (!selectedFile.value || !selectedCollectionId.value) return
+  if (!selectedFiles.value.length || !selectedCollectionId.value || !configuration.value) return
+  const config = configuration.value
+  if (selectedFiles.value.length > config.max_upload_files) {
+    error.value = `每批最多 ${config.max_upload_files} 个文件`
+    return
+  }
+  if (selectedFiles.value.some(file => file.size > config.max_file_bytes)) {
+    error.value = `单文件不能超过 ${formatBytes(config.max_file_bytes)}`
+    return
+  }
+  if (selectedFiles.value.reduce((total, file) => total + file.size, 0) > config.max_batch_bytes) {
+    error.value = `每批总大小不能超过 ${formatBytes(config.max_batch_bytes)}`
+    return
+  }
   uploading.value = true
   error.value = ""
   notice.value = ""
   try {
-    const uploaded = await api.uploadKnowledgeDocument(
-      selectedCollectionId.value,
-      selectedFile.value,
-    )
-    notice.value = `《${uploaded.filename}》已完成索引，可用于检索。`
-    selectedFile.value = null
+    const response = await api.uploadKnowledgeDocuments(selectedCollectionId.value, selectedFiles.value, splitSettings.value)
+    uploadResults.value = response
+    notice.value = `${response.accepted} 份文档已加入后台处理队列，${response.rejected} 份未接收。可继续使用其他功能。`
+    selectedFiles.value = []
+    if (fileInput.value) fileInput.value.value = ""
     await Promise.all([loadDocuments(), loadCollections()])
   } catch (value) {
     error.value = errorMessage(value)
@@ -123,17 +232,29 @@ async function searchKnowledge(): Promise<void> {
   searching.value = true
   error.value = ""
   result.value = null
+  const revision = ++searchRevision
+  const collectionId = selectedCollectionId.value
   try {
-    result.value = await api.searchKnowledge(
-      selectedCollectionId.value,
+    const response = await api.searchKnowledge(
+      collectionId,
       query.value.trim(),
       topK.value,
     )
+    if (!disposed && revision === searchRevision) result.value = response
   } catch (value) {
-    error.value = errorMessage(value)
+    if (!disposed && revision === searchRevision) error.value = errorMessage(value)
   } finally {
     searching.value = false
   }
+}
+
+function chooseTopic(topic: string): void {
+  query.value = topic.slice(0, 1000)
+  result.value = null
+  searchRevision++
+  topicNotice.value = "已带入文档主题，可补充问题后点击检索。范围为当前知识库的全部文档。"
+  queryInput.value?.focus({ preventScroll: true })
+  queryInput.value?.scrollIntoView({ behavior: "smooth", block: "center" })
 }
 
 async function deleteDocument(): Promise<void> {
@@ -155,11 +276,27 @@ async function deleteDocument(): Promise<void> {
 }
 
 watch(selectedCollectionId, () => {
+  progress.stop()
+  clearTimeout(pollTimer)
+  documents.value = []
   result.value = null
+  expandedDocumentId.value = ""
+  topicNotice.value = ""
+  query.value = ""
+  searchRevision++
   void loadDocuments()
 })
 
-onMounted(loadCollections)
+onMounted(async () => {
+  await loadCollections()
+  try {
+    configuration.value = await api.knowledgeConfiguration()
+    splitSettings.value = { ...configuration.value.default_index_settings }
+  } catch (value) {
+    error.value = errorMessage(value)
+  }
+})
+onUnmounted(() => { disposed = true; clearTimeout(pollTimer) })
 </script>
 
 <template>
@@ -170,11 +307,12 @@ onMounted(loadCollections)
           ENTERPRISE KNOWLEDGE
         </p>
         <h1>企业知识库</h1>
-        <p>检索内部制度时始终显示真实来源；无依据时系统会明确拒答。</p>
+        <p>管理自己的资料，按类别查找公共知识；引用始终保留文档来源。</p>
       </div>
       <div class="mock-indicator">
         <BookOpenCheck :size="18" />
-        Mock Embedding · Chroma
+        {{ configuration?.embedding_provider === "ollama" ? "本地 Ollama" : "Mock Embedding" }} · Chroma
+        <span v-if="configuration"> · {{ configuration.embedding_model }}</span>
       </div>
     </header>
 
@@ -193,6 +331,14 @@ onMounted(loadCollections)
       {{ notice }}
     </div>
 
+    <KnowledgeLibraryPanel
+      :collections="collections"
+      :selected-id="selectedCollectionId"
+      @select="selectedCollectionId = $event"
+      @open="openLibrary"
+      @refresh="refreshAll"
+    />
+
     <section
       v-if="loading"
       class="knowledge-state"
@@ -205,22 +351,16 @@ onMounted(loadCollections)
     >
       <BookOpenCheck :size="28" />
       <h2>暂无可访问的知识库</h2>
-      <p>请联系管理员为你的用户或角色授予读取权限。</p>
+      <p>创建自己的知识库，或浏览经过审核的公共知识库。</p>
     </section>
-    <template v-else>
-      <section class="knowledge-toolbar">
-        <label>
-          <span>当前知识库</span>
-          <select v-model="selectedCollectionId">
-            <option
-              v-for="collection in collections"
-              :key="collection.id"
-              :value="collection.id"
-            >
-              {{ collection.name }} · {{ collection.document_count }} 份文档
-            </option>
-          </select>
-        </label>
+    <template v-else-if="selectedCollectionId">
+      <section
+        ref="openedLibrary"
+        class="knowledge-toolbar"
+      >
+        <div class="opened-library">
+          <span>当前打开</span><strong>{{ selectedCollection?.name || '请先选择知识库' }}</strong><small>{{ selectedCollection?.category_path?.join(' / ') }}</small>
+        </div>
         <span class="permission-badge">
           {{ selectedCollection?.effective_permission }}
         </span>
@@ -230,7 +370,7 @@ onMounted(loadCollections)
           title="刷新知识库"
           aria-label="刷新知识库"
           :disabled="loading || documentsLoading"
-          @click="loadCollections"
+          @click="refreshAll"
         >
           <RefreshCw :size="18" />
         </button>
@@ -243,33 +383,88 @@ onMounted(loadCollections)
               <p class="section-label">
                 DOCUMENTS
               </p>
-              <h2>制度文档</h2>
+              <h2>知识文档</h2>
             </div>
             <span>{{ documents.length }} 份</span>
           </div>
 
+          <p
+            v-if="collectionLocked"
+            class="library-readonly-note"
+          >
+            {{ selectedCollection?.pending_change_action ? '撤回或删除申请正在等待部门领导审批，期间资料保持原状并暂时只读。' : '当前知识库在公开审核中或已公开。已公开资料需由创建者申请撤回，经部门领导批准后才可编辑；删除资料同样需要审批。' }}
+          </p>
           <form
-            v-if="isAdmin"
-            class="upload-row"
+            v-if="canWrite"
+            class="batch-upload"
             @submit.prevent="uploadDocument"
           >
-            <label class="file-picker">
-              <Upload :size="17" />
-              <span>{{ selectedFile?.name || "选择 PDF / TXT / MD" }}</span>
-              <input
-                type="file"
-                accept=".pdf,.txt,.md,application/pdf,text/plain,text/markdown"
-                @change="chooseFile"
+            <SplitSettings
+              v-model="splitSettings"
+              :disabled="uploading"
+            />
+            <p class="upload-hint">
+              支持 PDF、TXT 和 Markdown。PDF 保留原始页码，扫描页自动尝试本地 OCR，可在文档详情核对识别文本。
+            </p>
+            <div class="upload-row">
+              <label class="file-picker">
+                <Upload :size="17" />
+                <span>{{ selectedFiles.length ? `已选择 ${selectedFiles.length} 个文件` : "批量选择 PDF / TXT / MD" }}</span>
+                <input
+                  ref="fileInput"
+                  type="file"
+                  multiple
+                  :disabled="uploading"
+                  accept=".pdf,.txt,.md,application/pdf,text/plain,text/markdown"
+                  @change="chooseFile"
+                >
+              </label>
+              <button
+                class="primary-button"
+                type="submit"
+                :disabled="!selectedFiles.length || uploading || !configuration"
               >
-            </label>
-            <button
-              class="primary-button"
-              type="submit"
-              :disabled="!selectedFile || uploading"
+                {{ uploading ? "上传中…" : "批量上传并索引" }}
+              </button>
+            </div>
+            <p
+              v-if="configuration"
+              class="upload-hint"
             >
-              {{ uploading ? "解析索引中…" : "上传并索引" }}
-            </button>
+              每批最多 {{ configuration.max_upload_files }} 个，单文件 {{ formatBytes(configuration.max_file_bytes) }}，每批合计 {{ formatBytes(configuration.max_batch_bytes) }}。
+            </p>
+            <ul
+              v-if="selectedFiles.length"
+              class="upload-file-list"
+            >
+              <li
+                v-for="(file, index) in selectedFiles"
+                :key="index"
+              >
+                {{ file.name }} · {{ formatBytes(file.size) }}
+              </li>
+            </ul>
+            <ul
+              v-if="uploadResults?.rejected"
+              class="upload-file-list"
+              role="status"
+            >
+              <li
+                v-for="(item, index) in uploadResults.items.filter(item => item.error_code)"
+                :key="index"
+              >
+                {{ item.filename }}：{{ item.message }}
+              </li>
+            </ul>
           </form>
+
+          <p
+            v-if="hasProcessing"
+            class="progress-connection"
+            role="status"
+          >
+            {{ progress.state.value === 'live' ? '进度实时更新中' : progress.state.value === 'connecting' ? '正在连接实时进度，自动刷新已开启…' : '正在恢复实时连接，当前使用自动刷新…' }}
+          </p>
 
           <p
             v-if="documentsLoading"
@@ -294,31 +489,57 @@ onMounted(loadCollections)
             >
               <FileText :size="20" />
               <div>
-                <RouterLink
+                <button
                   class="document-name"
-                  :to="{ name: 'knowledge-document', params: { documentId: document.id } }"
+                  type="button"
+                  :aria-expanded="expandedDocumentId === document.id"
+                  :aria-controls="`document-guide-${document.id}`"
+                  :disabled="document.status !== 'READY'"
+                  @click="expandedDocumentId = expandedDocumentId === document.id ? '' : document.id"
                 >
                   {{ document.filename }}
-                </RouterLink>
+                  <ChevronDown
+                    :size="16"
+                    :class="{ 'guide-expanded': expandedDocumentId === document.id }"
+                  />
+                </button>
                 <p>
                   {{ formatBytes(document.size_bytes) }} · {{ document.chunk_count }} 个片段 ·
                   {{ document.uploader.username }}
                 </p>
-                <small v-if="document.error_code">{{ document.error_code }}</small>
+                <p>{{ splitLabel(document.index_settings.split_mode) }} · {{ document.index_settings.chunk_size }} 字符</p>
+                <KnowledgeProgress
+                  v-if="['PENDING', 'INDEXING'].includes(document.status)"
+                  :document="document"
+                />
+                <small v-if="document.status === 'READY' && document.index_stats.total_s">处理耗时 {{ document.index_stats.total_s }} 秒</small>
+                <small v-if="document.error_code === 'DOCUMENT_DUPLICATE_TEXT'">已跳过索引</small>
+                <small v-else-if="document.error_code">{{ document.error_code }}</small>
+                <span
+                  v-if="document.status === 'READY'"
+                  class="document-guide-hint"
+                >点击文件名查看目录与内容导览</span>
               </div>
-              <span :class="['document-status', document.status.toLowerCase()]">
-                {{ statusLabel(document.status) }}
+              <span :class="['document-status', document.requires_reindex ? 'pending' : document.status.toLowerCase()]">
+                {{ document.error_code === 'DOCUMENT_DUPLICATE_TEXT' ? '正文重复' : document.requires_reindex ? '模型已变更，待重建' : statusLabel(document.status) }}
               </span>
               <button
-                v-if="isAdmin"
+                v-if="canManage || canRequestDocumentDelete"
                 class="icon-button danger-icon"
                 type="button"
-                title="删除文档及向量"
-                aria-label="删除文档及向量"
-                @click="pendingDelete = document"
+                :title="selectedCollection?.ever_public || selectedCollection?.visibility === 'PUBLIC' ? '申请删除文档' : '删除文档及向量'"
+                :aria-label="selectedCollection?.ever_public || selectedCollection?.visibility === 'PUBLIC' ? '申请删除文档' : '删除文档及向量'"
+                @click="requestDocumentDelete(document)"
               >
                 <Trash2 :size="17" />
               </button>
+              <DocumentGuide
+                v-if="expandedDocumentId === document.id && document.status === 'READY'"
+                :id="`document-guide-${document.id}`"
+                :key="`${document.id}-${document.index_version}-${document.updated_at}`"
+                :document-id="document.id"
+                @topic="chooseTopic"
+              />
             </article>
           </div>
         </section>
@@ -340,11 +561,19 @@ onMounted(loadCollections)
             <label for="knowledge-query">问题</label>
             <textarea
               id="knowledge-query"
+              ref="queryInput"
               v-model="query"
               rows="3"
               maxlength="1000"
               placeholder="例如：笔记本超过一万元需要几级审批？"
             />
+            <p
+              v-if="topicNotice"
+              class="guide-query-notice"
+              role="status"
+            >
+              {{ topicNotice }}
+            </p>
             <div class="top-k-control">
               <label for="top-k">返回片段</label>
               <input
@@ -397,6 +626,11 @@ onMounted(loadCollections)
       :busy="deleting"
       @cancel="pendingDelete = null"
       @confirm="deleteDocument"
+    />
+    <KnowledgeChangeDialog
+      :target="documentChangeTarget"
+      @close="documentChangeTarget = null"
+      @saved="documentChangeSaved"
     />
   </div>
 </template>

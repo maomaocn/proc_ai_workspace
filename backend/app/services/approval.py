@@ -13,8 +13,12 @@ from sqlalchemy.orm import selectinload
 
 from app.agent import workflow_runtime
 from app.agent.state import ApprovalStageState, GraphState
+from app.analysis.service import report_for_submit, require_analysis_idle
 from app.core.config import settings
+from app.core.delivery import delivery_issue, quote_delivery_workdays
 from app.core.errors import AppError
+from app.core.quote_facts import available_quantity
+from app.db.soft_delete import get_live
 from app.models.approval import (
     AgentRun,
     AgentStep,
@@ -25,7 +29,7 @@ from app.models.approval import (
     IdempotencyRecord,
     WorkflowResumeEvent,
 )
-from app.models.identity import Department, User, UserRole
+from app.models.identity import Department, User
 from app.models.procurement import PurchaseCandidate, PurchaseRequest
 from app.schemas.approval import (
     ApprovalCandidateRead,
@@ -42,6 +46,11 @@ from app.schemas.approval import (
     ProcurementStateResponse,
     ProcurementSubmissionResponse,
     WorkflowRunRead,
+)
+from app.services.approval_notifications import (
+    enqueue_approval_pending,
+    enqueue_approval_result,
+    enqueue_procurement_handoff,
 )
 from app.services.procurement import procurement_service
 
@@ -87,9 +96,12 @@ class ApprovalService:
         idempotency_key: uuid.UUID,
         actor: User,
         request_id: uuid.UUID,
+        report_id: uuid.UUID | None = None,
     ) -> ProcurementSubmissionResponse:
         operation = "procurement.submit"
         request_payload = {"request_id": str(purchase_id), "version": version}
+        if report_id is not None:
+            request_payload["report_id"] = str(report_id)
         request_hash = _payload_hash(request_payload)
         replay = await self._submission_replay(
             session, actor.id, operation, idempotency_key, request_hash
@@ -111,12 +123,14 @@ class ApprovalService:
                 "采购草稿已被更新，请刷新后重试",
                 {"current_version": purchase.version},
             )
-        if not self._has_submittable_candidate(purchase):
+        if not purchase.knowledge_collection_ids and not self._has_submittable_candidate(purchase):
             raise AppError(
                 422,
                 "BUSINESS_RULE_VIOLATION",
-                "提交前必须生成至少一个库存充足且预算内的 DEMO 候选方案",
+                "提交前必须生成至少一个来源有效、库存充足且预算内的候选方案",
             )
+
+        purchase.submitted_report = await report_for_submit(session, purchase, actor, report_id)
 
         stages = await self._resolve_stages(session, purchase)
         now = datetime.now(UTC)
@@ -136,6 +150,7 @@ class ApprovalService:
         for index, resolved in enumerate(stages):
             task = ApprovalTask(
                 request=purchase,
+                workflow_run_id=run.id,
                 stage=resolved.stage,
                 approver_role=resolved.approver_role,
                 assignee=resolved.assignee,
@@ -150,6 +165,8 @@ class ApprovalService:
         purchase.status = "PENDING_APPROVAL"
         purchase.version += 1
         purchase.linked_run_id = run.id
+        purchase.updated_at = now
+        run.purchase_snapshot = self._approval_purchase(purchase).model_dump(mode="json")
         run.steps.extend(
             [
                 AgentStep(
@@ -207,6 +224,7 @@ class ApprovalService:
         }
         await workflow_runtime.begin(graph_state, run.graph_thread_id)
         await session.flush()
+        await enqueue_approval_pending(session, purchase, tasks[0], actor)
 
         response = ProcurementSubmissionResponse(
             request_id=purchase.id,
@@ -238,6 +256,157 @@ class ApprovalService:
             raise AppError(409, "STATE_CONFLICT", "采购提交发生并发冲突") from exc
         return response
 
+    async def submit_void(self, session, purchase_id, body, idempotency_key, actor, request_id):
+        operation = "procurement.void"
+        request_hash = _payload_hash(
+            {"request_id": str(purchase_id), "version": body.version, "reason": body.reason}
+        )
+        replay = await self._submission_replay(
+            session, actor.id, operation, idempotency_key, request_hash
+        )
+        if replay is not None:
+            return replay
+        purchase = await procurement_service.get(session, purchase_id, for_update=True)
+        replay = await self._submission_replay(
+            session, actor.id, operation, idempotency_key, request_hash
+        )
+        if replay is not None:
+            return replay
+        from app.services.access import load_access
+        from app.services.procurement_lifecycle import require_owner_version
+
+        require_owner_version(purchase, actor, body.version)
+        if purchase.status != "APPROVED":
+            raise AppError(409, "STATE_CONFLICT", "仅已批准且尚未下单的采购申请可发起作废审批")
+        manager = (
+            await get_live(session, User, purchase.requester.manager_id)
+            if purchase.requester.manager_id
+            else None
+        )
+        if not purchase.requester.manager_id:
+            leaders = sorted(
+                (
+                    task
+                    for task in purchase.approval_tasks
+                    if task.kind == "PURCHASE" and task.stage == 1 and task.status == "APPROVED"
+                ),
+                key=lambda task: task.created_at,
+                reverse=True,
+            )
+            manager = leaders[0].assignee if leaders else None
+        if (
+            manager is None
+            or not manager.is_active
+            or manager.id == actor.id
+            or "approval:use" not in (await load_access(session, manager)).permissions
+        ):
+            raise AppError(
+                422, "APPROVER_CONFIGURATION_MISSING", "未配置有效的直属上级审批人，请联系管理员"
+            )
+        self.freeze_submission(purchase)
+        before = {"status": purchase.status, "version": purchase.version}
+        now = datetime.now(UTC)
+        run = AgentRun(
+            user_id=actor.id,
+            request_id=purchase.id,
+            graph_thread_id=str(uuid.uuid4()),
+            status="WAITING_APPROVAL",
+            started_at=now,
+            model_provider=settings.model_provider,
+            steps=[],
+        )
+        session.add(run)
+        await session.flush()
+        task = ApprovalTask(
+            request=purchase,
+            workflow_run_id=run.id,
+            kind="VOID",
+            stage=1,
+            approver_role="APPROVER",
+            assignee=manager,
+            status="PENDING",
+            decisions=[],
+        )
+        session.add(task)
+        await session.flush()
+        purchase.status = "VOID_PENDING"
+        purchase.version += 1
+        purchase.linked_run_id = run.id
+        purchase.updated_at = now
+        run.purchase_snapshot = {
+            **self._approval_purchase(purchase).model_dump(mode="json"),
+            "void_reason": body.reason,
+        }
+        run.steps.append(
+            AgentStep(
+                step_index=0,
+                node_name="await_void_approval",
+                status="WAITING",
+                started_at=now,
+                input_summary=f"task_id={task.id}",
+            )
+        )
+        await workflow_runtime.begin(
+            {
+                "run_id": str(run.id),
+                "purchase_request_id": str(purchase.id),
+                "requester_id": str(actor.id),
+                "total_budget": str(purchase.total_budget),
+                "approval_stages": [
+                    {
+                        "stage": 1,
+                        "task_id": str(task.id),
+                        "assignee_id": str(manager.id),
+                        "approver_role": "APPROVER",
+                    }
+                ],
+                "current_stage_index": 0,
+                "current_stage": None,
+                "pending_human_action": False,
+                "last_decision": None,
+                "status": "RUNNING",
+                "errors": [],
+                "step_count": 0,
+            },
+            run.graph_thread_id,
+        )
+        await enqueue_approval_pending(session, purchase, task, actor)
+        response = ProcurementSubmissionResponse(
+            request_id=purchase.id,
+            purchase_status=purchase.status,
+            version=purchase.version,
+            run=WorkflowRunRead.model_validate(run),
+            approval_tasks=[ApprovalTaskRead.model_validate(task)],
+        )
+        session.add_all(
+            [
+                AuditEvent(
+                    actor_id=actor.id,
+                    action="PROCUREMENT_VOID_REQUESTED",
+                    resource_type="PURCHASE_REQUEST",
+                    resource_id=purchase.id,
+                    before_json=before,
+                    after_json={
+                        "status": purchase.status,
+                        "reason": body.reason,
+                        "approver_id": str(manager.id),
+                    },
+                    request_id=request_id,
+                ),
+                IdempotencyRecord(
+                    actor_id=actor.id,
+                    operation=operation,
+                    idempotency_key=idempotency_key,
+                    request_hash=request_hash,
+                    resource_type="PURCHASE_REQUEST",
+                    resource_id=purchase.id,
+                    response_json=response.model_dump(mode="json"),
+                ),
+            ]
+        )
+        await session.commit()
+        return response
+
     async def cancel(
         self,
         session: AsyncSession,
@@ -254,19 +423,60 @@ class ApprovalService:
             session, actor.id, operation, idempotency_key, request_hash
         )
         if replay is not None:
+            if replay.resume_event_id:
+                await self._process_resume_event(session, replay.resume_event_id)
             return replay
 
         purchase = await procurement_service.get(session, purchase_id, for_update=True)
-        procurement_service.require_owner_draft(purchase, actor)
+        replay = await self._state_replay(
+            session, actor.id, operation, idempotency_key, request_hash
+        )
+        if replay is not None:
+            if replay.resume_event_id:
+                await self._process_resume_event(session, replay.resume_event_id)
+            return replay
+        if purchase.requester_id != actor.id:
+            raise AppError(403, "FORBIDDEN", "只有申请人可以撤销自己的采购申请")
+        if purchase.status not in {"DRAFT", "PENDING_APPROVAL"}:
+            raise AppError(409, "STATE_CONFLICT", "仅可取消草稿或撤销审批中的申请")
         if purchase.version != version:
             raise AppError(409, "STATE_CONFLICT", "采购草稿版本冲突")
+        await require_analysis_idle(session, purchase.id)
         before = {"status": purchase.status, "version": purchase.version}
+        self.freeze_submission(purchase)
+        cancellation = None
+        if purchase.status == "PENDING_APPROVAL":
+            pending = next(
+                (task for task in purchase.current_approval_tasks if task.status == "PENDING"), None
+            )
+            if pending is None:
+                raise AppError(409, "STATE_CONFLICT", "当前审批节点已变化，请刷新后重试")
+            for task in purchase.current_approval_tasks:
+                if task.status in {"PENDING", "WAITING"}:
+                    task.status = "SKIPPED"
+            run = self._active_run(purchase)
+            run.status = "CANCELLED"
+            run.finished_at = datetime.now(UTC)
+            cancellation = WorkflowResumeEvent(
+                run_id=run.id,
+                status="PENDING",
+                payload_json={
+                    "decision_id": str(uuid.uuid4()),
+                    "task_id": str(pending.id),
+                    "action": "CANCEL",
+                    "actor_id": str(actor.id),
+                    "comment": "申请人撤销采购申请",
+                },
+            )
+            session.add(cancellation)
+            await session.flush()
         purchase.status = "CANCELLED"
         purchase.version += 1
         response = ProcurementStateResponse(
             request_id=purchase.id,
             purchase_status=purchase.status,
             version=purchase.version,
+            resume_event_id=cancellation.id if cancellation else None,
         )
         session.add_all(
             [
@@ -291,6 +501,8 @@ class ApprovalService:
             ]
         )
         await session.commit()
+        if cancellation:
+            await self._process_resume_event(session, cancellation.id)
         return response
 
     async def decide(
@@ -309,8 +521,13 @@ class ApprovalService:
         if existing is not None:
             return await self._replay_decision(session, existing, payload_hash)
 
+        task_request_id = await session.scalar(
+            select(ApprovalTask.request_id).where(ApprovalTask.id == task_id)
+        )
+        if task_request_id is None:
+            raise AppError(404, "NOT_FOUND", "审批任务不存在")
+        purchase = await procurement_service.get(session, task_request_id, for_update=True)
         task = await self._get_task(session, task_id, for_update=True)
-        purchase = await procurement_service.get(session, task.request_id, for_update=True)
         existing = await self._find_decision(session, actor.id, idempotency_key)
         if existing is not None:
             return await self._replay_decision(session, existing, payload_hash)
@@ -318,8 +535,15 @@ class ApprovalService:
             raise AppError(403, "SELF_APPROVAL_FORBIDDEN", "申请人不能审批自己的采购申请")
         if task.assignee_id != actor.id:
             raise AppError(403, "FORBIDDEN", "只有当前任务的指定审批人可以操作")
-        if task.status != "PENDING" or purchase.status != "PENDING_APPROVAL":
+        expected_status = "VOID_PENDING" if task.kind == "VOID" else "PENDING_APPROVAL"
+        if (
+            task.status != "PENDING"
+            or purchase.status != expected_status
+            or (task.workflow_run_id and task.workflow_run_id != purchase.linked_run_id)
+        ):
             raise AppError(409, "STATE_CONFLICT", "审批任务已处理或当前阶段尚未激活")
+        # The assigned task authorizes the submitted business snapshot. Live knowledge-library
+        # ACLs still protect original documents and every unsubmitted analysis version.
 
         now = datetime.now(UTC)
         before = {"purchase_status": purchase.status, "task_status": task.status}
@@ -337,21 +561,35 @@ class ApprovalService:
         task.decided_at = now
 
         next_task: ApprovalTask | None = None
-        if body.action == "REJECT":
+        procurement_recipients: list[uuid.UUID] = []
+        if task.kind == "VOID":
+            purchase.status = "VOIDED" if body.action == "APPROVE" else "APPROVED"
+        elif body.action == "REJECT":
             purchase.status = "REJECTED"
-            for pending in purchase.approval_tasks:
+            for pending in purchase.current_approval_tasks:
                 if pending.status == "WAITING":
                     pending.status = "SKIPPED"
         else:
             next_task = next(
-                (item for item in purchase.approval_tasks if item.status == "WAITING"), None
+                (item for item in purchase.current_approval_tasks if item.status == "WAITING"), None
             )
             if next_task is None:
                 purchase.status = "APPROVED"
+                from app.services.procurement_copies import dispatch_copies
+
+                procurement_recipients = await dispatch_copies(session, purchase, actor, request_id)
             else:
                 next_task.status = "PENDING"
         purchase.version += 1
         await session.flush()
+
+        await enqueue_approval_result(session, purchase, task, decision, actor, next_task)
+        if next_task is not None:
+            await enqueue_approval_pending(session, purchase, next_task, actor, previous_task=task)
+        if procurement_recipients:
+            await enqueue_procurement_handoff(
+                session, purchase, task, actor, procurement_recipients
+            )
 
         run = self._active_run(purchase)
         # Commit the decision and a durable resume event together. LangGraph is resumed only after
@@ -366,6 +604,8 @@ class ApprovalService:
                 "action": body.action,
                 "actor_id": str(actor.id),
                 "comment": body.comment,
+                "purchase_status": purchase.status,
+                "next_task_id": str(next_task.id) if next_task else None,
             },
         )
         session.add_all(
@@ -373,7 +613,7 @@ class ApprovalService:
                 event,
                 AuditEvent(
                     actor_id=actor.id,
-                    action=f"APPROVAL_{body.action}",
+                    action=f"{'VOID_' if task.kind == 'VOID' else ''}APPROVAL_{body.action}",
                     resource_type="PURCHASE_REQUEST",
                     resource_id=purchase.id,
                     before_json=before,
@@ -412,19 +652,43 @@ class ApprovalService:
         if task.assignee_id != actor.id:
             raise AppError(403, "FORBIDDEN", "无权查看此审批任务")
         purchase = await procurement_service.get(session, task.request_id)
+        # Read exactly the report attached to this task's application; source-library access is
+        # separate and must not prevent the assignee from reviewing their own approval task.
+        run = next((r for r in purchase.workflow_runs if r.id == task.workflow_run_id), None)
+        snapshot = run.purchase_snapshot if run else None
+        historical = bool(
+            task.workflow_run_id and task.workflow_run_id != purchase.linked_run_id
+        ) or purchase.status in {"DRAFT", "CANCELLED"}
+        procurement = (
+            ApprovalPurchaseRead.model_validate(snapshot)
+            if snapshot
+            else self._approval_purchase(purchase)
+        )
+        if not historical:
+            procurement.status = purchase.status
+        elif run and run.status == "CANCELLED":
+            procurement.status = "CANCELLED"
         return ApprovalTaskDetail(
             task=ApprovalTaskRead.model_validate(task),
-            procurement=self._approval_purchase(purchase),
+            procurement=procurement,
             approval_chain=[
-                ApprovalTaskRead.model_validate(item) for item in purchase.approval_tasks
+                ApprovalTaskRead.model_validate(item)
+                for item in purchase.approval_tasks
+                if item.workflow_run_id == task.workflow_run_id
             ],
+            historical=historical,
+            void_reason=snapshot.get("void_reason") if snapshot else None,
         )
 
     async def list_rules(self, session: AsyncSession) -> list[ApprovalRuleRead]:
         rules = list(
             (
                 await session.scalars(
-                    select(ApprovalRule).order_by(ApprovalRule.min_amount, ApprovalRule.stage)
+                    select(ApprovalRule)
+                    .options(
+                        selectinload(ApprovalRule.department), selectinload(ApprovalRule.assignee)
+                    )
+                    .order_by(ApprovalRule.min_amount, ApprovalRule.stage)
                 )
             ).all()
         )
@@ -433,21 +697,24 @@ class ApprovalService:
     async def create_rule(
         self, session: AsyncSession, body: ApprovalRuleCreate
     ) -> ApprovalRuleRead:
+        await self._validate_rule_routing(session, body.model_dump())
         await self._ensure_rule_no_overlap(session, body.model_dump())
         rule = ApprovalRule(**body.model_dump())
         session.add(rule)
         await session.commit()
-        await session.refresh(rule)
+        await session.refresh(rule, ["department", "assignee"])
         return ApprovalRuleRead.model_validate(rule)
 
     async def update_rule(
         self, session: AsyncSession, rule_id: uuid.UUID, body: ApprovalRuleUpdate
     ) -> ApprovalRuleRead:
-        rule = await session.get(ApprovalRule, rule_id)
+        rule = await get_live(session, ApprovalRule, rule_id)
         if rule is None:
             raise AppError(404, "NOT_FOUND", "审批规则不存在")
         values = body.model_dump(exclude_unset=True)
         proposed = {
+            "department_id": values.get("department_id", rule.department_id),
+            "assignee_id": values.get("assignee_id", rule.assignee_id),
             "min_amount": values.get("min_amount", rule.min_amount),
             "max_amount": values.get("max_amount", rule.max_amount),
             "stage": values.get("stage", rule.stage),
@@ -456,23 +723,38 @@ class ApprovalService:
         }
         if proposed["max_amount"] is not None and proposed["max_amount"] <= proposed["min_amount"]:
             raise AppError(422, "BUSINESS_RULE_VIOLATION", "审批规则金额区间无效")
+        await self._validate_rule_routing(session, proposed)
         await self._ensure_rule_no_overlap(session, proposed, exclude_id=rule.id)
         for field, value in values.items():
             setattr(rule, field, value)
         await session.commit()
-        await session.refresh(rule)
+        await session.refresh(rule, ["department", "assignee"])
         return ApprovalRuleRead.model_validate(rule)
 
     async def _resolve_stages(
         self, session: AsyncSession, purchase: PurchaseRequest
     ) -> list[ResolvedStage]:
         amount = Decimal(purchase.total_budget)
+        scoped = await session.scalar(
+            select(ApprovalRule.id)
+            .where(
+                ApprovalRule.active.is_(True),
+                ApprovalRule.department_id == purchase.requester.department_id,
+            )
+            .limit(1)
+        )
+        scope_filter = (
+            (ApprovalRule.department_id == purchase.requester.department_id)
+            if scoped
+            else ApprovalRule.department_id.is_(None)
+        )
         matching = list(
             (
                 await session.scalars(
                     select(ApprovalRule)
                     .where(
                         ApprovalRule.active.is_(True),
+                        scope_filter,
                         ApprovalRule.min_amount <= amount,
                         or_(ApprovalRule.max_amount.is_(None), ApprovalRule.max_amount >= amount),
                     )
@@ -498,11 +780,10 @@ class ApprovalService:
             (
                 await session.scalars(
                     select(User)
-                    .join(UserRole, UserRole.user_id == User.id)
                     .join(Department, Department.id == User.department_id)
                     .where(
                         User.is_active.is_(True),
-                        UserRole.role == "APPROVER",
+                        User.deleted_at.is_(None),
                         User.id != purchase.requester_id,
                     )
                     .options(selectinload(User.department), selectinload(User.role_assignments))
@@ -512,6 +793,13 @@ class ApprovalService:
             .unique()
             .all()
         )
+        from app.services.access import load_access
+
+        assignees = [
+            item
+            for item in assignees
+            if "approval:use" in (await load_access(session, item)).permissions
+        ]
         resolved: list[ResolvedStage] = []
         selected_ids: set[uuid.UUID] = set()
         for rule in matching:
@@ -524,7 +812,22 @@ class ApprovalService:
                 ]
             else:
                 preferred = [item for item in candidates if item.department.name == "财务部"]
-            pool = preferred or candidates or assignees
+            designated_id = (
+                purchase.requester.manager_id
+                if rule.stage == 1 and purchase.requester.manager_id
+                else rule.assignee_id
+            )
+            if designated_id:
+                pool = [item for item in candidates if item.id == designated_id]
+                if not pool:
+                    raise AppError(
+                        422,
+                        "APPROVER_CONFIGURATION_MISSING",
+                        f"第 {rule.stage} 级指定审批人未启用、无审批权限、重复或为申请人本人，"
+                        "请修正直属领导/审批规则配置",
+                    )
+            else:
+                pool = preferred or candidates or assignees
             if not pool:
                 raise AppError(
                     422,
@@ -544,9 +847,24 @@ class ApprovalService:
 
     def _has_submittable_candidate(self, purchase: PurchaseRequest) -> bool:
         return any(
-            candidate.item.available_qty >= purchase.quantity
+            available_quantity(candidate.item.available_qty, candidate.source_quote.evidence)
+            >= purchase.quantity
             and candidate.unit_price <= purchase.unit_price_limit
             and candidate.total_price <= purchase.total_budget
+            and not delivery_issue(
+                quote_delivery_workdays(candidate.source_quote.evidence),
+                purchase.max_delivery_workdays,
+            )
+            and candidate.supplier.active
+            and candidate.item.active
+            and (
+                not settings.web_research_enabled
+                or (
+                    candidate.source_quote.source_type != "DEMO"
+                    and candidate.source_quote.valid_until is not None
+                    and candidate.source_quote.valid_until > datetime.now(UTC)
+                )
+            )
             for candidate in purchase.candidates
         )
 
@@ -629,16 +947,27 @@ class ApprovalService:
         task = decision.task
         purchase = await procurement_service.get(session, task.request_id)
         next_task = next(
-            (item for item in purchase.approval_tasks if item.status == "PENDING"), None
+            (
+                item
+                for item in purchase.approval_tasks
+                if item.workflow_run_id == task.workflow_run_id and item.status == "PENDING"
+            ),
+            None,
         )
-        run = self._active_run(purchase)
+        run = next(
+            (run for run in purchase.workflow_runs if run.id == task.workflow_run_id), None
+        ) or self._active_run(purchase)
         return ApprovalDecisionResponse(
             task_id=task.id,
             task_status=task.status,
-            purchase_status=purchase.status,
+            purchase_status=event.payload_json.get("purchase_status", purchase.status)
+            if event
+            else purchase.status,
             decision_id=decision.id,
             workflow_run_id=run.id,
-            next_task_id=next_task.id if next_task else None,
+            next_task_id=event.payload_json.get("next_task_id")
+            if event and "next_task_id" in event.payload_json
+            else (next_task.id if next_task else None),
             idempotent_replay=True,
         )
 
@@ -680,11 +1009,11 @@ class ApprovalService:
         """Resume checkpoint state from a durable, replayable business decision event."""
 
         event = await session.scalar(
-            select(WorkflowResumeEvent).where(WorkflowResumeEvent.id == event_id)
+            select(WorkflowResumeEvent).where(WorkflowResumeEvent.id == event_id).with_for_update()
         )
         if event is None or event.status == "PROCESSED":
             return
-        run = await session.get(AgentRun, event.run_id)
+        run = await get_live(session, AgentRun, event.run_id)
         if run is None:
             raise AppError(500, "WORKFLOW_RUN_MISSING", "工作流运行记录不存在")
         try:
@@ -697,7 +1026,7 @@ class ApprovalService:
             raise AppError(
                 503,
                 "WORKFLOW_RESUME_PENDING",
-                "审批决定已保存，但工作流恢复失败；使用相同幂等键重试",
+                "业务操作已保存，但工作流恢复失败；使用相同幂等键重试",
                 {"decision_id": str(event.decision_id)},
             ) from exc
 
@@ -708,8 +1037,8 @@ class ApprovalService:
         run.error_code = None
         if graph_status == "WAITING_APPROVAL":
             run.status = "WAITING_APPROVAL"
-        elif graph_status in {"APPROVED", "REJECTED"}:
-            run.status = "SUCCEEDED"
+        elif graph_status in {"APPROVED", "REJECTED", "CANCELLED"}:
+            run.status = "CANCELLED" if graph_status == "CANCELLED" else "SUCCEEDED"
             run.finished_at = datetime.now(UTC)
         else:
             run.status = "FAILED"
@@ -766,9 +1095,22 @@ class ApprovalService:
             )
 
     def _active_run(self, purchase: PurchaseRequest) -> AgentRun:
-        if not purchase.workflow_runs:
+        runs = [run for run in purchase.workflow_runs if run.run_type == "WORKFLOW"]
+        if not runs:
             raise AppError(500, "WORKFLOW_RUN_MISSING", "采购申请缺少工作流运行记录")
-        return purchase.workflow_runs[-1]
+        return next((run for run in runs if run.id == purchase.linked_run_id), runs[-1])
+
+    def freeze_submission(self, purchase: PurchaseRequest):
+        run = next(
+            (
+                r
+                for r in purchase.workflow_runs
+                if r.id == purchase.linked_run_id and r.run_type == "WORKFLOW"
+            ),
+            None,
+        )
+        if run is not None and run.purchase_snapshot is None:
+            run.purchase_snapshot = self._approval_purchase(purchase).model_dump(mode="json")
 
     def _approval_purchase(self, purchase: PurchaseRequest) -> ApprovalPurchaseRead:
         return ApprovalPurchaseRead(
@@ -781,6 +1123,7 @@ class ApprovalService:
             quantity=purchase.quantity,
             unit_price_limit=purchase.unit_price_limit,
             total_budget=purchase.total_budget,
+            max_delivery_workdays=purchase.max_delivery_workdays,
             purpose=purchase.purpose,
             priority=purchase.priority,
             notes=purchase.notes,
@@ -796,12 +1139,36 @@ class ApprovalService:
                     quantity=item.quantity,
                     unit_price=item.unit_price,
                     total_price=item.total_price,
+                    source_type=item.source_quote.source_type,
                 )
-                for item in purchase.candidates
+                for item in (
+                    ()
+                    if (purchase.submitted_report or {}).get("facts", {}).get("approval_basis")
+                    == "KNOWLEDGE"
+                    else purchase.candidates
+                )
             ],
+            submitted_report=purchase.submitted_report,
             created_at=purchase.created_at,
             updated_at=purchase.updated_at,
         )
+
+    async def _validate_rule_routing(self, session, values):
+        if (
+            values.get("department_id")
+            and await get_live(session, Department, values["department_id"]) is None
+        ):
+            raise AppError(422, "BUSINESS_RULE_VIOLATION", "指定部门不存在")
+        if values.get("assignee_id"):
+            target = await get_live(session, User, values["assignee_id"])
+            from app.services.access import load_access
+
+            if (
+                target is None
+                or not target.is_active
+                or "approval:use" not in (await load_access(session, target)).permissions
+            ):
+                raise AppError(422, "BUSINESS_RULE_VIOLATION", "指定审批人未启用或无审批权限")
 
     async def _ensure_rule_no_overlap(
         self,
@@ -817,6 +1184,7 @@ class ApprovalService:
         filters = [
             ApprovalRule.active.is_(True),
             ApprovalRule.stage == values["stage"],
+            ApprovalRule.department_id == values.get("department_id"),
             or_(ApprovalRule.max_amount.is_(None), ApprovalRule.max_amount >= minimum),
         ]
         if maximum is not None:

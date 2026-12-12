@@ -1,20 +1,41 @@
 # AI Agent 全链路源码导读
 
+> 0.8.0（2026-11-20）更新：运行模型改为本地 Ollama，知识库新增批量后台入库及五种切分。
+> 当前配置、API、迁移及性能实测以 [知识库入库指南](KNOWLEDGE_INGESTION.md) 为准；下文保留原阶段设计与操作记录。
+
+
 本文解释 Enterprise AI Agent Hub 当前代码如何把 LLM、Embedding、RAG、Tool Calling、
 Agent Workflow、LangGraph、MCP、Mini Agent Harness 与多种 Memory 串起来。内容以实际实现
 为准，不把规划中的能力描述成已经存在的能力。
 
+## 当前采购分析链（2026-11-21）
+
+已接入五个 LangChain Agent，由独立 LangGraph 分析图串联：
+需求分析 → 供应商背景调查 → 价格分析 → 风险评估 → 报告生成 → 员工核对并提交 → 人工审批。
+聊天确认需求会自动排队；已有草稿可手工开始分析。每个 Agent 通过只读工具读取证据与上游结构化结果，
+运行默认使用本地 Ollama qwen2.5:7b，制度检索继续使用 BGE-M3。
+
+报告有独立版本、需求版本、来源与校验哈希；报价、库存、供应商资料或制度变化会使其失效。
+员工核对后将报告随申请提交，审批人查看冻结版本；缺失供应商资料保持待核验。
+背景调查已结合本地资料与联网公开检索，价格分析读取实际商品页标价及已登记的真实报价。
+模型保持本地 Ollama；公开搜索不等于完整工商/司法/征信核验，详见 [联网指南](ONLINE_RESEARCH.md)。
+
+详细架构、页面操作、接口、恢复机制、权限、测试与实测见
+[采购多 Agent 分析与报告](PROCUREMENT_ANALYSIS.md)。下文保留基线调用链导读；
+旧 build_plan 现在用于分析前的确定性证据准备，完整分析走新增 analysis 模块。
+截图中的 parse_intent 事件仍只表示一次需求抽取，五阶段进度在采购详情显示。
+意图卡独立读取关联采购单真实状态，不以消息 CONFIRMED 推断业务状态。
+
 ## 1. 先给出结论
 
-当前系统不是一个让 LLM 自主决定所有步骤的 ReAct Agent，而是一个面向企业业务的分层、
-受控编排系统：
+当前系统使用固定阶段图和有界工具 Agent，业务写入仍由服务层控制：
 
-- LLM 负责把当前用户消息抽取为结构化采购意图。
+- LLM 负责结构化需求抽取，以及五个专业 Agent 的证据分析与报告建议。
 - Pydantic 和服务层负责金额、状态、权限等确定性规则。
 - RAG 负责从用户有权访问的制度文档中返回引用证据。
 - Tool Registry 把 RAG、库存、报价和 MCP 统一成受控的只读工具。
-- 采购方案服务以固定顺序调用工具，当前不由 LLM 自主选工具。
-- LangGraph 负责多级审批的暂停、持久化和恢复。
+- 采购方案服务准备确定性事实；五个 LangChain Agent 分阶段调用证据工具并分析上游结果。
+- LangGraph 分别编排五阶段分析图与人工审批图，均使用 PostgreSQL checkpoint。
 - Mini Agent Harness 负责白名单、限额、超时、有限重试、脱敏和运行轨迹。
 - PostgreSQL、Chroma 和 LangGraph checkpoint 分别保存不同类型的“记忆”。
 
@@ -78,7 +99,7 @@ Chat API
   -> 前端展示可编辑意图卡
   -> 用户调用 confirm-intent
   -> ProcurementService.from_confirmed_intent
-  -> 创建 DRAFT 采购申请
+  -> 创建 DRAFT 采购申请并排队五阶段分析
 ```
 
 关键代码：
@@ -103,13 +124,15 @@ Chat API
 写入链路：
 
 ```text
-POST /knowledge/documents
+POST /knowledge/documents/batch
   -> ACL WRITE 检查
   -> 文件名/MIME/大小/PDF 签名校验
   -> SHA-256 去重
   -> 原文件落盘
   -> KnowledgeDocument(PENDING)
-  -> KnowledgeService.index_document
+  -> 返回 202 及各文件的接收结果
+
+后台索引任务 -> KnowledgeService.index_document
   -> PDF/TXT/MD 文本提取
   -> 500~800 字符分块并保留页码
   -> EmbeddingProvider.embed_documents

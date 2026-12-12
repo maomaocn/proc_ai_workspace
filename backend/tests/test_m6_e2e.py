@@ -16,6 +16,7 @@ from app.db.session import engine, get_session
 from app.main import app
 from app.models.approval import AgentRun
 from app.rag.vector_store import get_vector_store
+from tests.analysis_helpers import complete_analysis
 
 pytestmark = pytest.mark.skipif(
     os.getenv("RUN_DB_TESTS", "false").lower() != "true",
@@ -97,10 +98,11 @@ async def approved_purchase(client: httpx.AsyncClient, employee: str) -> dict:
     )
     assert planned.status_code == 200, planned.text
     draft = planned.json()["procurement"]
+    report = await complete_analysis(client, employee, draft)
     submitted = await client.post(
         f"/api/v1/procurements/{draft['id']}/submit",
         headers=auth(employee, uuid.uuid4()),
-        json={"version": draft["version"]},
+        json={"version": draft["version"], "report_id": report["id"]},
     )
     assert submitted.status_code == 200, submitted.text
 
@@ -120,9 +122,7 @@ async def approved_purchase(client: httpx.AsyncClient, employee: str) -> dict:
     )
     assert final_decision.status_code == 200, final_decision.text
     assert final_decision.json()["purchase_status"] == "APPROVED"
-    return (
-        await client.get(f"/api/v1/procurements/{draft['id']}", headers=auth(employee))
-    ).json()
+    return (await client.get(f"/api/v1/procurements/{draft['id']}", headers=auth(employee))).json()
 
 
 @pytest.mark.asyncio
@@ -155,9 +155,7 @@ async def test_complete_mock_procurement_fulfillment_e2e(context: httpx.AsyncCli
         purchase["status"] = target
         purchase["version"] = response.json()["version"]
 
-    detail = await context.get(
-        f"/api/v1/procurements/{purchase['id']}", headers=auth(employee)
-    )
+    detail = await context.get(f"/api/v1/procurements/{purchase['id']}", headers=auth(employee))
     assert detail.status_code == 200
     assert detail.json()["status"] == "CLOSED"
     actions = [event["action"] for event in detail.json()["audit_events"]]

@@ -5,18 +5,26 @@ import httpx
 from pydantic import ValidationError
 
 from app.core.config import Settings
+from app.core.delivery import delivery_workdays
 from app.llm.base import ModelProviderError
 from app.llm.intents import build_intent_response
 from app.schemas.chat import IntentParseResponse, PurchaseIntent
 
 
 class OpenAICompatibleLLMProvider:
+    source = "OPENAI_COMPATIBLE"
+    system_prompt = (
+        "Extract only the user's procurement facts as JSON matching the supplied "
+        "schema. Use null for missing facts. Never invent vendors, stock, policy, "
+        "price, or purpose."
+    )
+
     def __init__(self, settings: Settings, client: httpx.AsyncClient | None = None) -> None:
         self.settings = settings
         self.client = client
 
     async def extract_purchase_intent(self, text: str) -> IntentParseResponse:
-        if (
+        if self.source == "OPENAI_COMPATIBLE" and (
             not self.settings.openai_compatible_base_url
             or not self.settings.openai_compatible_model
         ):
@@ -25,11 +33,7 @@ class OpenAICompatibleLLMProvider:
         messages: list[dict[str, str]] = [
             {
                 "role": "system",
-                "content": (
-                    "Extract only the user's procurement facts as JSON matching the supplied "
-                    "schema. Use null for missing facts. Never invent vendors, stock, policy, "
-                    "price, or purpose."
-                ),
+                "content": self.system_prompt,
             },
             {"role": "user", "content": text},
         ]
@@ -40,7 +44,8 @@ class OpenAICompatibleLLMProvider:
             try:
                 payload = await self._request(messages)
                 intent = PurchaseIntent.model_validate_json(payload)
-                return build_intent_response(intent, "OPENAI_COMPATIBLE")
+                intent.max_delivery_workdays = delivery_workdays(text)
+                return build_intent_response(intent, self.source)
             except (json.JSONDecodeError, ValidationError, TypeError, ValueError) as exc:
                 last_error = exc
                 if attempt == 0:

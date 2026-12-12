@@ -1,6 +1,65 @@
 # Enterprise AI Agent Hub
 
+课堂与源码阅读入口：[当前实现技术架构图](enterprise_ai_agent_hub_spec/docs/ARCHITECTURE.md#当前实现技术架构图2026-12-07)（含讲解顺序、部署边界与源码对照）；[Mermaid 源文件](enterprise_ai_agent_hub_spec/docs/diagrams/technical-architecture.mmd)。
+
+当前需求见[业务需求规格说明书 V2.1（Word）](enterprise_ai_agent_hub_spec/docs/智能采购平台需求规格说明书_V2.1.docx)。使用其他开发 Agent 独立实现时，请采用[需求与重建规范 V2.1（Markdown）](enterprise_ai_agent_hub_spec/docs/CURRENT_REQUIREMENTS.md)。
+
+**组直接授权与菜单委派（2026-11-25）**：用户加入组继承该组直接权限，个人可再获得额外授权；菜单由有效权限决定。超管可以给管理员或指定普通用户授予菜单查看、新建、修改、删除能力。新组直接勾权限，无需创建角色；旧角色仅兼容保留。[用户组配置](http://127.0.0.1:5173/admin/access/groups) · [最新权限指南](enterprise_ai_agent_hub_spec/docs/ACCESS_MANAGEMENT.md)。
+
+**统一权限管理（2026-11-25）**：复用账号并新增角色、权限、用户组、菜单及委派关系；提供用户/角色/组/菜单管理、管理员范围配置和本人权限来源查询。系统管理身份与业务角色分开，退组或停用后旧令牌立即按新权限校验。入口 [用户管理](http://127.0.0.1:5173/admin/access/users)，超管可配置全部管理项。规则、迁移及参考文档的未覆盖范围见 [权限管理指南](enterprise_ai_agent_hub_spec/docs/ACCESS_MANAGEMENT.md)。
+
 Enterprise AI Agent Hub 是一个分阶段实施的企业级 AI 智能采购与办公协同教学项目。
+
+**供应商筛选与报价**。报告全量扫描所选知识库，按采购条件筛选及排序，最多给出三家正式入围和三家备选。获授权的采购员可核对档案、登记报价，报批时校验有效报价与执行条件。[业务规则](enterprise_ai_agent_hub_spec/docs/CURRENT_REQUIREMENTS.md#3-知识库与供应商筛选)
+
+**独立采购流程演练（2026-11-24）**：提供8份虚构知识库文件、测试库存和四家DEMO报价，
+独立环境可验证需求确认、分析、两级审批与模拟履约；入口及启动说明见 [TEST测试包](examples/procurement_flow_test_20261124/README.md)。
+
+**当前软件版本 0.8.0（2026-11-20）**：新增本地 Ollama 模型、五种可选切分方式、批量上传、
+持久化后台索引队列、多进程 PDF 解析、分批并发向量化、缓存复用及 SSE 实时入库进度。
+配置、接口、性能实测及迁移说明见 [知识库入库指南](enterprise_ai_agent_hub_spec/docs/KNOWLEDGE_INGESTION.md)。
+
+**2026-11-21 采购多 Agent 扩展**：LangChain 专业 Agent 与 LangGraph 分析图已串联
+需求分析、供应商背景调查、价格分析、风险评估和报告生成；默认全部使用本地 Ollama。
+员工确认需求后自动分析，核对报告后随申请提交审批；支持实时阶段、版本校验、报告下载及审批报告快照。
+
+指定审批人可通过自己的审批任务查看、下载随申请提交的报告快照，无需另行获取报告引用知识库的权限。任务报告下载入口为 `GET /api/v1/approvals/tasks/{task_id}/report`，始终返回提交时冻结的版本；原知识库、原始文件及其他分析版本仍独立校验权限，不因审批任务而开放。
+
+提交后系统通知首级审批人。每一级决定通知申请人，消息包含申请编号、标题、审批人和结果。中间级通过后通知下一级审批人，末级通过后通知并抄送获授权采购人员。通知与审批流转在同一事务中保存，重复请求不会重复投递。审批通知迁移 `20261208_0026` 在 API 启动时执行。
+操作、接口与边界见 [采购分析指南](enterprise_ai_agent_hub_spec/docs/PROCUREMENT_ANALYSIS.md)。
+
+**联网扩展**：供应商公开背景检索与实际商品页市场标价已接入，模型保持本地 Ollama。
+真实报价保留来源、币种、时间与交易条件，联网分析不回退示例报价；操作和配置见
+[联网调查与真实报价](enterprise_ai_agent_hub_spec/docs/ONLINE_RESEARCH.md)。登录密码框支持小眼睛显示/隐藏。
+
+**知识库目录扩展（2026-11-21，2026-11-24 权限修订）**：员工可创建个人知识库与自己的多级分类，资料通过管理员审核后进入公共目录。
+个人分类由本人自行新增、修改；公共分类仅限管理员、超级管理员或明确授权的人员维护。
+授权入口为“账号与安全 → 公共分类管理人员”，撤销公共分类授权不影响个人分类管理。
+分类支持二次确认删除，知识库自动归入上级分类或“通用资料”，子分类上移，原文与索引保留。
+采购助手新会话展示问候和一级分类，支持按分类多选知识库、全选和全不选，所选范围保存至会话并用于后续采购分析。
+
+询问“我的采购申请进度到哪了？”会查询当前账号的所有申请（含其他会话和手动创建的申请，分页显示）。选择并确认后，小采展示业务状态、审批节点、审批人及意见；仅对当前待审批节点提供站内信预览，由用户选择“确认发送站内信”或“暂不通知”。审批人可从页面右上角“站内信”进入收件箱并打开审批任务。发送前重新校验审批状态，重复提交同一次发送不会重复投递。此功能新增迁移 `20261130_0022`，启动 API 时自动执行。
+
+进度查询的选择卡仅可提交一次：成功后保存已选记录并显示只读摘要，刷新页面、重进会话和重复请求均不能重新选择或提交。再次查询须重新发送查询请求，由新的选择卡开始。迁移 `20261130_0024` 同步锁定已有查询结果对应的历史选择卡，保留首次提交的选择记录。
+
+采购申请列表提供单条删除、跨页批量删除（最多 100 条）、编辑、撤销与申请作废。操作仅对申请人本人开放，后台校验状态及版本；批量删除先校验整批，任一记录不符则整批不执行，删除采用 `is_delete` 并保留审计及历史记录。
+
+| 申请状态 | 申请人可执行的操作 |
+| --- | --- |
+| 草稿 | 编辑、分析并提交审批、删除 |
+| 审批中 | 撤销申请，停止未完成的审批任务 |
+| 已取消、已驳回 | 转回草稿编辑，重新分析并提交审批；也可删除 |
+| 已批准 | 申请作废，提交直属上级（旧记录可沿用原一级审批领导）审批 |
+| 作废待审批 | 等待上级处理，暂停编辑、删除和履约 |
+| 已作废、已关闭 | 删除；如有新需求则新建申请 |
+
+上级同意作废后申请变为 `VOIDED`，拒绝则恢复 `APPROVED`，结果自动通知申请人。已下单、已收货不能发起本作废流程。每次重新报批或作废都有独立工作流及任务，历史提交内容和报告保持原版本，旧任务不能审批新版本。迁移 `20261130_0025` 为此扩展状态、工作流关联及快照；API 启动时自动执行。
+操作、权限及验收见 [个人知识库与公开审批](enterprise_ai_agent_hub_spec/docs/KNOWLEDGE_CATALOG.md)。
+
+**知识库归属与治理**：我的知识库仅展示本人创建的资料，可按私人、已共享、公开审核中筛选；
+“全部”汇总有权访问的资料。自己个人分类旁的“＋”可直接新建子类别；公共分类的编辑入口按授权显示。已公开知识库的撤回、
+知识库或文档删除均需同部门领导审批；待审期间保持原状，曾公开的资料撤回后删除仍需审批。
+
 当前仓库完成
 [V1.1 实施计划](enterprise_ai_agent_hub_spec/docs/IMPLEMENTATION_PLAN.md)的
 **M0：工程骨架与本地环境**、**M1：身份、会话与 LLM 意图解析**和
@@ -19,7 +78,7 @@ LLM、RAG、Agent Workflow、MCP、Harness 与 Memory 的实际串联方式见
 - Python 3.12、FastAPI、Pydantic v2、SQLAlchemy 2 和 Alembic
 - PostgreSQL 16 与 Docker Compose
 - Vue 3、Vite 和 TypeScript 状态工作台
-- 默认 Mock 模型与 Mock Embedding 配置，不需要真实 API Key
+- 默认本地 Ollama 对话模型与 Embedding，无需云端 API Key；自动化测试显式使用 Mock
 - `/healthz` 存活检查、`/readyz` PostgreSQL 就绪检查和 OpenAPI 文档
 - Pytest、Ruff、ESLint、Vue TSC 和前端构建命令
 - Argon2 密码哈希、JWT 登录、多角色 RBAC 与管理员用户 API
@@ -28,8 +87,10 @@ LLM、RAG、Agent Workflow、MCP、Harness 与 Memory 的实际串联方式见
 - 严格的 `PurchaseIntent`、缺字段追问和服务端确认状态
 - Vue 登录、工作台、采购助手和可编辑结构化意图卡
 - 知识库 ACL、PDF/TXT/MD 上传校验、SHA-256 去重、解析和分块
-- 默认可复现 Mock Embedding、持久化 Chroma 检索和真实来源引用
+- 本地 Ollama Embedding、按模型隔离的持久化 Chroma 检索和真实来源引用
 - 知识库文档列表、详情、上传、重建索引、删除及检索测试页面
+- 点击文档展开目录或原文主题摘录，点击主题带入右侧检索问题框
+- 引用定位原文件：PDF按物理页预览，TXT/Markdown按原文段落高亮，原文件读取保留权限校验
 - 库存、供应商、DEMO 报价、采购草稿和候选方案数据模型及 API
 - 服务端 `Decimal` 金额计算、草稿版本冲突检查和资源所有权隔离
 - 只读 Tool Registry：`inventory.search`、`supplier.quote`、`policy.search`
@@ -58,7 +119,15 @@ LLM、RAG、Agent Workflow、MCP、Harness 与 Memory 的实际串联方式见
 
 ## 使用 Docker Compose 启动
 
-默认配置可直接启动，无需创建 `.env`，也无需 LLM API Key：
+先在宿主机准备本地 Ollama 服务和模型，无需云端 API Key：
+
+```bash
+ollama pull qwen2.5:7b
+ollama pull bge-m3:latest
+ollama serve  # Ollama 应用已运行时无需重复执行
+```
+
+默认配置无需创建 `.env`。容器通过 `host.docker.internal:11434` 访问宿主机 Ollama：
 
 ```bash
 docker compose up --build
@@ -102,9 +171,12 @@ Chroma 索引数据。
 cp .env.example .env
 ```
 
-默认值为 `MODEL_PROVIDER=mock` 和 `EMBEDDING_PROVIDER=mock`。Mock 意图解析无需
-任何 API Key 且结果可复现；Mock Embedding 使用确定性词项哈希向量，不使用随机向量
-冒充语义结果。切换 `openai_compatible` 或远程 Embedding 时才读取对应 URL、模型和 Key。
+默认值为 `MODEL_PROVIDER=ollama` 和 `EMBEDDING_PROVIDER=ollama`。对话模型默认为
+`qwen2.5:7b`，向量模型默认为 `bge-m3:latest`，均由本地 Ollama 部署。
+主机开发使用 `OLLAMA_BASE_URL=http://localhost:11434`；容器使用
+`COMPOSE_OLLAMA_BASE_URL=http://host.docker.internal:11434`，两个地址独立配置。
+模型不可用时明确报错，不自动降级到 Mock 或云端服务。切换向量模型后需要重建已有文档索引；
+系统按模型隔离 Chroma collection，避免混合向量空间。Mock 仅用于自动化测试。
 `DATABASE_URL` 用于本地 Python/Conda，`COMPOSE_DATABASE_URL` 用于 API 容器，
 避免容器误将 `localhost` 当作 PostgreSQL 服务。LangGraph 官方 PostgreSQL saver 使用
 psycopg 连接，因此分别使用 `CHECKPOINT_DATABASE_URL` 和
@@ -154,6 +226,10 @@ uvicorn app.main:app --reload --no-access-log
 
 ## 本地演示账号
 
+登录页已提供“记住账号密码”和“忘记密码”。勾选后记住用户名，并通过 HttpOnly Cookie
+保持登录最长30天，应用不保存明文密码。当前账号未绑定邮箱或手机，密码找回采用管理员独立核验身份后
+签发15分钟有效的一次性重置码；详情及迁移 `20261124_0015` 见 [账号安全与分类权限](enterprise_ai_agent_hub_spec/docs/ACCOUNT_SECURITY.md)。
+
 以下账号由本地 seed 命令创建，仅用于 Mock 演示：
 
 | 用户名 | 初始密码 | 部门 | 角色与用途 |
@@ -163,11 +239,14 @@ uvicorn app.main:app --reload --no-access-log
 | `approver` | `DemoPass123!` | 财务部 | EMPLOYEE、APPROVER，财务二级审批 |
 | `procurement` | `DemoPass123!` | 采购部 | EMPLOYEE、PROCUREMENT，后续采购执行演示 |
 | `admin` | `DemoPass123!` | 信息技术部 | EMPLOYEE、ADMIN，业务管理接口验收 |
+| `superadmin` | `DemoPass123!` | 信息技术部 | 受保护超级管理员身份，管理用户、组、权限和菜单；网页不能授予超级管理员身份 |
 | `techadmin` | `DemoPass123!` | 信息技术部 | TECH_ADMIN，技术运维权限隔离验收 |
 
 - 前端登录页：<http://localhost:5173/login>
 - 登录接口：`POST /api/v1/auth/login`
 - 首次体验建议使用 `employee`。
+
+权限配置请使用 `superadmin` 登录；`admin` 是普通管理员，其可用权限和可转授权范围须单独配置。旧角色已迁入用户组，个人额外权限在用户详情中维护，详见[权限管理指南](enterprise_ai_agent_hub_spec/docs/ACCESS_MANAGEMENT.md)。
 
 这些是公开的本地演示凭据。生产环境禁止启用 `SEED_DEMO_DATA`，也不得沿用上述密码。
 
@@ -180,6 +259,11 @@ psql -h localhost -p 55432 -U app -d enterprise_ai_agent_hub
 ```
 
 ## M2 知识库演示
+
+管理员现在可以在知识库页面直接创建知识库，并在上传时选择递归、固定、重叠、段落或语义切分。
+支持每批最多 20 个文件，单文件 20 MiB、单批 100 MiB；后台处理并显示逐文档进度与耗时。
+上传或重建后，列表与详情通过 SSE 显示阶段、已处理片段数和已用时间；断线自动重连并以轮询兜底。
+关闭页面不会取消后台索引，重新进入即可读取最新进度。SSE 改善等待反馈，不改变模型计算耗时。
 
 Seed 会创建“企业采购制度”知识库，并向 `EMPLOYEE` 角色授予只读权限。管理员负责上传、
 重建和删除，普通员工只能查看和检索。示例文件位于：
@@ -194,12 +278,12 @@ enterprise_ai_agent_hub_spec/sample_data/policies/采购管理制度.md
 2. 使用 `employee / DemoPass123!` 登录，检索“笔记本超过一万元需要几级审批？”。
 3. 结果应返回真实文件名、片段、页码和分数；无关问题应显示“当前知识库未检索到足够依据”。
 
-上传仅支持文本型 PDF、UTF-8 TXT 和 MD，单文件默认最大 20MB。扫描 PDF 的 OCR 不在
-M2 范围内。上传内容保存在 `knowledge_uploads` 卷，向量保存在 `chroma_data` 卷；文档
-软删除后立即从检索中过滤，并同步清理对应向量和上传文件。
+当前支持 PDF、UTF-8 TXT 和 Markdown，单件默认最大 20 MiB。扫描 PDF 在后台自动尝试本地 OCR，可在文档详情逐页核对并重建索引。上传内容和向量分别保存在 `knowledge_uploads`、`chroma_data` 卷。 [扫描 PDF 入库与校准](enterprise_ai_agent_hub_spec/docs/CURRENT_REQUIREMENTS.md#扫描-pdf-入库)
 
 ## M3 采购与工具演示
 
+以下 M3/M4 为历史离线演示步骤；当前默认联网模式需要先登记真实供应商及有效真实报价，见上述联网指南。
+仅在显式设置 `WEB_RESEARCH_ENABLED=false` 的本地演示模式中使用 DEMO 候选；当前统一工作区已采用此模式。
 Seed 会幂等创建 3 个库存商品、2 个 DEMO 供应商和 4 条 DEMO 报价。演示数据只用于
 本地验收，不代表实时库存或市场价格：
 
@@ -326,6 +410,9 @@ pytest
 
 ## 本地前端开发
 
+采购助手的历史会话支持逐条勾选、批量删除、前移/后移、首行/底部移动和服务端顺序保存。
+操作与数据边界见 [会话记录管理](enterprise_ai_agent_hub_spec/docs/CHAT_HISTORY_MANAGEMENT.md)。
+
 ```bash
 cd frontend
 npm ci
@@ -381,3 +468,21 @@ M6 验收报告。
 验收栈保持运行时可直接访问前端进行登录和意图确认。使用 `55432` 是为了避免与
 宿主机已有 PostgreSQL 冲突；停止时执行 `POSTGRES_PORT=55432 docker compose down`，
 不要添加 `-v`，以保留数据库卷。
+
+采购分析生成期间，按钮旁和五阶段概览均显示当前阶段、联网活动、耗时及结论预览；
+采用本地 Ollama 流式调用和认证 SSE，支持刷新续看，详见
+[分析实时阶段与模型流](enterprise_ai_agent_hub_spec/docs/ANALYSIS_STREAMING.md)。
+
+
+2026-11-25：旧角色已统一为组内权限组合，用户通过加入组继承；用户授权窗口仅维护个人额外权限。应用记录统一使用`is_delete`布尔字段逻辑删除，原资料、关联和审计保留。详见[权限与删除规则](enterprise_ai_agent_hub_spec/docs/ACCESS_MANAGEMENT.md)。
+
+管理员委派遇到“角色的全部权限必须包含在范围内”时，查看[转授权配置、缺项解释和菜单/库存示例](enterprise_ai_agent_hub_spec/docs/ACCESS_MANAGEMENT.md#管理员委派怎么配置以及这条报错是什么意思)。管理员本人的可用权限和允许其转授的范围须分别配置。
+
+
+## 完整采购演示数据（2026-11-25，已合并为单库）
+
+当前只运行一套项目，页面http://127.0.0.1:5173，API http://127.0.0.1:8000，唯一业务库enterprise_ai_agent_hub。原工作数据和原演示数据已完整合并；5174、5175及18005停用。启动执行`docker compose up -d`即可，不需要另开Vite或Uvicorn进程。
+
+demo_employee、demo_manager、demo_finance、demo_procurement及无关员工账号均在当前库，演示初始密码DemoPass123!。本地Ollama保持启用，已登记报价模式用于虚构资料演示。用户、知识原文、向量索引、审批检查点和审计均已合并；原主库记录保留，待审批及抄送阶段未推进。
+
+详见[操作手册与账号表](enterprise_ai_agent_hub_spec/docs/PROCUREMENT_DEMO.md)。重复准备演示数据使用`python scripts/setup_procurement_demo.py`，要求local环境及显式PROCUREMENT_DEMO_ENABLED=true；不会创建第二个数据库。旧compose.procurement-test.yaml只是指向同一项目的兼容入口。

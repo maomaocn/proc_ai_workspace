@@ -1,0 +1,5 @@
+[
+  {"id":"POLICY","file":"policy.txt","owner":"admin","shared":true},
+  {"id":"TRAVEL","file":"travel.txt","owner":"admin","shared":true},
+  {"id":"PRIVATE_B","file":"private_b.txt","owner":"employee_b","shared":false}
+]

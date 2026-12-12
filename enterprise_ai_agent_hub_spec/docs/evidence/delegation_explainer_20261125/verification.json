@@ -1,0 +1,35 @@
+{
+  "backend_tests": 235,
+  "frontend_tests": 131,
+  "browser": {
+    "backend_missing_codes": [
+      "inventory:view",
+      "knowledge:use",
+      "procurement:use"
+    ],
+    "failed_validation_preserves_scope_and_version": true,
+    "help_visible_on_page": true,
+    "missing_items_visible_before_save": true,
+    "save_disabled_until_complete": true,
+    "explicit_completion_checks_all_role_permissions": true,
+    "completion_does_not_save": true,
+    "management_role_blocked": true,
+    "mobile_no_horizontal_overflow": true,
+    "browser_errors": []
+  },
+  "deployments": {
+    "main": {
+      "active_users": 7,
+      "existing_permissions_unchanged": true,
+      "procurement_states_versions_unchanged": true,
+      "approval_states_unchanged": true
+    },
+    "test": {
+      "active_users": 12,
+      "existing_permissions_unchanged": true,
+      "procurement_states_versions_unchanged": true,
+      "approval_states_unchanged": true
+    }
+  },
+  "temporary_database_removed": true
+}

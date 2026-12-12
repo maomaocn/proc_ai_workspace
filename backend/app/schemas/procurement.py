@@ -3,8 +3,10 @@ from datetime import datetime
 from decimal import Decimal
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, field_validator, model_validator
 
+from app.core.delivery import MAX_DELIVERY_WORKDAYS
+from app.schemas.analysis import SupplierBackground
 from app.schemas.approval import ApprovalTaskRead, AuditEventRead, WorkflowRunRead
 from app.schemas.knowledge import SearchResponse
 
@@ -20,6 +22,8 @@ PurchaseStatus = Literal[
     "RECEIVED",
     "CLOSED",
     "CANCELLED",
+    "VOID_PENDING",
+    "VOIDED",
 ]
 
 
@@ -71,6 +75,8 @@ class InventoryItemRead(BaseModel):
 class SupplierCreate(BaseModel):
     name: str = Field(min_length=1, max_length=160)
     active: bool = True
+    demo_data: bool = True
+    credit_code: str | None = Field(default=None, pattern=r"^[A-Z0-9]{18}$")
 
     @field_validator("name")
     @classmethod
@@ -81,6 +87,9 @@ class SupplierCreate(BaseModel):
 class SupplierUpdate(BaseModel):
     name: str | None = Field(default=None, min_length=1, max_length=160)
     active: bool | None = None
+    demo_data: bool | None = None
+    background: SupplierBackground | None = None
+    credit_code: str | None = Field(default=None, pattern=r"^[A-Z0-9]{18}$")
 
     @field_validator("name")
     @classmethod
@@ -95,6 +104,9 @@ class SupplierRead(BaseModel):
     name: str
     active: bool
     demo_data: bool
+    background: dict | None = None
+    credit_code: str | None = None
+    profile: dict = Field(default_factory=dict)
     created_at: datetime
     updated_at: datetime
 
@@ -125,6 +137,13 @@ class SupplierQuoteCreate(BaseModel):
     inventory_item_id: uuid.UUID
     unit_price: PositiveMoney
     quoted_at: datetime
+    source_type: Literal["DEMO", "WEB_PUBLIC", "MANUAL_CONFIRMED"] = "DEMO"
+    source_url: str | None = Field(default=None, max_length=2000)
+    source_reference: str | None = Field(default=None, max_length=500)
+    specification: str | None = Field(default=None, max_length=1000)
+    terms: str | None = Field(default=None, max_length=1500)
+    confirmed: bool = False
+    valid_until: AwareDatetime | None = None
 
 
 class SupplierQuoteRead(BaseModel):
@@ -136,7 +155,9 @@ class SupplierQuoteRead(BaseModel):
     unit_price: Decimal
     currency: Literal["CNY"]
     quoted_at: datetime
-    source_type: Literal["DEMO"]
+    source_type: Literal["DEMO", "WEB_PUBLIC", "MANUAL_CONFIRMED"]
+    evidence: dict | None = None
+    valid_until: datetime | None = None
     supplier: SupplierSummary
     inventory_item: InventoryItemSummary
     created_at: datetime
@@ -149,6 +170,7 @@ class PurchaseRequestCreate(BaseModel):
     quantity: int = Field(gt=0, le=100_000)
     unit_price_limit: PositiveMoney
     total_budget: PositiveMoney | None = None
+    max_delivery_workdays: int | None = Field(default=None, gt=0, le=MAX_DELIVERY_WORKDAYS)
     purpose: str = Field(min_length=1, max_length=500)
     priority: Priority = "NORMAL"
     notes: str | None = Field(default=None, max_length=1000)
@@ -180,6 +202,7 @@ class PurchaseRequestUpdate(BaseModel):
     quantity: int | None = Field(default=None, gt=0, le=100_000)
     unit_price_limit: PositiveMoney | None = None
     total_budget: PositiveMoney | None = None
+    max_delivery_workdays: int | None = Field(default=None, gt=0, le=MAX_DELIVERY_WORKDAYS)
     purpose: str | None = Field(default=None, min_length=1, max_length=500)
     priority: Priority | None = None
     notes: str | None = Field(default=None, max_length=1000)
@@ -233,6 +256,7 @@ class PurchaseRequestRead(BaseModel):
     quantity: int
     unit_price_limit: Decimal
     total_budget: Decimal
+    max_delivery_workdays: int | None = None
     purpose: str
     priority: Priority
     notes: str | None
@@ -244,16 +268,45 @@ class PurchaseRequestRead(BaseModel):
 
 
 class PurchaseRequestDetail(PurchaseRequestRead):
+    copy_count: int = 0
     candidates: list[PurchaseCandidateRead]
     approval_tasks: list[ApprovalTaskRead] = []
+    previous_approval_tasks: list[ApprovalTaskRead] = []
+    void_reason: str | None = None
     workflow_run: WorkflowRunRead | None = None
     audit_events: list[AuditEventRead] = []
+    submitted_report: dict | None = None
+
+
+class PurchaseDeletionItem(BaseModel):
+    id: uuid.UUID
+    version: int = Field(ge=0)
+
+
+class PurchaseBatchDelete(BaseModel):
+    items: list[PurchaseDeletionItem] = Field(min_length=1, max_length=100)
+
+    @model_validator(mode="after")
+    def unique_ids(self):
+        if len({item.id for item in self.items}) != len(self.items):
+            raise ValueError("删除记录不能重复")
+        return self
+
+
+class PurchaseVoidRequest(BaseModel):
+    version: int = Field(ge=0)
+    reason: str = Field(min_length=5, max_length=500)
+
+    @field_validator("reason", mode="before")
+    @classmethod
+    def normalize_reason(cls, value):
+        return value.strip() if isinstance(value, str) else value
 
 
 class ToolCallRead(BaseModel):
     name: str
     duration_ms: int
-    source: Literal["DATABASE", "MOCK_RAG"]
+    source: Literal["DATABASE", "MOCK_RAG", "OLLAMA_RAG"]
     item_count: int
 
 
@@ -261,7 +314,7 @@ class ProcurementPlanResponse(BaseModel):
     procurement: PurchaseRequestDetail
     policy: SearchResponse
     tool_calls: list[ToolCallRead]
-    source: Literal["DEMO"] = "DEMO"
+    source: Literal["DEMO", "REAL", "MIXED"] = "DEMO"
 
 
 FulfillmentStatus = Literal["ORDERED", "RECEIVED", "CLOSED"]

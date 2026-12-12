@@ -1,0 +1,42 @@
+{
+  "read_only": true,
+  "api": "local Nginx proxy",
+  "cases": [
+    {
+      "request_id": "0c5e6de7-4b1a-4ac8-8c8a-21dba29f149d",
+      "status": "DRAFT",
+      "matches_business_table": true,
+      "unauthenticated_status": 401
+    },
+    {
+      "request_id": "2347b8fd-4e99-4a00-8291-326ed1e845c2",
+      "status": "DRAFT",
+      "matches_business_table": true,
+      "unauthenticated_status": 401
+    },
+    {
+      "request_id": "65ba8dc7-3e36-490e-aff4-c81b8db79144",
+      "status": "DRAFT",
+      "matches_business_table": true,
+      "unauthenticated_status": 401
+    },
+    {
+      "request_id": "c34973b9-9354-439a-9aa2-16fa9e772a74",
+      "status": "PENDING_APPROVAL",
+      "matches_business_table": true,
+      "unauthenticated_status": 401
+    }
+  ],
+  "cross_user_denied": true,
+  "business_state_preserved": true,
+  "document_count": 3,
+  "chunk_count": 276,
+  "checks": {
+    "backend_tests": 81,
+    "frontend_tests": 34,
+    "ruff": true,
+    "eslint": true,
+    "typecheck": true,
+    "build": true
+  }
+}

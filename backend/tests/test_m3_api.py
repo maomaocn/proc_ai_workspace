@@ -163,13 +163,9 @@ async def test_procurement_decimal_ownership_version_and_plan(client: httpx.Asyn
     assert body["status"] == "DRAFT"
     assert body["version"] == 0
 
-    forbidden = await client.get(
-        f"/api/v1/procurements/{request_id}", headers=headers(approver)
-    )
+    forbidden = await client.get(f"/api/v1/procurements/{request_id}", headers=headers(approver))
     assert forbidden.status_code == 403
-    admin_read = await client.get(
-        f"/api/v1/procurements/{request_id}", headers=headers(admin)
-    )
+    admin_read = await client.get(f"/api/v1/procurements/{request_id}", headers=headers(admin))
     assert admin_read.status_code == 200
 
     recalculated = await client.patch(
@@ -196,9 +192,7 @@ async def test_procurement_decimal_ownership_version_and_plan(client: httpx.Asyn
     )
     assert stale.status_code == 409
 
-    plan = await client.post(
-        f"/api/v1/procurements/{request_id}/plan", headers=headers(employee)
-    )
+    plan = await client.post(f"/api/v1/procurements/{request_id}/plan", headers=headers(employee))
     assert plan.status_code == 200, plan.text
     plan_body = plan.json()
     assert plan_body["source"] == "DEMO"
@@ -237,11 +231,12 @@ async def test_tool_registry_rejects_invalid_input_and_unauthorized_role(
             )
         assert invalid.value.code == "TOOL_INPUT_INVALID"
 
-        with pytest.raises(AppError) as forbidden:
-            await tool_registry.invoke(
-                "inventory.search", {"category": "笔记本电脑"}, techadmin, session
-            )
-        assert forbidden.value.code == "TOOL_NOT_ALLOWED"
+        # Explicit inventory permissions, including those delivered by a role group, authorize
+        # the same data tool as the HTTP endpoint. Role names no longer overrule actual grants.
+        result = await tool_registry.invoke(
+            "inventory.search", {"category": "笔记本电脑"}, techadmin, session
+        )
+        assert result.name == "inventory.search"
         await session.close()
 
 
@@ -291,3 +286,53 @@ async def test_confirmed_intent_creates_exactly_one_draft(client: httpx.AsyncCli
         json={"intent": changed},
     )
     assert conflict.status_code == 409
+
+
+@pytest.mark.asyncio
+async def test_optional_description_confirmation_creates_one_visible_draft(
+    client: httpx.AsyncClient,
+) -> None:
+    employee = await login(client, "employee")
+    session = await client.post(
+        "/api/v1/chat/sessions", headers=headers(employee), json={"title": "打印机无指定型号"}
+    )
+    session_id = session.json()["id"]
+    turn = await client.post(
+        f"/api/v1/chat/sessions/{session_id}/messages",
+        headers=headers(employee),
+        json={"content": "采购10台笔记本，每台3500元"},
+    )
+    assert turn.status_code == 200
+    message_id = turn.json()["assistant_message"]["id"]
+    intent = {
+        **turn.json()["parse_result"]["intent"],
+        "category": "打印机",
+        "item_description": None,
+        "purpose": None,
+    }
+    endpoint = f"/api/v1/chat/messages/{message_id}/confirm-intent"
+    before = (await client.get("/api/v1/procurements", headers=headers(employee))).json()
+    failed = await client.post(endpoint, headers=headers(employee), json={"intent": intent})
+    assert failed.status_code == 422
+    assert (await client.get("/api/v1/procurements", headers=headers(employee))).json() == before
+    intent["purpose"] = "日常办公打印"
+    confirmed = await client.post(endpoint, headers=headers(employee), json={"intent": intent})
+    assert confirmed.status_code == 200, confirmed.text
+    body = confirmed.json()
+    assert body["message"]["status"] == "CONFIRMED" and body["purchase_request_created"]
+    purchase = (
+        await client.get(
+            f"/api/v1/procurements/{body['purchase_request_id']}", headers=headers(employee)
+        )
+    ).json()
+    assert purchase["item_description"] == purchase["category"] == "打印机"
+    assert (
+        purchase["quantity"] == 10
+        and purchase["unit_price_limit"] == "3500.00"
+        and purchase["total_budget"] == "35000.00"
+    )
+    assert purchase["purpose"] == "日常办公打印" and purchase["status"] == "DRAFT"
+    repeated = await client.post(endpoint, headers=headers(employee), json={"intent": intent})
+    assert repeated.status_code == 200 and not repeated.json()["purchase_request_created"]
+    listing = (await client.get("/api/v1/procurements", headers=headers(employee))).json()
+    assert sum(row["id"] == body["purchase_request_id"] for row in listing["items"]) == 1

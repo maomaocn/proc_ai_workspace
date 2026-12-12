@@ -13,7 +13,7 @@ const saving = ref(false)
 const error = ref("")
 const success = ref("")
 const editingId = ref("")
-const canManage = computed(() => auth.user.value?.roles.includes("ADMIN") ?? false)
+const canManage = computed(() => auth.user.value?.permissions ? auth.user.value.permissions.includes("inventory:manage") : auth.user.value?.roles.includes("ADMIN") ?? false)
 const form = reactive({
   sku: "",
   category: "",
@@ -91,7 +91,7 @@ onMounted(load)
           LOCAL INVENTORY
         </p>
         <h1>库存目录</h1>
-        <p>库存数量和参考价格均来自本地 PostgreSQL；员工只读，管理员可维护。</p>
+        <p>查看库存余量与参考价格，为采购需求和预算提供依据。</p>
       </div>
       <span class="mock-indicator"><Boxes :size="16" /> DATABASE · DEMO</span>
     </header>

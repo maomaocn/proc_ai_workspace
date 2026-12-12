@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { displayRole } from "../ui/labels"
+import { displayStatus } from "../ui/labels"
 import { ArrowRight, CheckCircle2, Clock3 } from "@lucide/vue"
 import { onMounted, ref, watch } from "vue"
 import { useRoute, useRouter } from "vue-router"
@@ -45,7 +47,7 @@ onMounted(load)
         <h1>我的审批</h1>
         <p>仅显示分配给当前账号的任务；多级审批按顺序激活。</p>
       </div>
-      <span class="source-chip">LANGGRAPH · POSTGRES CHECKPOINT</span>
+      <span class="source-chip">分级审批 · 全程留痕</span>
     </header>
 
     <div
@@ -110,11 +112,11 @@ onMounted(load)
             v-for="item in items"
             :key="item.task.id"
           >
-            <td><strong>{{ item.request_title }}</strong><small>{{ item.task.request_id.slice(0, 8).toUpperCase() }}</small></td>
+            <td><strong>{{ item.request_title }}</strong><small>{{ item.task.kind === 'VOID' ? '作废审批' : '采购审批' }} · {{ item.task.request_id.slice(0, 8).toUpperCase() }}</small></td>
             <td>{{ item.requester_username }}</td>
             <td><MoneyDisplay :value="item.total_budget" /></td>
-            <td>第 {{ item.task.stage }} 级 · {{ item.task.approver_role }}</td>
-            <td><span :class="['status-badge', item.task.status.toLowerCase()]">{{ item.task.status }}</span></td>
+            <td>第 {{ item.task.stage }} 级 · {{ displayRole(item.task.approver_role) }}</td>
+            <td><span :class="['status-badge', item.task.status.toLowerCase()]">{{ displayStatus(item.task.status) }}</span></td>
             <td>{{ new Date(item.submitted_at).toLocaleString("zh-CN", { hour12: false }) }}</td>
             <td>
               <RouterLink

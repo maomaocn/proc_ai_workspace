@@ -18,9 +18,7 @@ class JsonFormatter(logging.Formatter):
         }
         event_data = getattr(record, "event_data", None)
         if isinstance(event_data, dict):
-            payload.update(
-                {key: value for key, value in event_data.items() if key not in payload}
-            )
+            payload.update({key: value for key, value in event_data.items() if key not in payload})
         return json.dumps(payload, ensure_ascii=True, default=str, separators=(",", ":"))
 
 

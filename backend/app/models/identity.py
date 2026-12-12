@@ -1,9 +1,20 @@
 from __future__ import annotations
 
 import uuid
+from datetime import datetime
 from typing import TYPE_CHECKING
 
-from sqlalchemy import Boolean, CheckConstraint, ForeignKey, String, UniqueConstraint, true
+from sqlalchemy import (
+    Boolean,
+    CheckConstraint,
+    DateTime,
+    ForeignKey,
+    Index,
+    Integer,
+    String,
+    text,
+    true,
+)
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base
@@ -28,32 +39,76 @@ class User(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     department_id: Mapped[uuid.UUID] = mapped_column(
         ForeignKey("departments.id", ondelete="RESTRICT"), nullable=False, index=True
     )
+    manager_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("users.id", ondelete="RESTRICT"), index=True
+    )
     is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default=true())
+    auth_version: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
+    can_manage_knowledge_categories: Mapped[bool] = mapped_column(
+        Boolean, default=False, server_default="false"
+    )
+
+    account_type: Mapped[str] = mapped_column(
+        String(16), default="employee", server_default="employee"
+    )
+    nickname: Mapped[str] = mapped_column(String(100), default="", server_default="")
+    deleted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    version: Mapped[int] = mapped_column(Integer, default=1, server_default="1")
+    __table_args__ = (
+        CheckConstraint("manager_id IS NULL OR manager_id <> id", name="ck_users_manager_not_self"),
+        CheckConstraint(
+            "account_type IN ('employee','admin','super_admin')", name="ck_users_account_type"
+        ),
+    )
+
+    @property
+    def permissions(self) -> list[str]:
+        return sorted(getattr(self, "_permissions", set()))
 
     department: Mapped[Department] = relationship(back_populates="users")
     role_assignments: Mapped[list[UserRole]] = relationship(
-        back_populates="user", cascade="all, delete-orphan", lazy="selectin"
+        back_populates="user",
+        foreign_keys="UserRole.user_id",
+        cascade="all, delete-orphan",
+        lazy="selectin",
     )
     chat_sessions: Mapped[list[ChatSession]] = relationship(back_populates="owner")
 
     @property
     def roles(self) -> set[str]:
-        return {assignment.role for assignment in self.role_assignments}
+        if hasattr(self, "_effective_roles"):
+            return self._effective_roles
+        roles = {assignment.role for assignment in self.role_assignments}
+        if "SUPER_ADMIN" in roles:
+            roles.add("ADMIN")
+        return roles
 
 
 class UserRole(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     __tablename__ = "user_roles"
     __table_args__ = (
-        UniqueConstraint("user_id", "role", name="uq_user_roles_user_role"),
-        CheckConstraint(
-            "role IN ('EMPLOYEE', 'APPROVER', 'PROCUREMENT', 'ADMIN', 'TECH_ADMIN')",
-            name="ck_user_roles_role",
+        Index(
+            "uq_user_roles_source",
+            "user_id",
+            "role",
+            text("COALESCE(grantor_id, '00000000-0000-0000-0000-000000000000'::uuid)"),
+            unique=True,
+            postgresql_where=text("is_delete = false"),
         ),
     )
+    grantor_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("users.id", ondelete="RESTRICT"), index=True
+    )
+    source: Mapped[str] = mapped_column(String(16), default="SYSTEM", server_default="SYSTEM")
 
     user_id: Mapped[uuid.UUID] = mapped_column(
         ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
     )
-    role: Mapped[str] = mapped_column(String(32), nullable=False)
+    role: Mapped[str] = mapped_column(
+        String(32),
+        ForeignKey("roles.code", ondelete="RESTRICT", name="fk_user_roles_role"),
+        nullable=False,
+        index=True,
+    )
 
-    user: Mapped[User] = relationship(back_populates="role_assignments")
+    user: Mapped[User] = relationship(back_populates="role_assignments", foreign_keys=[user_id])

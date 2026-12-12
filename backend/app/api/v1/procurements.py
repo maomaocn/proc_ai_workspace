@@ -5,13 +5,15 @@ from fastapi import APIRouter, Depends, Header, Query, Request
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import selectinload
 
-from app.api.deps import CurrentUser, DatabaseSession, require_roles
+from app.analysis.service import can_review_knowledge_quotes, require_report_acl
+from app.api.deps import CurrentUser, DatabaseSession, require_permission
 from app.models.identity import User
 from app.models.procurement import PurchaseRequest
 from app.schemas.approval import (
     ApprovalPreview,
     ProcurementStateResponse,
     ProcurementSubmissionResponse,
+    ProcurementSubmitRequest,
     ProcurementVersionRequest,
 )
 from app.schemas.common import Page
@@ -19,18 +21,22 @@ from app.schemas.procurement import (
     FulfillmentTransitionRequest,
     FulfillmentTransitionResponse,
     ProcurementPlanResponse,
+    PurchaseBatchDelete,
+    PurchaseDeletionItem,
     PurchaseRequestCreate,
     PurchaseRequestDetail,
     PurchaseRequestRead,
     PurchaseRequestUpdate,
+    PurchaseVoidRequest,
 )
+from app.services import procurement_lifecycle
 from app.services.approval import approval_service
 from app.services.fulfillment import fulfillment_service
 from app.services.procurement import procurement_service
 
 router = APIRouter(prefix="/procurements", tags=["Procurements"])
 IdempotencyKey = Annotated[uuid.UUID, Header(alias="Idempotency-Key")]
-ProcurementOperator = Annotated[User, Depends(require_roles("PROCUREMENT"))]
+ProcurementOperator = Annotated[User, Depends(require_permission("procurement:fulfill"))]
 FULFILLMENT_STATUSES = {"APPROVED", "ORDERED", "RECEIVED", "CLOSED"}
 
 
@@ -70,7 +76,7 @@ async def list_procurements(
                 select(PurchaseRequest)
                 .where(*filters)
                 .options(selectinload(PurchaseRequest.requester))
-                .order_by(PurchaseRequest.updated_at.desc())
+                .order_by(PurchaseRequest.updated_at.desc(), PurchaseRequest.id.desc())
                 .offset((page - 1) * page_size)
                 .limit(page_size)
             )
@@ -90,12 +96,70 @@ async def create_procurement(
     return procurement_service.to_detail(loaded)
 
 
+@router.post("/batch-delete")
+async def batch_delete_procurements(
+    body: PurchaseBatchDelete, request: Request, user: CurrentUser, session: DatabaseSession
+):
+    return await procurement_lifecycle.delete_requests(
+        session, user, body.items, request.state.request_id
+    )
+
+
+@router.delete("/{request_id}")
+async def delete_procurement(
+    request_id: uuid.UUID,
+    body: ProcurementVersionRequest,
+    request: Request,
+    user: CurrentUser,
+    session: DatabaseSession,
+):
+    return await procurement_lifecycle.delete_requests(
+        session,
+        user,
+        [PurchaseDeletionItem(id=request_id, version=body.version)],
+        request.state.request_id,
+    )
+
+
+@router.post("/{request_id}/reopen", response_model=PurchaseRequestDetail)
+async def reopen_procurement(
+    request_id: uuid.UUID,
+    body: ProcurementVersionRequest,
+    request: Request,
+    user: CurrentUser,
+    session: DatabaseSession,
+):
+    return await procurement_lifecycle.reopen_request(
+        session, user, request_id, body.version, request.state.request_id
+    )
+
+
+@router.post("/{request_id}/void-request", response_model=ProcurementSubmissionResponse)
+async def request_void(
+    request_id: uuid.UUID,
+    body: PurchaseVoidRequest,
+    idempotency_key: IdempotencyKey,
+    request: Request,
+    user: CurrentUser,
+    session: DatabaseSession,
+):
+    return await approval_service.submit_void(
+        session, request_id, body, idempotency_key, user, request.state.request_id
+    )
+
+
 @router.get("/{request_id}", response_model=PurchaseRequestDetail)
 async def get_procurement(
     request_id: uuid.UUID, user: CurrentUser, session: DatabaseSession
 ) -> PurchaseRequestDetail:
     purchase = await procurement_service.get(session, request_id)
-    procurement_service.require_read(purchase, user)
+    if (
+        purchase.requester_id == user.id
+        or "ADMIN" in user.roles
+        or not await can_review_knowledge_quotes(session, purchase, user)
+    ):
+        procurement_service.require_read(purchase, user)
+    await require_report_acl(session, user, purchase.submitted_report)
     return procurement_service.to_detail(purchase)
 
 
@@ -131,7 +195,7 @@ async def preview_approval(
 @router.post("/{request_id}/submit", response_model=ProcurementSubmissionResponse)
 async def submit_procurement(
     request_id: uuid.UUID,
-    body: ProcurementVersionRequest,
+    body: ProcurementSubmitRequest,
     idempotency_key: IdempotencyKey,
     request: Request,
     user: CurrentUser,
@@ -144,6 +208,7 @@ async def submit_procurement(
         idempotency_key,
         user,
         request.state.request_id,
+        body.report_id,
     )
 
 

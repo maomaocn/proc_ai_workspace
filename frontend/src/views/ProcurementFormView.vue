@@ -15,6 +15,7 @@ const form = reactive({
   item_description: "",
   quantity: 1,
   unit_price_limit: "",
+  max_delivery_workdays: "",
   purpose: "",
   priority: "NORMAL" as "LOW" | "NORMAL" | "HIGH",
   notes: "",
@@ -29,6 +30,7 @@ async function submit(): Promise<void> {
   try {
     const created = await api.createProcurement({
       ...form,
+      max_delivery_workdays: form.max_delivery_workdays ? Number(form.max_delivery_workdays) : null,
       notes: form.notes.trim() || null,
     })
     await router.replace(`/procurements/${created.id}`)
@@ -55,7 +57,7 @@ async function submit(): Promise<void> {
           NEW DRAFT
         </p>
         <h1>新建采购草稿</h1>
-        <p>总预算由服务端使用 Decimal 按“数量 × 单价上限”计算。</p>
+        <p>填写采购需求与预算，确认后保存申请并生成采购分析。</p>
       </div>
     </header>
     <div
@@ -122,6 +124,16 @@ async function submit(): Promise<void> {
           <option value="NORMAL">普通</option>
           <option value="HIGH">高</option>
         </select>
+      </label>
+      <label>
+        <span>最晚交货（工作日）</span>
+        <input
+          v-model="form.max_delivery_workdays"
+          type="number"
+          min="1"
+          max="3650"
+          placeholder="选填"
+        >
       </label>
       <label class="wide-field">
         <span>用途 *</span>

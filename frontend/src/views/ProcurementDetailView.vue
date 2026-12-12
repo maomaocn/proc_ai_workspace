@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { displayRole, displayStatus } from "../ui/labels"
 import {
   ArrowLeft,
   CheckCircle2,
@@ -11,24 +12,44 @@ import {
   Truck,
   XCircle,
 } from "@lucide/vue"
-import { computed, onMounted, reactive, ref } from "vue"
-import { useRoute } from "vue-router"
+import { computed, nextTick, onMounted, reactive, ref } from "vue"
+import { useRoute, useRouter } from "vue-router"
 
 import { api, ApiError } from "../api/client"
+import { createIdempotencyKey } from "../api/idempotency"
 import type {
   ApprovalPreview,
   FulfillmentStatus,
   Procurement,
-  ProcurementPlan,
+  ProcurementAnalysis,
   PurchaseStatus,
 } from "../api/types"
+import { analysisAgentLabels, quoteSourceLabels, type AnalysisAgent } from "../api/types"
 import { auth } from "../auth/store"
 import MoneyDisplay from "../components/MoneyDisplay.vue"
-import SourceCitation from "../components/SourceCitation.vue"
+import AnalysisStages from "../components/AnalysisStages.vue"
+import AnalysisActivity from "../components/AnalysisActivity.vue"
+import ProcurementReportView from "../components/ProcurementReport.vue"
+import { useAnalysisProgress } from "../composables/useAnalysisProgress"
+import RequestErrorDialog from '../components/RequestErrorDialog.vue'
+import ProcurementActionDialog from '../components/ProcurementActionDialog.vue'
+import { canDeletePurchase, type ProcurementAction, type ProcurementActionRequest } from '../ui/procurementActions'
 
 const route = useRoute()
+const router = useRouter()
+const lifecycleRequest = ref<ProcurementActionRequest | null>(null)
+const isOwner = computed(() => request.value?.requester_id === auth.user.value?.id)
+async function lifecycleComplete(action: ProcurementAction) {
+  lifecycleRequest.value = null
+  submitKey.value = ''
+  cancelKey.value = ''
+  if (action === 'delete') { await router.push('/procurements'); return }
+  analysis.value = null
+  await load()
+  success.value = action === 'reopen' ? '已转回草稿，请编辑后重新分析并提交审批。' : action === 'void' ? '作废申请已提交上级审批，采购执行已暂停。' : '采购申请已撤销。'
+}
 const request = ref<Procurement | null>(null)
-const plan = ref<ProcurementPlan | null>(null)
+const analysis = ref<ProcurementAnalysis | null>(null)
 const loading = ref(true)
 const saving = ref(false)
 const planning = ref(false)
@@ -39,10 +60,16 @@ const fulfillmentDialogOpen = ref(false)
 const fulfillmentKey = ref("")
 const fulfillmentNote = ref("")
 const submitDialogOpen = ref(false)
+const reportReviewed = ref(false)
+const marketQuery = ref("")
+const marketUrls = ref("")
+const supplierNames = ref("")
 const approvalPreview = ref<ApprovalPreview | null>(null)
 const submitKey = ref("")
 const cancelKey = ref("")
 const error = ref("")
+const errorBanner = ref<HTMLElement | null>(null)
+const actionFailure = ref<{ title: string; message: string; requestId?: string } | null>(null)
 const success = ref("")
 const form = reactive({
   title: "",
@@ -50,17 +77,51 @@ const form = reactive({
   item_description: "",
   quantity: 1,
   unit_price_limit: "",
+  max_delivery_workdays: "",
   purpose: "",
   priority: "NORMAL" as "LOW" | "NORMAL" | "HIGH",
   notes: "",
 })
 
+function showActionFailure(title: string, caught: unknown, fallback: string) {
+  error.value = caught instanceof ApiError ? caught.message : fallback
+  actionFailure.value = {
+    title, message: error.value,
+    requestId: caught instanceof ApiError ? caught.requestId : undefined,
+  }
+}
+async function closeActionFailure() {
+  actionFailure.value = null
+  await nextTick()
+  errorBanner.value?.focus()
+  errorBanner.value?.scrollIntoView?.({ block: 'nearest' })
+}
+
 const requestId = computed(() => String(route.params.requestId || ""))
-const canEdit = computed(() => request.value?.status === "DRAFT"
-  && request.value.requester_id === auth.user.value?.id)
-const canSubmit = computed(() => canEdit.value && request.value?.candidates?.some(
-  candidate => candidate.stock_sufficient && candidate.within_unit_limit && candidate.within_total_budget,
+const analysisBusy = computed(() => analysis.value && ['PENDING', 'RUNNING'].includes(analysis.value.status))
+const confirmingQuote = ref(false)
+const visibleReport = computed(() => request.value?.submitted_report || analysis.value?.report)
+const knowledgeApproval = computed(() => visibleReport.value?.facts.approval_basis === 'KNOWLEDGE')
+const formDirty = computed(() => request.value && Object.entries(form).some(([key, value]) =>
+  String(value) !== String((request.value as unknown as Record<string, unknown>)[key] ?? ""),
 ))
+const analysisProgress = useAnalysisProgress(requestId, analysis, () => { void load() })
+const canEdit = computed(() => request.value?.status === "DRAFT"
+  && request.value.requester_id === auth.user.value?.id && !analysisBusy.value)
+const canConfirmQuote = computed(() => request.value?.status === "DRAFT"
+  && auth.user.value?.roles.includes("PROCUREMENT") && !formDirty.value
+  && analysis.value?.status === "READY" && analysis.value.source_version === request.value.version)
+const canSubmit = computed(() => {
+  const current = analysis.value
+  const facts = current?.report?.facts
+  if (!canEdit.value || formDirty.value || current?.status !== 'READY'
+      || current.source_version !== request.value?.version || !facts || facts.blockers.length) return false
+  return facts.approval_basis === 'KNOWLEDGE'
+    ? (facts.approval_quote_count ?? 0) > 0
+    : Boolean(request.value?.candidates?.some(
+      candidate => candidate.stock_sufficient && candidate.within_unit_limit && candidate.within_total_budget,
+    ))
+})
 const fulfillmentStatuses: PurchaseStatus[] = ["APPROVED", "ORDERED", "RECEIVED", "CLOSED"]
 const fulfillmentSteps: FulfillmentStatus[] = ["ORDERED", "RECEIVED", "CLOSED"]
 const nextFulfillmentStatus = computed<FulfillmentStatus | null>(() => {
@@ -96,6 +157,7 @@ function fillForm(item: Procurement): void {
   form.item_description = item.item_description
   form.quantity = item.quantity
   form.unit_price_limit = item.unit_price_limit
+  form.max_delivery_workdays = String(item.max_delivery_workdays ?? "")
   form.purpose = item.purpose
   form.priority = item.priority
   form.notes = item.notes || ""
@@ -107,6 +169,11 @@ async function load(): Promise<void> {
   try {
     request.value = await api.procurement(requestId.value)
     fillForm(request.value)
+    if (request.value.status === 'DRAFT' && (
+      request.value.requester_id === auth.user.value?.id || auth.user.value?.roles.includes("PROCUREMENT")
+    )) {
+      analysis.value = await api.latestAnalysis(requestId.value)
+    }
   } catch (caught) {
     error.value = caught instanceof ApiError ? caught.message : "无法读取采购申请"
   } finally {
@@ -124,8 +191,9 @@ async function save(): Promise<void> {
       version: request.value.version,
       ...form,
       notes: form.notes.trim() || null,
+      max_delivery_workdays: form.max_delivery_workdays ? Number(form.max_delivery_workdays) : null,
     })
-    plan.value = null
+    analysis.value = null
     fillForm(request.value)
     success.value = "采购草稿已保存，旧候选方案已清除。"
   } catch (caught) {
@@ -136,18 +204,39 @@ async function save(): Promise<void> {
 }
 
 async function buildPlan(): Promise<void> {
-  if (!request.value || !canEdit.value || planning.value) return
+  if (!request.value || !canEdit.value || formDirty.value || planning.value) return
   planning.value = true
   error.value = ""
   success.value = ""
   try {
-    plan.value = await api.buildProcurementPlan(request.value.id)
-    request.value = plan.value.procurement
-    success.value = `已通过 ${plan.value.tool_calls.length} 次只读工具调用生成候选方案。`
+    const options = { market_query: marketQuery.value.trim() || undefined,
+      market_urls: marketUrls.value.split(/\n/).map(v => v.trim()).filter(Boolean),
+      supplier_names: supplierNames.value.split(/\n/).map(v => v.trim()).filter(Boolean) }
+    analysis.value = await api.startAnalysis(request.value.id, request.value.version, options)
+    success.value = "五阶段分析已加入后台队列，报告完成后请核对再提交。"
   } catch (caught) {
-    error.value = caught instanceof ApiError ? caught.message : "候选方案生成失败"
+    error.value = caught instanceof ApiError ? caught.message : "采购分析启动失败"
   } finally {
     planning.value = false
+  }
+}
+
+async function confirmQuote(supplierId: string, sourceId: string): Promise<void> {
+  const draft = request.value
+  const current = analysis.value
+  if (!draft || !current || !canConfirmQuote.value || confirmingQuote.value) return
+  confirmingQuote.value = true
+  error.value = ""
+  success.value = ""
+  try {
+    const updated = await api.confirmKnowledgeQuote(draft.id, current.id, draft.version, supplierId, sourceId)
+    if (requestId.value !== draft.id) return
+    analysis.value = updated
+    success.value = "报价已确认，采购报告已加入后台分析队列。"
+  } catch (caught) {
+    if (requestId.value === draft.id) showActionFailure("报价确认失败", caught, "请重新打开报告后再确认报价。")
+  } finally {
+    confirmingQuote.value = false
   }
 }
 
@@ -156,26 +245,28 @@ async function openSubmitDialog(): Promise<void> {
   error.value = ""
   try {
     approvalPreview.value = await api.approvalPreview(request.value.id)
+    reportReviewed.value = false
     submitDialogOpen.value = true
   } catch (caught) {
-    error.value = caught instanceof ApiError ? caught.message : "无法预览审批链"
+    showActionFailure('无法预览审批流程', caught, '无法预览审批链，请稍后重试')
   }
 }
 
 async function submitForApproval(): Promise<void> {
-  if (!request.value || !canSubmit.value || submitting.value) return
+  if (!request.value || !canSubmit.value || !reportReviewed.value || submitting.value) return
   submitting.value = true
   error.value = ""
   success.value = ""
-  submitKey.value ||= crypto.randomUUID()
   try {
-    await api.submitProcurement(request.value.id, request.value.version, submitKey.value)
+    submitKey.value ||= createIdempotencyKey()
+    await api.submitProcurement(request.value.id, request.value.version, submitKey.value, analysis.value?.id)
     submitDialogOpen.value = false
     submitKey.value = ""
     success.value = "采购申请已提交，审批工作流正在等待第一级人工决策。"
     await load()
   } catch (caught) {
-    error.value = caught instanceof ApiError ? caught.message : "采购申请提交失败"
+    submitDialogOpen.value = false
+    showActionFailure('提交审批失败', caught, '采购申请提交失败，请检查网络及申请状态后重试')
   } finally {
     submitting.value = false
   }
@@ -183,12 +274,12 @@ async function submitForApproval(): Promise<void> {
 
 async function cancelDraft(): Promise<void> {
   if (!request.value || !canEdit.value || cancelling.value) return
-  if (!window.confirm(`确认取消草稿“${request.value.title}”？取消后不可继续编辑或提交。`)) return
+  if (!window.confirm(`确认取消草稿“${request.value.title}”？后续可转回草稿编辑并重新报批。`)) return
   cancelling.value = true
   error.value = ""
   success.value = ""
-  cancelKey.value ||= crypto.randomUUID()
   try {
+    cancelKey.value ||= createIdempotencyKey()
     await api.cancelProcurement(request.value.id, request.value.version, cancelKey.value)
     cancelKey.value = ""
     success.value = "采购草稿已取消。"
@@ -211,9 +302,9 @@ async function advanceFulfillment(): Promise<void> {
   fulfilling.value = true
   error.value = ""
   success.value = ""
-  fulfillmentKey.value ||= crypto.randomUUID()
   const target = nextFulfillmentStatus.value
   try {
+    fulfillmentKey.value ||= createIdempotencyKey()
     await api.transitionFulfillment(
       request.value.id,
       target,
@@ -226,7 +317,8 @@ async function advanceFulfillment(): Promise<void> {
     success.value = `模拟履约状态已更新为 ${target}。`
     await load()
   } catch (caught) {
-    error.value = caught instanceof ApiError ? caught.message : "采购履约状态更新失败"
+    fulfillmentDialogOpen.value = false
+    showActionFailure('履约操作失败', caught, '采购履约状态更新失败，请检查申请状态后重试')
   } finally {
     fulfilling.value = false
   }
@@ -246,8 +338,10 @@ onMounted(load)
     </RouterLink>
     <div
       v-if="error"
+      ref="errorBanner"
       class="inline-error"
       role="alert"
+      tabindex="-1"
     >
       {{ error }}
     </div>
@@ -271,10 +365,44 @@ onMounted(load)
             PURCHASE REQUEST · {{ request.id.slice(0, 8).toUpperCase() }}
           </p>
           <h1>{{ request.title }}</h1>
-          <p>{{ request.requester.username }} · 版本 {{ request.version }} · {{ request.status === "DRAFT" ? "尚未提交审批" : request.status }}</p>
+          <p>{{ request.requester.username }} · 版本 {{ request.version }} · {{ request.status === "DRAFT" ? "尚未提交审批" : displayStatus(request.status) }}</p>
         </div>
         <div class="header-actions">
-          <span :class="['status-badge', request.status.toLowerCase()]">{{ request.status === "DRAFT" ? "草稿" : request.status }}</span>
+          <template v-if="isOwner">
+            <button
+              v-if="request.status === 'PENDING_APPROVAL'"
+              class="secondary-button"
+              type="button"
+              @click="lifecycleRequest = { action: 'withdraw', items: [request] }"
+            >
+              撤销申请
+            </button>
+            <button
+              v-if="['REJECTED', 'CANCELLED'].includes(request.status)"
+              class="primary-button"
+              type="button"
+              @click="lifecycleRequest = { action: 'reopen', items: [request] }"
+            >
+              编辑并重新报批
+            </button>
+            <button
+              v-if="request.status === 'APPROVED'"
+              class="secondary-button"
+              type="button"
+              @click="lifecycleRequest = { action: 'void', items: [request] }"
+            >
+              申请作废
+            </button>
+            <button
+              v-if="canDeletePurchase(request, auth.user.value?.id)"
+              class="danger-text-button"
+              type="button"
+              @click="lifecycleRequest = { action: 'delete', items: [request] }"
+            >
+              删除申请
+            </button>
+          </template>
+          <span :class="['status-badge', request.status.toLowerCase()]">{{ request.status === "DRAFT" ? "草稿" : displayStatus(request.status) }}</span>
           <button
             v-if="canEdit"
             class="danger-text-button"
@@ -295,13 +423,83 @@ onMounted(load)
           </button>
         </div>
       </header>
+      <p
+        v-if="request.status === 'VOID_PENDING'"
+        class="inline-error"
+        role="status"
+      >
+        作废申请正在等待上级审批，采购执行已暂停。作废理由：{{ request.void_reason }}
+      </p>
+      <p
+        v-if="request.status === 'VOIDED'"
+        class="inline-success"
+        role="status"
+      >
+        本申请已获上级批准作废。如仍需采购，请新建申请并重新报批。
+      </p>
 
+      <p
+        v-if="request.copy_count"
+        class="inline-success"
+      >
+        已完成全部审批，已向采购部 {{ request.copy_count }} 位接收人发送站内抄送。
+      </p>
       <section class="procurement-summary-band">
         <div><span>数量</span><strong>{{ request.quantity }}</strong></div>
         <div><span>单价上限</span><strong><MoneyDisplay :value="request.unit_price_limit" /></strong></div>
         <div><span>服务端总预算</span><strong><MoneyDisplay :value="request.total_budget" /></strong></div>
-        <div><span>候选方案</span><strong>{{ request.candidates?.length || 0 }}</strong></div>
+        <div v-if="knowledgeApproval">
+          <span>正式入围</span><strong>{{ visibleReport?.facts.supplier_review?.shortlisted_count ?? 0 }}</strong>
+        </div>
+        <div v-else>
+          <span>候选方案</span><strong>{{ request.candidates?.length || 0 }}</strong>
+        </div>
       </section>
+
+      <p
+        v-if="analysisProgress.error.value"
+        class="inline-error"
+        role="alert"
+      >
+        {{ analysisProgress.error.value }}
+      </p>
+      <AnalysisStages
+        v-if="analysis"
+        :analysis="analysis"
+        :live="analysisProgress.transport.value === 'live'"
+      >
+        <template
+          v-if="canEdit"
+          #failure-action
+        >
+          <small v-if="formDirty">请先保存需求变更，再重新生成报告。</small>
+          <button
+            v-else
+            class="secondary-button"
+            type="button"
+            :disabled="planning"
+            @click="buildPlan"
+          >
+            {{ planning ? '正在启动分析' : '重新生成报告' }}
+          </button>
+        </template>
+      </AnalysisStages>
+      <ProcurementReportView
+        v-if="visibleReport"
+        :key="visibleReport.analysis_id"
+        :report="visibleReport"
+        :submitted="Boolean(request.submitted_report)"
+        :can-confirm-quote="canConfirmQuote"
+        :confirming-quote="confirmingQuote"
+        @confirm-quote="confirmQuote"
+      />
+      <p
+        v-if="request.status === 'DRAFT' && analysis && analysis.source_version !== request.version"
+        class="inline-error"
+        role="status"
+      >
+        当前报告对应旧需求版本，请重新生成报告。
+      </p>
 
       <section
         v-if="showFulfillment"
@@ -408,6 +606,14 @@ onMounted(load)
               step="0.01"
               :disabled="!canEdit"
             ></label>
+            <label><span>最晚交货（工作日）</span><input
+              v-model="form.max_delivery_workdays"
+              type="number"
+              min="1"
+              max="3650"
+              placeholder="选填"
+              :disabled="!canEdit"
+            ></label>
             <label><span>优先级</span><select
               v-model="form.priority"
               :disabled="!canEdit"
@@ -427,18 +633,37 @@ onMounted(load)
 
         <aside class="plan-control-panel">
           <p class="overline">
-            READ-ONLY TOOL CALLING
+            PROCUREMENT ANALYSIS
           </p>
-          <h2>采购方案</h2>
-          <p>从本地数据库查询库存和 DEMO 报价，并在授权知识库中检索制度依据。</p>
+          <h2>分析与报告</h2>
+          <p>联网搜索供应商公开资料与商品市场标价，结合已核对报价和获授权制度，由本地模型完成分析。</p>
+          <label class="research-option"><span>公开检索的商品型号（可选）</span><input
+            v-model="marketQuery"
+            maxlength="200"
+            :disabled="!canEdit"
+            placeholder="品牌、型号、配置；不要填写内部用途或预算"
+          ></label>
+          <label class="research-option"><span>商品原网页（最多3个，每行一个）</span><textarea
+            v-model="marketUrls"
+            rows="3"
+            :disabled="!canEdit"
+            placeholder="https://厂商或经销商商品页面"
+          /></label>
+          <label class="research-option"><span>供应商全称（最多3家，每行一家）</span><textarea
+            v-model="supplierNames"
+            rows="3"
+            :disabled="!canEdit"
+            placeholder="工商登记全称，避免同名主体混淆"
+          /></label>
+          <small>仅公开检索这些商品/企业名称，不发送采购用途、备注或内部预算。无法核实的资料会保留待核验。</small>
           <button
             class="primary-button"
             type="button"
-            :disabled="!canEdit || planning"
+            :disabled="!canEdit || planning || Boolean(formDirty)"
             @click="buildPlan"
           >
             <RefreshCw
-              v-if="planning"
+              v-if="planning || analysisBusy"
               :size="17"
               class="spinning"
             />
@@ -446,30 +671,27 @@ onMounted(load)
               v-else
               :size="17"
             />
-            {{ planning ? "正在调用工具" : "生成候选方案" }}
+            {{ planning ? "正在启动分析" : analysisBusy ? `${(analysisAgentLabels[analysis?.current_agent as AnalysisAgent] || '排队等待').replace(' Agent', '')}中` : "生成采购分析报告" }}
           </button>
-          <small v-if="canEdit && !canSubmit">至少需要一个库存充足且预算内的候选方案，才能提交审批。</small>
-          <small v-else-if="!canEdit">只有申请人可为草稿生成方案。</small>
-          <div
-            v-if="plan"
-            class="tool-call-list"
-          >
-            <div
-              v-for="tool in plan.tool_calls"
-              :key="`${tool.name}-${tool.duration_ms}`"
-            >
-              <strong>{{ tool.name }}</strong>
-              <span>{{ tool.source }} · {{ tool.item_count }} 项 · {{ tool.duration_ms }}ms</span>
-            </div>
-          </div>
+          <small v-if="formDirty">请先保存需求变更，再生成报告或提交审批。</small>
+          <AnalysisActivity
+            v-else-if="analysisBusy && analysis"
+            :analysis="analysis"
+            :live="analysisProgress.transport.value === 'live'"
+          />
+          <small v-else-if="canEdit && !canSubmit">请核对与当前需求一致的完整报告及报批条件。</small>
+          <small v-else-if="!canEdit">只有申请人可为草稿生成报告。</small>
         </aside>
       </div>
 
-      <section class="candidate-section">
+      <section
+        v-if="!knowledgeApproval"
+        class="candidate-section"
+      >
         <div class="panel-heading">
           <div>
             <p class="overline">
-              CANDIDATES · DEMO
+              CANDIDATE QUOTATIONS
             </p><h2>候选商品与报价</h2>
           </div><span>{{ request.candidates?.length || 0 }} 项</span>
         </div>
@@ -488,7 +710,7 @@ onMounted(load)
             :key="candidate.id"
             class="candidate-card"
           >
-            <header><div><small>{{ candidate.item.sku }}</small><h3>{{ candidate.item.model }}</h3></div><span class="demo-badge">DEMO</span></header>
+            <header><div><small>{{ candidate.item.sku }}</small><h3>{{ candidate.item.model }}</h3></div><span class="demo-badge">{{ quoteSourceLabels[candidate.source_quote.source_type] }}</span></header>
             <dl>
               <div><dt>供应商</dt><dd>{{ candidate.supplier.name }}</dd></div>
               <div><dt>库存</dt><dd>{{ candidate.item.available_qty }} / 需 {{ candidate.quantity }}</dd></div>
@@ -504,29 +726,6 @@ onMounted(load)
       </section>
 
       <section
-        v-if="plan"
-        class="policy-section"
-      >
-        <div class="panel-heading">
-          <div>
-            <p class="overline">
-              POLICY EVIDENCE
-            </p><h2>制度依据</h2>
-          </div><span>{{ plan.policy.hits.length }} 条</span>
-        </div>
-        <div :class="['answer-box', { empty: !plan.policy.has_sufficient_evidence }]">
-          <p>{{ plan.policy.answer }}</p>
-        </div>
-        <div class="citation-list">
-          <SourceCitation
-            v-for="hit in plan.policy.hits"
-            :key="hit.chunk_id"
-            :hit="hit"
-          />
-        </div>
-      </section>
-
-      <section
         v-if="request.approval_tasks?.length"
         class="workflow-section"
       >
@@ -534,9 +733,9 @@ onMounted(load)
           <div>
             <p class="overline">
               LANGGRAPH WORKFLOW
-            </p><h2>审批进度</h2>
+            </p><h2>{{ request.approval_tasks?.[0]?.kind === 'VOID' ? '作废审批进度' : '审批进度' }}</h2>
           </div>
-          <span>{{ request.workflow_run?.status || request.status }}</span>
+          <span>{{ displayStatus(request.workflow_run?.status || request.status) }}</span>
         </div>
         <ol class="approval-chain horizontal-chain">
           <li
@@ -545,8 +744,8 @@ onMounted(load)
             :class="task.status.toLowerCase()"
           >
             <span class="stage-index">{{ task.stage }}</span>
-            <span><strong>{{ task.assignee.username }}</strong><small>{{ task.approver_role }}</small></span>
-            <span :class="['status-badge', task.status.toLowerCase()]">{{ task.status }}</span>
+            <span><strong>{{ task.assignee.username }}</strong><small>{{ displayRole(task.approver_role) }}</small></span>
+            <span :class="['status-badge', task.status.toLowerCase()]">{{ displayStatus(task.status) }}</span>
             <p v-if="task.decision_comment">
               {{ task.decision_comment }}
             </p>
@@ -560,6 +759,29 @@ onMounted(load)
         </p>
       </section>
 
+      <section
+        v-if="request.previous_approval_tasks?.length"
+        class="workflow-section"
+      >
+        <div class="panel-heading">
+          <div>
+            <p class="overline">
+              APPROVAL HISTORY
+            </p><h2>历史审批记录</h2>
+          </div>
+        </div>
+        <ol class="approval-chain">
+          <li
+            v-for="task in request.previous_approval_tasks"
+            :key="task.id"
+            :class="task.status.toLowerCase()"
+          >
+            <span class="stage-index">{{ task.stage }}</span><span><strong>{{ task.assignee.username }}</strong><small>{{ task.kind === 'VOID' ? '作废审批' : '采购审批' }} · {{ new Date(task.created_at).toLocaleString('zh-CN', { hour12: false }) }}</small></span><span :class="['status-badge', task.status.toLowerCase()]">{{ displayStatus(task.status) }}</span><p v-if="task.decision_comment">
+              {{ task.decision_comment }}
+            </p>
+          </li>
+        </ol>
+      </section>
       <section
         v-if="request.audit_events?.length"
         class="audit-section"
@@ -652,14 +874,21 @@ onMounted(load)
           <h2 id="submit-dialog-title">
             确认提交审批
           </h2>
-          <p>总预算 <strong><MoneyDisplay :value="approvalPreview.total_budget" /></strong>，提交后草稿内容和候选方案将锁定。</p>
+          <p>总预算 <strong><MoneyDisplay :value="approvalPreview.total_budget" /></strong>，提交后锁定{{ knowledgeApproval ? '采购需求、正式入围名单及原文证据' : '草稿内容和候选方案' }}。</p>
+          <label class="report-review-confirmation">
+            <input
+              v-model="reportReviewed"
+              type="checkbox"
+            >
+            我已核对第 {{ analysis?.report_version }} 版分析报告及待核验事项，将此报告随申请提交。
+          </label>
           <ol class="preview-chain">
             <li
               v-for="stage in approvalPreview.stages"
               :key="stage.stage"
             >
               <span class="stage-index">{{ stage.stage }}</span>
-              <span><strong>{{ stage.assignee_username }}</strong><small>{{ stage.assignee_department }} · {{ stage.approver_role }}</small></span>
+              <span><strong>{{ stage.assignee_username }}</strong><small>{{ stage.assignee_department }} · {{ displayRole(stage.approver_role) }}</small></span>
             </li>
           </ol>
           <div class="dialog-actions">
@@ -674,7 +903,7 @@ onMounted(load)
             <button
               class="primary-button"
               type="button"
-              :disabled="submitting"
+              :disabled="submitting || !reportReviewed"
               @click="submitForApproval"
             >
               <Send :size="16" />{{ submitting ? "提交中" : "确认提交" }}
@@ -683,5 +912,14 @@ onMounted(load)
         </section>
       </div>
     </Teleport>
+    <RequestErrorDialog
+      :failure="actionFailure"
+      @close="closeActionFailure"
+    />
+    <ProcurementActionDialog
+      :request="lifecycleRequest"
+      @close="lifecycleRequest = null"
+      @complete="lifecycleComplete"
+    />
   </div>
 </template>

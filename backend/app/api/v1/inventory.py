@@ -5,15 +5,16 @@ from fastapi import APIRouter, Depends, Query
 from sqlalchemy import func, or_, select
 from sqlalchemy.exc import IntegrityError
 
-from app.api.deps import CurrentUser, DatabaseSession, require_roles
+from app.api.deps import CurrentUser, DatabaseSession, require_permission
 from app.core.errors import AppError
+from app.db.soft_delete import get_live
 from app.models.identity import User
 from app.models.procurement import InventoryItem
 from app.schemas.common import Page
 from app.schemas.procurement import InventoryItemCreate, InventoryItemRead, InventoryItemUpdate
 
 router = APIRouter(prefix="/inventory/items", tags=["Inventory"])
-AdminUser = Annotated[User, Depends(require_roles("ADMIN"))]
+AdminUser = Annotated[User, Depends(require_permission("inventory:manage"))]
 
 
 @router.get("", response_model=Page[InventoryItemRead])
@@ -34,9 +35,9 @@ async def list_inventory(
         filters.append(InventoryItem.category == category.strip())
     if active is not None:
         filters.append(InventoryItem.active.is_(active))
-    total = await session.scalar(
-        select(func.count()).select_from(InventoryItem).where(*filters)
-    ) or 0
+    total = (
+        await session.scalar(select(func.count()).select_from(InventoryItem).where(*filters)) or 0
+    )
     items = list(
         (
             await session.scalars(
@@ -73,7 +74,7 @@ async def update_inventory_item(
     _: AdminUser,
     session: DatabaseSession,
 ) -> InventoryItem:
-    item = await session.get(InventoryItem, item_id)
+    item = await get_live(session, InventoryItem, item_id)
     if item is None:
         raise AppError(404, "NOT_FOUND", "库存商品不存在")
     for field, value in body.model_dump(exclude_unset=True).items():

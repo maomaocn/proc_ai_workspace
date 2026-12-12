@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import UTC, datetime
 from decimal import Decimal
 from typing import Any
 
@@ -8,6 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from app.core.config import settings
+from app.core.quote_facts import available_quantity
 from app.models.procurement import InventoryItem, SupplierQuote
 from app.tools.schemas import (
     InventorySearchInput,
@@ -50,11 +52,16 @@ async def query_supplier_quotes(
     session: AsyncSession, parameters: SupplierQuoteInput
 ) -> dict[str, Any]:
     limit = min(parameters.limit, settings.tool_max_result_items)
+    filters = [SupplierQuote.inventory_item_id == parameters.item_id]
+    if not parameters.include_demo:
+        filters.extend(
+            [SupplierQuote.source_type != "DEMO", SupplierQuote.valid_until > datetime.now(UTC)]
+        )
     rows = list(
         (
             await session.scalars(
                 select(SupplierQuote)
-                .where(SupplierQuote.inventory_item_id == parameters.item_id)
+                .where(*filters)
                 .options(
                     selectinload(SupplierQuote.supplier),
                     selectinload(SupplierQuote.inventory_item),
@@ -76,7 +83,7 @@ async def query_supplier_quotes(
                 supplier_name=row.supplier.name,
                 item_id=row.inventory_item_id,
                 item_model=row.inventory_item.model,
-                available_qty=row.inventory_item.available_qty,
+                available_qty=available_quantity(row.inventory_item.available_qty, row.evidence),
                 unit_price=row.unit_price,
                 quantity=parameters.quantity,
                 total_price=total,

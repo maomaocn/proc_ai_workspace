@@ -1,0 +1,76 @@
+{
+  "date": "2026-11-24",
+  "collection_id": "080b299c-c9e3-44a7-a517-17e6acff68b5",
+  "document_id": "cbe93327-cf81-449d-aa8d-43b6727fd765",
+  "draft_ids": [
+    "1a8f8a3e-98da-4fef-9653-c1244410cff6",
+    "43887a05-75f7-48d4-b8e1-b67b80215428",
+    "a3401257-c4cd-4765-83cb-a8d1f3eea633"
+  ],
+  "confirmations": [
+    {
+      "id": "1a8f8a3e-98da-4fef-9653-c1244410cff6",
+      "supplier_id": "d2a9e952-431e-4e4a-b0ae-621a4c4fb461",
+      "quote_id": "dacfe990-c122-4986-901b-21fa20bbd00a",
+      "status": "CONFIRMED"
+    },
+    {
+      "id": "43887a05-75f7-48d4-b8e1-b67b80215428",
+      "supplier_id": "f641a174-79b6-4db8-acae-41a714d6e724",
+      "quote_id": "3c9abe51-1f75-4b87-8a55-e7c643373b3d",
+      "status": "CONFIRMED"
+    },
+    {
+      "id": "a3401257-c4cd-4765-83cb-a8d1f3eea633",
+      "supplier_id": "be4fcb85-cb8e-4edb-89c2-3cbf253509a8",
+      "quote_id": "29bf8733-938c-4a56-ba59-5c949adff29e",
+      "status": "CONFIRMED"
+    }
+  ],
+  "session_id": "fe8eb602-ca26-4e57-9064-d68be171e44a",
+  "request_id": "6018d3c0-d180-4bfe-a217-b0bceac2e357",
+  "analysis_id": "5edea7fe-cb11-4709-80a2-f2e389afd793",
+  "report_file": "/Users/robert/Desktop/github_project/proc_ai_workspace/output/test-data/TEST_上传到三家评分_20261124.md",
+  "url": "http://127.0.0.1:5175/procurements/6018d3c0-d180-4bfe-a217-b0bceac2e357",
+  "status": "DRAFT",
+  "provider": "MOCK",
+  "mode": "OFFLINE_DEMO",
+  "ranking": [
+    {
+      "name": "TEST优选办公设备（虚构）",
+      "total_score": "98.32",
+      "confirmation_status": "CONFIRMED",
+      "eligible": true
+    },
+    {
+      "name": "TEST流程备选办公设备（虚构）",
+      "total_score": "95.00",
+      "confirmation_status": "CONFIRMED",
+      "eligible": true
+    },
+    {
+      "name": "TEST流程稳供办公设备（虚构）",
+      "total_score": "92.83",
+      "confirmation_status": "CONFIRMED",
+      "eligible": true
+    }
+  ],
+  "checks": [
+    "员工通过页面上传私有资料后自动提取3家待核对档案",
+    "未授权采购员访问403，员工明确授权后可核对",
+    "页面关联已有供应商1家、新建测试档案2家，3条DEMO报价均经人工勾选登记",
+    "人工确认3200覆盖原文3250，原文保留；可供数量12进入硬校验",
+    "报价可供30不会放大目录可用20",
+    "确认的3个唯一供应商进入三家评分，所有来源可追溯",
+    "390px核对表单无页面横向溢出",
+    "申请保留DRAFT，未代提交审批或模拟下单"
+  ],
+  "pageErrors": [],
+  "backendFullTests": 204,
+  "frontendFullTests": 117,
+  "sourceSchemaMigration": "20261124_0016",
+  "schemaDrift": false,
+  "mainAutoConfirmedSupplierDossiers": 0,
+  "fixedTestFixtureCompatibilityVerified": true,
+  "finalMobileCheckboxSize": 18
+}

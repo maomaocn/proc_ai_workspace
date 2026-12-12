@@ -1,0 +1,50 @@
+{
+  "test_tag": "TEST-PRN-E2E-20261124",
+  "fictional": true,
+  "files": [
+    {
+      "name": "00_测试包总览与流程.md",
+      "sha256": "bdefa536e129b87a0c12063eac1ecf389453146c2d74a7c3909106294e37c867",
+      "bytes": 1563
+    },
+    {
+      "name": "01_打印机需求与预算.md",
+      "sha256": "ca42beed5cf52d8ab3f5b4927eaeccd5a893f00d00326bd9307274760f198f9c",
+      "bytes": 1452
+    },
+    {
+      "name": "02_四家虚构供应商档案.md",
+      "sha256": "43d21ffe30abc98668cf5b5bc97c2eb4048b94f0b7cbcd901574a1c5de0330ef",
+      "bytes": 2142
+    },
+    {
+      "name": "03_报价与候选对比.md",
+      "sha256": "2e52b60537fc9161286bf8d0955f10ebc4d340e7916ce911ec6f07c7a6a65359",
+      "bytes": 1763
+    },
+    {
+      "name": "04_测试审批制度与权限.md",
+      "sha256": "d19be99aafd6e2e955d6df2f0a86b49f0eda340e7a8464b568d01ae1ff293a39",
+      "bytes": 1656
+    },
+    {
+      "name": "05_到货验收与模拟履约.md",
+      "sha256": "4c4d6d0fecbbbc2cdf56fe9d6d2375bc1b2ebccbd714862d304897a5bd6499a2",
+      "bytes": 1417
+    },
+    {
+      "name": "06_异常与边界场景.md",
+      "sha256": "9551410e5ac5711b1dac780351fa01c88ca756cd2a6f526dad1c6049e96c5bd7",
+      "bytes": 1545
+    },
+    {
+      "name": "07_可复制输入与操作步骤.md",
+      "sha256": "ad0da5f570065a3e0b1cb4ceddd916665cf7713601b8c235dea6dff83fb8ef68",
+      "bytes": 1976
+    }
+  ],
+  "frontend": "http://127.0.0.1:5173",
+  "workspace": "enterprise_ai_agent_hub",
+  "single_database": true,
+  "test_only": false
+}

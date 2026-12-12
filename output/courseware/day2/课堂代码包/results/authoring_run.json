@@ -1,0 +1,245 @@
+{
+  "mode": "real_local_http",
+  "identity": "simulated",
+  "passed": 14,
+  "records": [
+    {
+      "case": "正常创建",
+      "status": 201,
+      "body": {
+        "id": "24532b74-c631-4e37-835b-9f6a65982652",
+        "requester_id": "employee_a",
+        "title": "课堂打印机采购",
+        "category": "打印机",
+        "item_description": "彩色A4打印扫描一体机",
+        "quantity": 10,
+        "unit_price_limit": "3500.00",
+        "total_budget": "35000.00",
+        "purpose": "研发部办公打印和合同扫描",
+        "status": "DRAFT",
+        "version": 0
+      }
+    },
+    {
+      "case": "换题12台",
+      "status": 201,
+      "body": {
+        "id": "f7f902f3-1918-43b8-adbc-64bf832de325",
+        "requester_id": "employee_a",
+        "title": "练习：12台打印机",
+        "category": "打印机",
+        "item_description": "彩色A4打印机",
+        "quantity": 12,
+        "unit_price_limit": "2800.00",
+        "total_budget": "33600.00",
+        "purpose": "教学办公室打印",
+        "status": "DRAFT",
+        "version": 0
+      }
+    },
+    {
+      "case": "小数金额",
+      "status": 201,
+      "body": {
+        "id": "8be452d8-0205-47f2-a926-07af90f83aa6",
+        "requester_id": "employee_a",
+        "title": "课堂打印机采购",
+        "category": "打印机",
+        "item_description": "彩色A4打印扫描一体机",
+        "quantity": 3,
+        "unit_price_limit": "0.10",
+        "total_budget": "0.30",
+        "purpose": "研发部办公打印和合同扫描",
+        "status": "DRAFT",
+        "version": 0
+      }
+    },
+    {
+      "case": "数量为零",
+      "status": 400,
+      "body": {
+        "error": {
+          "code": "VALIDATION_ERROR",
+          "message": "输入字段未通过校验",
+          "details": [
+            {
+              "field": "body.quantity",
+              "message": "Input should be greater than 0"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "case": "用途纯空白",
+      "status": 400,
+      "body": {
+        "error": {
+          "code": "VALIDATION_ERROR",
+          "message": "输入字段未通过校验",
+          "details": [
+            {
+              "field": "body.purpose",
+              "message": "String should have at least 1 character"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "case": "伪造申请人",
+      "status": 400,
+      "body": {
+        "error": {
+          "code": "VALIDATION_ERROR",
+          "message": "输入字段未通过校验",
+          "details": [
+            {
+              "field": "body.requester_id",
+              "message": "Extra inputs are not permitted"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "case": "三位小数",
+      "status": 400,
+      "body": {
+        "error": {
+          "code": "VALIDATION_ERROR",
+          "message": "输入字段未通过校验",
+          "details": [
+            {
+              "field": "body.unit_price_limit",
+              "message": "Decimal input should have no more than 2 decimal places"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "case": "布尔数量",
+      "status": 400,
+      "body": {
+        "error": {
+          "code": "VALIDATION_ERROR",
+          "message": "输入字段未通过校验",
+          "details": [
+            {
+              "field": "body.quantity",
+              "message": "Input should be a valid integer"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "case": "未提供身份",
+      "status": 401,
+      "body": {
+        "error": {
+          "code": "DEMO_IDENTITY_REQUIRED",
+          "message": "请使用 employee_a 或 employee_b 课堂身份"
+        }
+      }
+    },
+    {
+      "case": "他人读取",
+      "status": 403,
+      "body": {
+        "error": {
+          "code": "FORBIDDEN",
+          "message": "只能查看自己的课堂申请"
+        }
+      }
+    },
+    {
+      "case": "不存在的记录",
+      "status": 404,
+      "body": {
+        "error": {
+          "code": "NOT_FOUND",
+          "message": "采购申请不存在"
+        }
+      }
+    },
+    {
+      "case": "本人列表与无效请求未写入",
+      "status": 200,
+      "body": {
+        "items": [
+          {
+            "id": "24532b74-c631-4e37-835b-9f6a65982652",
+            "requester_id": "employee_a",
+            "title": "课堂打印机采购",
+            "category": "打印机",
+            "item_description": "彩色A4打印扫描一体机",
+            "quantity": 10,
+            "unit_price_limit": "3500.00",
+            "total_budget": "35000.00",
+            "purpose": "研发部办公打印和合同扫描",
+            "status": "DRAFT",
+            "version": 0
+          },
+          {
+            "id": "8be452d8-0205-47f2-a926-07af90f83aa6",
+            "requester_id": "employee_a",
+            "title": "课堂打印机采购",
+            "category": "打印机",
+            "item_description": "彩色A4打印扫描一体机",
+            "quantity": 3,
+            "unit_price_limit": "0.10",
+            "total_budget": "0.30",
+            "purpose": "研发部办公打印和合同扫描",
+            "status": "DRAFT",
+            "version": 0
+          },
+          {
+            "id": "f7f902f3-1918-43b8-adbc-64bf832de325",
+            "requester_id": "employee_a",
+            "title": "练习：12台打印机",
+            "category": "打印机",
+            "item_description": "彩色A4打印机",
+            "quantity": 12,
+            "unit_price_limit": "2800.00",
+            "total_budget": "33600.00",
+            "purpose": "教学办公室打印",
+            "status": "DRAFT",
+            "version": 0
+          }
+        ],
+        "total": 3,
+        "page": 1,
+        "page_size": 20
+      }
+    },
+    {
+      "case": "他人列表隔离",
+      "status": 200,
+      "body": {
+        "items": [],
+        "total": 0,
+        "page": 1,
+        "page_size": 20
+      }
+    },
+    {
+      "case": "跨进程重启后读取",
+      "status": 200,
+      "body": {
+        "id": "24532b74-c631-4e37-835b-9f6a65982652",
+        "requester_id": "employee_a",
+        "title": "课堂打印机采购",
+        "category": "打印机",
+        "item_description": "彩色A4打印扫描一体机",
+        "quantity": 10,
+        "unit_price_limit": "3500.00",
+        "total_budget": "35000.00",
+        "purpose": "研发部办公打印和合同扫描",
+        "status": "DRAFT",
+        "version": 0
+      }
+    }
+  ]
+}

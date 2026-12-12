@@ -18,6 +18,7 @@ mcp = FastMCP(
 # The MCP process and in-process tools share deterministic query functions. MCP demonstrates the
 # protocol/process boundary without duplicating business SQL or exposing write capabilities.
 
+
 @mcp.tool()
 async def inventory_search(category: str, min_qty: int = 1, limit: int = 20) -> dict[str, Any]:
     """Search active local demo inventory by category and minimum available quantity."""

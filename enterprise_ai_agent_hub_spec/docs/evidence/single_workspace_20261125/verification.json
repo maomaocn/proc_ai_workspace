@@ -1,0 +1,427 @@
+{
+  "entry": "http://127.0.0.1:5173",
+  "api": "http://127.0.0.1:8000",
+  "database": "enterprise_ai_agent_hub",
+  "compose_services": [
+    "db",
+    "api",
+    "frontend"
+  ],
+  "legacy_compose_alias_same_project": true,
+  "legacy_test_containers_removed": true,
+  "port_listeners": {
+    "5173": true,
+    "5174": false,
+    "5175": false,
+    "8000": true,
+    "18005": false
+  },
+  "backup_location": "/Users/robert/.codex/backups/proc_ai_workspace/consolidation-20261125",
+  "backup_database_dumps": 2,
+  "original_records_unchanged": true,
+  "tables": {
+    "departments": {
+      "target_before": 4,
+      "source_rows": 5,
+      "insert_rows": 1,
+      "canonical_or_existing": 4
+    },
+    "permissions": {
+      "target_before": 37,
+      "source_rows": 37,
+      "insert_rows": 0,
+      "canonical_or_existing": 37
+    },
+    "roles": {
+      "target_before": 7,
+      "source_rows": 9,
+      "insert_rows": 2,
+      "canonical_or_existing": 7
+    },
+    "users": {
+      "target_before": 7,
+      "source_rows": 19,
+      "insert_rows": 12,
+      "canonical_or_existing": 7
+    },
+    "inventory_items": {
+      "target_before": 4,
+      "source_rows": 7,
+      "insert_rows": 4,
+      "canonical_or_existing": 3
+    },
+    "suppliers": {
+      "target_before": 3,
+      "source_rows": 13,
+      "insert_rows": 11,
+      "canonical_or_existing": 2
+    },
+    "mcp_servers": {
+      "target_before": 1,
+      "source_rows": 1,
+      "insert_rows": 0,
+      "canonical_or_existing": 1
+    },
+    "tool_policies": {
+      "target_before": 2,
+      "source_rows": 2,
+      "insert_rows": 0,
+      "canonical_or_existing": 2
+    },
+    "user_groups": {
+      "target_before": 7,
+      "source_rows": 19,
+      "insert_rows": 12,
+      "canonical_or_existing": 7
+    },
+    "menus": {
+      "target_before": 21,
+      "source_rows": 22,
+      "insert_rows": 1,
+      "canonical_or_existing": 21
+    },
+    "approval_rules": {
+      "target_before": 3,
+      "source_rows": 5,
+      "insert_rows": 2,
+      "canonical_or_existing": 3
+    },
+    "knowledge_categories": {
+      "target_before": 8,
+      "source_rows": 8,
+      "insert_rows": 1,
+      "canonical_or_existing": 7
+    },
+    "knowledge_collections": {
+      "target_before": 7,
+      "source_rows": 4,
+      "insert_rows": 3,
+      "canonical_or_existing": 1
+    },
+    "knowledge_documents": {
+      "target_before": 16,
+      "source_rows": 19,
+      "insert_rows": 19,
+      "canonical_or_existing": 0
+    },
+    "knowledge_chunks": {
+      "target_before": 2824,
+      "source_rows": 24,
+      "insert_rows": 24,
+      "canonical_or_existing": 0
+    },
+    "supplier_quotes": {
+      "target_before": 5,
+      "source_rows": 16,
+      "insert_rows": 12,
+      "canonical_or_existing": 4
+    },
+    "admin_grantable_permissions": {
+      "target_before": 0,
+      "source_rows": 0,
+      "insert_rows": 0,
+      "canonical_or_existing": 0
+    },
+    "admin_grantable_roles": {
+      "target_before": 0,
+      "source_rows": 0,
+      "insert_rows": 0,
+      "canonical_or_existing": 0
+    },
+    "admin_manageable_groups": {
+      "target_before": 0,
+      "source_rows": 0,
+      "insert_rows": 0,
+      "canonical_or_existing": 0
+    },
+    "agent_events": {
+      "target_before": 356,
+      "source_rows": 392,
+      "insert_rows": 392,
+      "canonical_or_existing": 0
+    },
+    "agent_runs": {
+      "target_before": 37,
+      "source_rows": 30,
+      "insert_rows": 30,
+      "canonical_or_existing": 0
+    },
+    "agent_steps": {
+      "target_before": 96,
+      "source_rows": 114,
+      "insert_rows": 114,
+      "canonical_or_existing": 0
+    },
+    "alembic_version": {
+      "target_before": 1,
+      "source_rows": 1,
+      "insert_rows": 0,
+      "canonical_or_existing": 1
+    },
+    "approval_decisions": {
+      "target_before": 7,
+      "source_rows": 7,
+      "insert_rows": 7,
+      "canonical_or_existing": 0
+    },
+    "approval_tasks": {
+      "target_before": 10,
+      "source_rows": 12,
+      "insert_rows": 12,
+      "canonical_or_existing": 0
+    },
+    "audit_events": {
+      "target_before": 31,
+      "source_rows": 75,
+      "insert_rows": 75,
+      "canonical_or_existing": 0
+    },
+    "chat_messages": {
+      "target_before": 24,
+      "source_rows": 16,
+      "insert_rows": 16,
+      "canonical_or_existing": 0
+    },
+    "chat_sessions": {
+      "target_before": 22,
+      "source_rows": 10,
+      "insert_rows": 10,
+      "canonical_or_existing": 0
+    },
+    "checkpoint_blobs": {
+      "target_before": 682,
+      "source_rows": 777,
+      "insert_rows": 777,
+      "canonical_or_existing": 0
+    },
+    "checkpoint_migrations": {
+      "target_before": 10,
+      "source_rows": 10,
+      "insert_rows": 0,
+      "canonical_or_existing": 10
+    },
+    "checkpoint_writes": {
+      "target_before": 1949,
+      "source_rows": 1102,
+      "insert_rows": 1102,
+      "canonical_or_existing": 0
+    },
+    "checkpoints": {
+      "target_before": 543,
+      "source_rows": 540,
+      "insert_rows": 540,
+      "canonical_or_existing": 0
+    },
+    "group_permissions": {
+      "target_before": 3,
+      "source_rows": 30,
+      "insert_rows": 27,
+      "canonical_or_existing": 3
+    },
+    "group_roles": {
+      "target_before": 6,
+      "source_rows": 10,
+      "insert_rows": 4,
+      "canonical_or_existing": 6
+    },
+    "idempotency_records": {
+      "target_before": 7,
+      "source_rows": 45,
+      "insert_rows": 45,
+      "canonical_or_existing": 0
+    },
+    "knowledge_acl": {
+      "target_before": 2,
+      "source_rows": 5,
+      "insert_rows": 4,
+      "canonical_or_existing": 1
+    },
+    "knowledge_change_requests": {
+      "target_before": 0,
+      "source_rows": 0,
+      "insert_rows": 0,
+      "canonical_or_existing": 0
+    },
+    "knowledge_publications": {
+      "target_before": 1,
+      "source_rows": 1,
+      "insert_rows": 1,
+      "canonical_or_existing": 0
+    },
+    "menu_permissions": {
+      "target_before": 19,
+      "source_rows": 19,
+      "insert_rows": 0,
+      "canonical_or_existing": 19
+    },
+    "password_reset_requests": {
+      "target_before": 0,
+      "source_rows": 0,
+      "insert_rows": 0,
+      "canonical_or_existing": 0
+    },
+    "procurement_analyses": {
+      "target_before": 11,
+      "source_rows": 16,
+      "insert_rows": 16,
+      "canonical_or_existing": 0
+    },
+    "procurement_copies": {
+      "target_before": 0,
+      "source_rows": 4,
+      "insert_rows": 4,
+      "canonical_or_existing": 0
+    },
+    "purchase_candidates": {
+      "target_before": 17,
+      "source_rows": 69,
+      "insert_rows": 69,
+      "canonical_or_existing": 0
+    },
+    "purchase_requests": {
+      "target_before": 12,
+      "source_rows": 9,
+      "insert_rows": 9,
+      "canonical_or_existing": 0
+    },
+    "remember_sessions": {
+      "target_before": 3,
+      "source_rows": 6,
+      "insert_rows": 6,
+      "canonical_or_existing": 0
+    },
+    "role_permissions": {
+      "target_before": 37,
+      "source_rows": 39,
+      "insert_rows": 2,
+      "canonical_or_existing": 37
+    },
+    "supplier_dossier_drafts": {
+      "target_before": 0,
+      "source_rows": 16,
+      "insert_rows": 16,
+      "canonical_or_existing": 0
+    },
+    "supplier_extractions": {
+      "target_before": 14,
+      "source_rows": 19,
+      "insert_rows": 19,
+      "canonical_or_existing": 0
+    },
+    "user_group_members": {
+      "target_before": 17,
+      "source_rows": 33,
+      "insert_rows": 16,
+      "canonical_or_existing": 17
+    },
+    "user_permissions": {
+      "target_before": 0,
+      "source_rows": 2,
+      "insert_rows": 2,
+      "canonical_or_existing": 0
+    },
+    "user_roles": {
+      "target_before": 13,
+      "source_rows": 18,
+      "insert_rows": 18,
+      "canonical_or_existing": 0
+    },
+    "workflow_resume_events": {
+      "target_before": 7,
+      "source_rows": 7,
+      "insert_rows": 7,
+      "canonical_or_existing": 0
+    }
+  },
+  "uuid_mappings": 109,
+  "renamed_imported_libraries": [
+    "TEST采购全流程演练资料（合并导入）"
+  ],
+  "uploads_copied": {
+    "test": 38,
+    "native": 156
+  },
+  "vectors_copied": {
+    "test": 24,
+    "native": 0
+  },
+  "storage": {
+    "original_target_records_unchanged": true,
+    "all_source_rows_have_canonical_target_records": true,
+    "live_sql_chunk_vectors": 2848,
+    "all_live_vectors_present": true,
+    "all_ready_source_files_present": true,
+    "checkpoint_values_deserialized": 4510,
+    "counts": {
+      "users": 19,
+      "purchase_requests": 21,
+      "knowledge_documents": 35,
+      "knowledge_chunks": 2848,
+      "approval_tasks": 22,
+      "procurement_copies": 4
+    }
+  },
+  "pending_workflows": {
+    "ready_report_valid": true,
+    "ready_report_status": "DRAFT",
+    "waiting_workflows_restored": 5,
+    "workflows": [
+      {
+        "run_id": "9d17cdff-ef17-47f7-a928-8d311d2d80aa",
+        "next": [
+          "await_approval"
+        ],
+        "interrupt_count": 1
+      },
+      {
+        "run_id": "ebcf11dd-6003-4b0c-8762-252fb988ffb9",
+        "next": [
+          "await_approval"
+        ],
+        "interrupt_count": 1
+      },
+      {
+        "run_id": "c576c90b-508f-4767-9613-af8ab962dc3b",
+        "next": [
+          "await_approval"
+        ],
+        "interrupt_count": 1
+      },
+      {
+        "run_id": "b1ebdf7b-a9a7-4d19-ae60-8f6721fc7fc8",
+        "next": [
+          "await_approval"
+        ],
+        "interrupt_count": 1
+      },
+      {
+        "run_id": "96faa6fe-5de1-4d63-8037-1486ad06d576",
+        "next": [
+          "await_approval"
+        ],
+        "interrupt_count": 1
+      }
+    ]
+  },
+  "demo_seed_idempotent": true,
+  "demo_seed_disabled_flag_rejected": true,
+  "model_provider": "ollama",
+  "embedding_provider": "ollama",
+  "web_research_enabled": false,
+  "config_unit_tests": 1,
+  "browser": {
+    "entry": "http://127.0.0.1:5173",
+    "database": "enterprise_ai_agent_hub",
+    "original_account_login": true,
+    "original_pdf_download": true,
+    "merged_demo_accounts_login": true,
+    "merged_knowledge_search_hits": 5,
+    "prepared_report_ready": true,
+    "approval_preview_matches_manager_finance": true,
+    "manager_finance_pending_tasks_preserved": true,
+    "buyer_unread_copy_preserved": true,
+    "unrelated_user_denied": true,
+    "no_existing_approval_advanced": true,
+    "browser_errors": []
+  }
+}

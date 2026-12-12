@@ -26,6 +26,6 @@ class GraphState(TypedDict):
     current_stage: int | None
     pending_human_action: bool
     last_decision: dict[str, Any] | None
-    status: Literal["RUNNING", "WAITING_APPROVAL", "APPROVED", "REJECTED"]
+    status: Literal["RUNNING", "WAITING_APPROVAL", "APPROVED", "REJECTED", "CANCELLED"]
     errors: list[str]
     step_count: int

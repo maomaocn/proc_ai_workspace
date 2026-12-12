@@ -9,12 +9,8 @@ FIELD_LABELS = {
 }
 
 
-def build_intent_response(
-    intent: PurchaseIntent, source: str
-) -> IntentParseResponse:
-    missing_fields = [
-        field for field in REQUIRED_INTENT_FIELDS if getattr(intent, field) is None
-    ]
+def build_intent_response(intent: PurchaseIntent, source: str) -> IntentParseResponse:
+    missing_fields = [field for field in REQUIRED_INTENT_FIELDS if getattr(intent, field) is None]
     follow_up = None
     if missing_fields:
         labels = "、".join(FIELD_LABELS[field] for field in missing_fields)

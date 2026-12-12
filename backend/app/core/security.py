@@ -24,7 +24,9 @@ def verify_password_or_dummy(password: str, password_hash: str | None) -> bool:
     return verify_password(password, password_hash or _dummy_hash)
 
 
-def create_access_token(user_id: uuid.UUID, roles: set[str]) -> tuple[str, datetime]:
+def create_access_token(
+    user_id: uuid.UUID, roles: set[str], auth_version: int = 0
+) -> tuple[str, datetime]:
     now = datetime.now(UTC)
     expires_at = now + timedelta(minutes=settings.jwt_access_token_minutes)
     payload: dict[str, Any] = {
@@ -33,12 +35,13 @@ def create_access_token(user_id: uuid.UUID, roles: set[str]) -> tuple[str, datet
         "iat": now,
         "exp": expires_at,
         "type": "access",
+        "ver": auth_version,
     }
     token = jwt.encode(payload, settings.jwt_secret_key, algorithm=settings.jwt_algorithm)
     return token, expires_at
 
 
-def decode_access_token(token: str) -> uuid.UUID:
+def decode_access_claims(token: str) -> dict[str, Any]:
     try:
         payload = jwt.decode(
             token,
@@ -48,6 +51,13 @@ def decode_access_token(token: str) -> uuid.UUID:
         )
         if payload.get("type") != "access":
             raise jwt.InvalidTokenError("invalid token type")
-        return uuid.UUID(payload["sub"])
+        uuid.UUID(payload["sub"])
+        if not isinstance(payload.get("ver", 0), int):
+            raise jwt.InvalidTokenError("invalid auth version")
+        return payload
     except (jwt.InvalidTokenError, ValueError, TypeError) as exc:
         raise AppError(401, "UNAUTHORIZED", "登录状态无效或已过期") from exc
+
+
+def decode_access_token(token: str) -> uuid.UUID:
+    return uuid.UUID(decode_access_claims(token)["sub"])
