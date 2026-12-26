@@ -1,0 +1,53 @@
+{
+  "verified_at": "2026-11-24T16:04:08.895Z",
+  "environment": "isolated TEST 5175",
+  "username": "test_access_mwuvx6y4",
+  "role": "TEST 供应商只读 mwuvx6y4",
+  "group": "TEST 采购资料组 mwuvx6y4",
+  "backend_tests": 216,
+  "frontend_tests": 122,
+  "checks": {
+    "ui_create_role": true,
+    "ui_create_user": true,
+    "ui_create_group": true,
+    "ui_assign_member": true,
+    "source_explanation": true,
+    "view_only_buttons": true,
+    "direct_http_forbidden": {
+      "userList": 403,
+      "supplierWrite": 403
+    },
+    "old_token_after_removal": 403,
+    "mobile_390_overflow": false,
+    "browser_errors": [],
+    "historical_business_role_removal": true,
+    "parallel_version_conflict": true
+  },
+  "note": "TEST fixture retained; member removed after validation. No procurement state advanced.",
+  "schema_head": "20261124_0017",
+  "fresh_migration": "upgrade from empty database and alembic check passed",
+  "final_deploy_checks": [
+    {
+      "port": 5173,
+      "status": 200,
+      "identity": "super_admin",
+      "permissions": 36,
+      "menus": 20,
+      "ready": 200,
+      "browser_errors": []
+    },
+    {
+      "port": 5175,
+      "status": 200,
+      "identity": "super_admin",
+      "permissions": 36,
+      "menus": 20,
+      "ready": 200,
+      "browser_errors": []
+    }
+  ],
+  "final_verified_at": "2026-11-24T16:08:58.206Z",
+  "temporary_regression_databases": "Both task-owned databases dropped after tests",
+  "retained_pipeline_request_observed_status": "PENDING_APPROVAL",
+  "procurement_mutations_in_ui_verification": 0
+}

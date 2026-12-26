@@ -1,0 +1,153 @@
+{
+  "forcedFailure": {
+    "strategy": "TESSERACT_PSM_3",
+    "mockDelaySeconds": 15,
+    "toolTimeoutSeconds": 4
+  },
+  "procurementCases": [
+    {
+      "label": "待校准，采购30台",
+      "requestId": "68bf8223-56f3-4335-825d-c37e3df886f7",
+      "reportVersion": 1,
+      "analysisId": "86969910-7f1d-4414-bc7f-84a0de890385",
+      "quantity": 30,
+      "unitPriceLimit": "3500.00",
+      "deliveryLimitWorkdays": 5,
+      "formalCount": 0,
+      "alternates": 0,
+      "supplier": "澄印办公设备有限公司 (虚构)",
+      "reason": "经营状态待核验，须确认企业处于存续状态",
+      "notes": [
+        "该 OCR 原页尚未校准，其字段待核验",
+        "产品规格与税运口径尚须核对；知识库记载未作为本次有效报价",
+        "经营状态待核验，须确认企业处于存续状态"
+      ],
+      "stock": null,
+      "price": null,
+      "delivery": null,
+      "quote": null,
+      "eligibleQuotes": 0
+    },
+    {
+      "label": "校准为30台，同一申请采购30台",
+      "requestId": "68bf8223-56f3-4335-825d-c37e3df886f7",
+      "reportVersion": 2,
+      "analysisId": "02553cca-5796-4add-b36a-8ceea13c2351",
+      "quantity": 30,
+      "unitPriceLimit": "3500.00",
+      "deliveryLimitWorkdays": 5,
+      "formalCount": 1,
+      "alternates": 0,
+      "supplier": "澄印办公设备有限公司 (虚构)",
+      "reason": "按统一条件及评分入围比较",
+      "notes": [
+        "产品规格与税运口径尚须核对；知识库记载未作为本次有效报价"
+      ],
+      "stock": {
+        "value": "30",
+        "excerpt": "可供数量: 30 台",
+        "source_id": "knowledge:93643839-46b7-4bee-bfc8-af04a32f7a6b",
+        "text_origin": "REVIEWED"
+      },
+      "price": {
+        "value": "2490",
+        "excerpt": "单价: 2490 元",
+        "source_id": "knowledge:93643839-46b7-4bee-bfc8-af04a32f7a6b",
+        "text_origin": "REVIEWED"
+      },
+      "delivery": {
+        "value": "4",
+        "excerpt": "交货期: 4 个工作日",
+        "source_id": "knowledge:93643839-46b7-4bee-bfc8-af04a32f7a6b",
+        "text_origin": "REVIEWED"
+      },
+      "quote": {
+        "stock": "30",
+        "source": "knowledge:93643839-46b7-4bee-bfc8-af04a32f7a6b",
+        "quantity": "30",
+        "supplier": "澄印办公设备有限公司 (虚构)",
+        "unit_price": "2490.00",
+        "shortlisted": true,
+        "total_price": "74700.00",
+        "evidence_ids": [
+          "knowledge:93643839-46b7-4bee-bfc8-af04a32f7a6b"
+        ],
+        "budget_difference": "30300.00",
+        "delivery_workdays": "4"
+      },
+      "eligibleQuotes": 0
+    },
+    {
+      "label": "校准后对照，采购40台",
+      "requestId": "68bf8223-56f3-4335-825d-c37e3df886f7",
+      "reportVersion": 3,
+      "analysisId": "01aba921-6f67-45ba-a633-bbdca4d6087e",
+      "quantity": 40,
+      "unitPriceLimit": "3500.00",
+      "deliveryLimitWorkdays": 5,
+      "formalCount": 0,
+      "alternates": 0,
+      "supplier": "澄印办公设备有限公司 (虚构)",
+      "reason": "记载可供 30 件，需求 40 件，数量不足",
+      "notes": [
+        "产品规格与税运口径尚须核对；知识库记载未作为本次有效报价"
+      ],
+      "stock": {
+        "value": "30",
+        "excerpt": "可供数量: 30 台",
+        "source_id": "knowledge:93643839-46b7-4bee-bfc8-af04a32f7a6b",
+        "text_origin": "REVIEWED"
+      },
+      "price": {
+        "value": "2490",
+        "excerpt": "单价: 2490 元",
+        "source_id": "knowledge:93643839-46b7-4bee-bfc8-af04a32f7a6b",
+        "text_origin": "REVIEWED"
+      },
+      "delivery": {
+        "value": "4",
+        "excerpt": "交货期: 4 个工作日",
+        "source_id": "knowledge:93643839-46b7-4bee-bfc8-af04a32f7a6b",
+        "text_origin": "REVIEWED"
+      },
+      "quote": null,
+      "eligibleQuotes": 0
+    }
+  ],
+  "ocr": {
+    "docId": "36608b79-306e-4ae2-925f-0146866e3143",
+    "status": "READY",
+    "ocrStatus": "RECOVERED",
+    "trace": [
+      {
+        "page": 1,
+        "result": "TimeoutExpired",
+        "strategy": "TESSERACT_PSM_3",
+        "duration_ms": 4001
+      },
+      {
+        "page": 1,
+        "result": "RECOVERED",
+        "strategy": "TESSERACT_PSM_6",
+        "duration_ms": 441
+      }
+    ],
+    "browserLines": [
+      "第 1 页 · 自动分段 · 超时 （4001 毫秒）",
+      "第 1 页 · 整块识别 · 已提取 （441 毫秒）"
+    ]
+  },
+  "calibration": {
+    "originalQuantityLine": "可供数量: 308",
+    "calibratedQuantityLine": "可供数量: 30 台",
+    "unchangedOtherLines": true,
+    "originalFileByteIdentical": true,
+    "oldIndexVersion": 1,
+    "newIndexVersion": 2,
+    "verifiedSingleLineChange": "可供数量: 308 → 可供数量: 30 台"
+  },
+  "rejectedBrowserCount": "已扫描所选知识库 1 份文档、1 个片段，识别 1 家供应商，正式入围 0 家，备选 0 家。",
+  "sameImageAsLocalDeployment": true,
+  "apiImage": "sha256:c0c185005755ec1d539400be6d715dee420759058286f90e42cf2bc21b409e4b",
+  "scanSha256": "b2e6a7de0c0a7687957a734570a6349f07d0245d5d7fa739b0a6494b6fd4c8a5"
+}

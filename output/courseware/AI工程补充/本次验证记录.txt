@@ -1,0 +1,6 @@
+验证日期：2026-12-08
+工作目录：backend
+命令：python -m pytest tests/test_analysis_agents.py tests/test_intent.py tests/test_ollama.py -q
+实际结果：20 passed（20个通过标记，无失败）
+范围：真实LangChain/LangGraph控制流程，模型与HTTP响应使用Mock。
+未执行：本次真实模型提示词质量对比；PostgreSQL Harness集成；线上A/B或压测。

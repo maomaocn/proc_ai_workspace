@@ -1,0 +1,34 @@
+flowchart TB
+    U["用户入口 / 接口文档"] --> API
+
+    subgraph BACKEND["Python 后端应用 · 模块化单体"]
+        API["FastAPI 接口层<br/>Pydantic 校验 · JWT 身份 · 权限检查"]
+        API --> BIZ["业务服务层<br/>采购申请 · 审批任务 · 站内信 · 审计"]
+        API --> CHAT["聊天与需求解析"]
+        API --> KB["知识库服务<br/>上传 · 解析 · 切块 · 检索"]
+        API --> HAR["Mini Agent Harness<br/>工具白名单 · 超时 · 重试 · 执行轨迹"]
+
+        BIZ --> ANALYSIS["采购分析工作流<br/>LangGraph + 五个 LangChain Agent"]
+        BIZ --> APPROVAL["人工审批工作流<br/>LangGraph 暂停与恢复"]
+        PROMPT["提示词工程与输出契约<br/>任务指令 · 证据边界 · Schema 校验"]
+        PROMPT -.-> CHAT
+        PROMPT -.-> ANALYSIS
+        ANALYSIS --> EVIDENCE["只读工具与证据读取<br/>制度 · 库存 · 报价 · 供应商"]
+        HAR --> EVIDENCE
+        EVIDENCE --> KB
+        EVIDENCE --> MCP["MCP Client / Server<br/>本地 stdio"]
+    end
+
+    CHAT --> LLM["Ollama 对话模型<br/>默认 qwen2.5:7b"]
+    ANALYSIS --> LLM
+    KB --> EMB["Ollama 向量模型<br/>默认 bge-m3"]
+    EMB --> VEC[("Chroma 持久化向量索引")]
+    KB --> VEC
+    KB --> FILES[("本地文件存储<br/>上传的原始文档")]
+
+    BIZ --> PG[("PostgreSQL 16<br/>业务数据 · 文档元数据 · 运行记录")]
+    KB --> PG
+    MCP --> PG
+    ANALYSIS --> CP[("PostgreSQL Checkpoint<br/>工作流状态与恢复位置")]
+    APPROVAL --> CP
+    EVIDENCE --> WEB["外部公开搜索与商品页面"]

@@ -1,0 +1,22 @@
+{
+  "示例供应商·华东办公": {
+    "observed_at": "2026-12-01T09:00:00+08:00",
+    "fields": {
+      "registration": {
+        "reference": "SEED-EAST-OFFICE-REG",
+        "excerpt": "系统内置供应商的模拟工商记录。",
+        "operating_status": "存续"
+      }
+    }
+  },
+  "示例供应商·企业设备": {
+    "observed_at": "2026-12-01T09:00:00+08:00",
+    "fields": {
+      "registration": {
+        "reference": "SEED-ENTERPRISE-EQUIPMENT-REG",
+        "excerpt": "系统内置供应商的模拟工商记录。",
+        "operating_status": "存续"
+      }
+    }
+  }
+}

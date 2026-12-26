@@ -1,0 +1,120 @@
+{
+  "verified_at": "2026-11-24T22:17:28.301Z",
+  "environment": "isolated TEST 5175",
+  "backend_tests": 225,
+  "frontend_tests": 128,
+  "users": {
+    "inventory": "test_gp_inventory_mwv998nx",
+    "supplier": "test_gp_supplier_mwv998nx",
+    "menuUser": "test_gp_menu_mwv998nx"
+  },
+  "groups": {
+    "inventoryGroup": "TEST inventory mwv998nx",
+    "supplierGroup": "TEST supplier mwv998nx",
+    "menuGroup": "TEST menu mwv998nx"
+  },
+  "checks": [
+    {
+      "username": "test_gp_inventory_mwv998nx",
+      "identity": "employee",
+      "permissions": [
+        "inventory:view"
+      ],
+      "menus": [
+        "dashboard",
+        "assistant",
+        "inventory",
+        "my-access"
+      ]
+    },
+    {
+      "username": "test_gp_supplier_mwv998nx",
+      "identity": "employee",
+      "permissions": [
+        "supplier:view"
+      ],
+      "menus": [
+        "dashboard",
+        "assistant",
+        "suppliers",
+        "my-access"
+      ]
+    }
+  ],
+  "menu_crud_by_employee": true,
+  "direct_http_denied": {
+    "users": 403,
+    "inventory": 403
+  },
+  "menu_old_token_after_group_removal": 403,
+  "mobile_390_overflow": false,
+  "browser_errors": [],
+  "note": "No procurement actions. TEST users/groups retained; menu user removed from the menu group after revocation test; temporary menu deleted.",
+  "final_checks": [
+    {
+      "port": 5173,
+      "username": "employee",
+      "permissions": [
+        "inventory:view",
+        "knowledge:use",
+        "procurement:use"
+      ],
+      "menu_count": 6,
+      "source_kinds": [
+        "GROUP_PERMISSION"
+      ],
+      "ready": 200,
+      "browser_errors": []
+    },
+    {
+      "port": 5175,
+      "username": "superadmin",
+      "permissions": [
+        "account_type:update",
+        "approval:use",
+        "approval_rule:manage",
+        "delegation:update",
+        "delegation:view",
+        "group:create",
+        "group:delete",
+        "group:list",
+        "group:member:update",
+        "group:update",
+        "inventory:manage",
+        "inventory:view",
+        "knowledge:category:manage",
+        "knowledge:use",
+        "menu:create",
+        "menu:delete",
+        "menu:list",
+        "menu:update",
+        "ops:view",
+        "permission:list",
+        "procurement:fulfill",
+        "procurement:use",
+        "role:create",
+        "role:delete",
+        "role:list",
+        "role:update",
+        "supplier:manage",
+        "supplier:view",
+        "user:assign_permission",
+        "user:assign_role",
+        "user:create",
+        "user:create_admin",
+        "user:delete",
+        "user:list",
+        "user:reset_password",
+        "user:update"
+      ],
+      "menu_count": 20,
+      "source_kinds": [
+        "PROTECTED_IDENTITY"
+      ],
+      "ready": 200,
+      "browser_errors": []
+    }
+  ],
+  "schema_head": "20261125_0018",
+  "temporary_database_removed": true
+}

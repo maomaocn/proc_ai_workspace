@@ -1,0 +1,782 @@
+{
+  "date": "2026-12-07T21:39:24",
+  "day": 5,
+  "mode": "real_http_sqlite",
+  "passed": 41,
+  "records": [
+    {
+      "case": "创建贯穿申请",
+      "method": "POST",
+      "path": "/purchases",
+      "actor": "employee_a",
+      "status": 201,
+      "body": {
+        "id": "32166751-7bd9-433f-ab81-119a20b8b359",
+        "owner": "employee_a",
+        "title": "课堂打印机采购",
+        "category": "打印机",
+        "item_description": "彩色A4打印扫描一体机",
+        "quantity": 10,
+        "unit_price_limit": "3500.00",
+        "total_budget": "35000.00",
+        "purpose": "研发部办公打印和合同扫描",
+        "status": "DRAFT",
+        "version": 0,
+        "round": 0
+      }
+    },
+    {
+      "case": "生成固定教学报告",
+      "method": "POST",
+      "path": "/purchases/32166751-7bd9-433f-ab81-119a20b8b359/report",
+      "actor": "employee_a",
+      "status": 200,
+      "body": {
+        "id": "67dc3b62-dee2-4d66-a894-4dfcfc067021",
+        "version": 0,
+        "snapshot": {
+          "purchase": {
+            "id": "32166751-7bd9-433f-ab81-119a20b8b359",
+            "owner": "employee_a",
+            "title": "课堂打印机采购",
+            "category": "打印机",
+            "item_description": "彩色A4打印扫描一体机",
+            "quantity": 10,
+            "unit_price_limit": "3500.00",
+            "total_budget": "35000.00",
+            "purpose": "研发部办公打印和合同扫描",
+            "status": "DRAFT",
+            "version": 0,
+            "round": 0
+          },
+          "mode": "TEACHING_RULE_REPORT",
+          "stages": [
+            "需求",
+            "供应商背景",
+            "价格",
+            "风险",
+            "报告"
+          ],
+          "warning": "固定教学报告，不是真实供应商调查；正式项目需有效候选和证据"
+        }
+      }
+    },
+    {
+      "case": "提交两级审批",
+      "method": "POST",
+      "path": "/purchases/32166751-7bd9-433f-ab81-119a20b8b359/submit",
+      "actor": "employee_a",
+      "status": 200,
+      "body": {
+        "id": "32166751-7bd9-433f-ab81-119a20b8b359",
+        "owner": "employee_a",
+        "title": "课堂打印机采购",
+        "category": "打印机",
+        "item_description": "彩色A4打印扫描一体机",
+        "quantity": 10,
+        "unit_price_limit": "3500.00",
+        "total_budget": "35000.00",
+        "purpose": "研发部办公打印和合同扫描",
+        "status": "APPROVING",
+        "version": 1,
+        "round": 1,
+        "task_ids": [
+          "34a56f59-377e-4c7a-8836-c1dc9d437b77",
+          "e827c35b-2893-4bef-b91c-bd794b9102de"
+        ]
+      }
+    },
+    {
+      "case": "提交同键重放",
+      "method": "POST",
+      "path": "/purchases/32166751-7bd9-433f-ab81-119a20b8b359/submit",
+      "actor": "employee_a",
+      "status": 200,
+      "body": {
+        "id": "32166751-7bd9-433f-ab81-119a20b8b359",
+        "owner": "employee_a",
+        "title": "课堂打印机采购",
+        "category": "打印机",
+        "item_description": "彩色A4打印扫描一体机",
+        "quantity": 10,
+        "unit_price_limit": "3500.00",
+        "total_budget": "35000.00",
+        "purpose": "研发部办公打印和合同扫描",
+        "status": "APPROVING",
+        "version": 1,
+        "round": 1,
+        "task_ids": [
+          "34a56f59-377e-4c7a-8836-c1dc9d437b77",
+          "e827c35b-2893-4bef-b91c-bd794b9102de"
+        ]
+      }
+    },
+    {
+      "case": "同键不同内容",
+      "method": "POST",
+      "path": "/purchases/32166751-7bd9-433f-ab81-119a20b8b359/submit",
+      "actor": "employee_a",
+      "status": 409,
+      "body": {
+        "error": {
+          "code": "IDEMPOTENCY_CONFLICT",
+          "message": "同一幂等键对应不同内容"
+        }
+      }
+    },
+    {
+      "case": "审批中不可编辑",
+      "method": "PATCH",
+      "path": "/purchases/32166751-7bd9-433f-ab81-119a20b8b359",
+      "actor": "employee_a",
+      "status": 409,
+      "body": {
+        "error": {
+          "code": "STATE_CONFLICT",
+          "message": "仅草稿可编辑，审批中先撤销"
+        }
+      }
+    },
+    {
+      "case": "审批中不可删除",
+      "method": "DELETE",
+      "path": "/purchases/32166751-7bd9-433f-ab81-119a20b8b359?version=1",
+      "actor": "employee_a",
+      "status": 409,
+      "body": {
+        "error": {
+          "code": "STATE_CONFLICT",
+          "message": "含不可删除记录，整批未执行"
+        }
+      }
+    },
+    {
+      "case": "新查询轮次",
+      "method": "POST",
+      "path": "/progress/turns",
+      "actor": "employee_a",
+      "status": 200,
+      "body": {
+        "id": "3eebdfdb-2957-4a1b-a1ce-c1d89cbf9084",
+        "instruction": "本轮确认后锁定；再次要求查询时创建新轮次"
+      }
+    },
+    {
+      "case": "查询确认锁定",
+      "method": "POST",
+      "path": "/progress/turns/3eebdfdb-2957-4a1b-a1ce-c1d89cbf9084/confirm",
+      "actor": "employee_a",
+      "status": 200,
+      "body": {
+        "id": "3eebdfdb-2957-4a1b-a1ce-c1d89cbf9084",
+        "selected": [
+          "32166751-7bd9-433f-ab81-119a20b8b359"
+        ],
+        "readonly": true
+      }
+    },
+    {
+      "case": "另一个目标",
+      "method": "POST",
+      "path": "/purchases",
+      "actor": "employee_a",
+      "status": 201,
+      "body": {
+        "id": "bd5ece27-58d3-4235-9a6e-a4a9fc8ba4f2",
+        "owner": "employee_a",
+        "title": "课堂打印机采购",
+        "category": "打印机",
+        "item_description": "彩色A4打印扫描一体机",
+        "quantity": 10,
+        "unit_price_limit": "3500.00",
+        "total_budget": "35000.00",
+        "purpose": "研发部办公打印和合同扫描",
+        "status": "DRAFT",
+        "version": 0,
+        "round": 0
+      }
+    },
+    {
+      "case": "原轮次不允许换选",
+      "method": "POST",
+      "path": "/progress/turns/3eebdfdb-2957-4a1b-a1ce-c1d89cbf9084/confirm",
+      "actor": "employee_a",
+      "status": 409,
+      "body": {
+        "error": {
+          "code": "SELECTION_LOCKED",
+          "message": "本轮已经确认，请重新发起查询"
+        }
+      }
+    },
+    {
+      "case": "催办预览不发送",
+      "method": "POST",
+      "path": "/progress/turns/3eebdfdb-2957-4a1b-a1ce-c1d89cbf9084/remind",
+      "actor": "employee_a",
+      "status": 200,
+      "body": {
+        "recipient": "manager",
+        "content": "请处理申请 32166751-7bd9-433f-ab81-119a20b8b359",
+        "sent": false
+      }
+    },
+    {
+      "case": "预览后经理未读仍为零",
+      "method": "GET",
+      "path": "/notices",
+      "actor": "manager",
+      "status": 200,
+      "body": {
+        "unread": 0,
+        "items": []
+      }
+    },
+    {
+      "case": "明确发送催办",
+      "method": "POST",
+      "path": "/progress/turns/3eebdfdb-2957-4a1b-a1ce-c1d89cbf9084/remind",
+      "actor": "employee_a",
+      "status": 200,
+      "body": {
+        "recipient": "manager",
+        "content": "请处理申请 32166751-7bd9-433f-ab81-119a20b8b359",
+        "sent": true
+      }
+    },
+    {
+      "case": "重复发送同轮催办",
+      "method": "POST",
+      "path": "/progress/turns/3eebdfdb-2957-4a1b-a1ce-c1d89cbf9084/remind",
+      "actor": "employee_a",
+      "status": 200,
+      "body": {
+        "recipient": "manager",
+        "content": "请处理申请 32166751-7bd9-433f-ab81-119a20b8b359",
+        "sent": true
+      }
+    },
+    {
+      "case": "催办只生成一条",
+      "method": "GET",
+      "path": "/notices",
+      "actor": "manager",
+      "status": 200,
+      "body": {
+        "unread": 1,
+        "items": [
+          {
+            "event": "remind:3eebdfdb-2957-4a1b-a1ce-c1d89cbf9084:34a56f59-377e-4c7a-8836-c1dc9d437b77",
+            "content": "请处理申请 32166751-7bd9-433f-ab81-119a20b8b359",
+            "read": false
+          }
+        ]
+      }
+    },
+    {
+      "case": "财务不能提前审批",
+      "method": "POST",
+      "path": "/tasks/e827c35b-2893-4bef-b91c-bd794b9102de/decision",
+      "actor": "finance",
+      "status": 409,
+      "body": {
+        "error": {
+          "code": "STATE_CONFLICT",
+          "message": "不是当前有效待办"
+        }
+      }
+    },
+    {
+      "case": "驳回短理由拒绝",
+      "method": "POST",
+      "path": "/tasks/34a56f59-377e-4c7a-8836-c1dc9d437b77/decision",
+      "actor": "manager",
+      "status": 400,
+      "body": {
+        "error": {
+          "code": "REASON_TOO_SHORT",
+          "message": "驳回理由需要5至500个字符"
+        }
+      }
+    },
+    {
+      "case": "经理通过仍待财务",
+      "method": "POST",
+      "path": "/tasks/34a56f59-377e-4c7a-8836-c1dc9d437b77/decision",
+      "actor": "manager",
+      "status": 200,
+      "body": {
+        "id": "32166751-7bd9-433f-ab81-119a20b8b359",
+        "owner": "employee_a",
+        "title": "课堂打印机采购",
+        "category": "打印机",
+        "item_description": "彩色A4打印扫描一体机",
+        "quantity": 10,
+        "unit_price_limit": "3500.00",
+        "total_budget": "35000.00",
+        "purpose": "研发部办公打印和合同扫描",
+        "status": "APPROVING",
+        "version": 2,
+        "round": 1
+      }
+    },
+    {
+      "case": "决定同键重放",
+      "method": "POST",
+      "path": "/tasks/34a56f59-377e-4c7a-8836-c1dc9d437b77/decision",
+      "actor": "manager",
+      "status": 200,
+      "body": {
+        "id": "32166751-7bd9-433f-ab81-119a20b8b359",
+        "owner": "employee_a",
+        "title": "课堂打印机采购",
+        "category": "打印机",
+        "item_description": "彩色A4打印扫描一体机",
+        "quantity": 10,
+        "unit_price_limit": "3500.00",
+        "total_budget": "35000.00",
+        "purpose": "研发部办公打印和合同扫描",
+        "status": "APPROVING",
+        "version": 2,
+        "round": 1
+      }
+    },
+    {
+      "case": "重启后保留财务待办",
+      "method": "GET",
+      "path": "/tasks",
+      "actor": "finance",
+      "status": 200,
+      "body": [
+        {
+          "id": "e827c35b-2893-4bef-b91c-bd794b9102de",
+          "purchase_id": "32166751-7bd9-433f-ab81-119a20b8b359",
+          "state": "PENDING",
+          "stage": 2,
+          "round": 1,
+          "kind": "NORMAL"
+        }
+      ]
+    },
+    {
+      "case": "财务末级通过",
+      "method": "POST",
+      "path": "/tasks/e827c35b-2893-4bef-b91c-bd794b9102de/decision",
+      "actor": "finance",
+      "status": 200,
+      "body": {
+        "id": "32166751-7bd9-433f-ab81-119a20b8b359",
+        "owner": "employee_a",
+        "title": "课堂打印机采购",
+        "category": "打印机",
+        "item_description": "彩色A4打印扫描一体机",
+        "quantity": 10,
+        "unit_price_limit": "3500.00",
+        "total_budget": "35000.00",
+        "purpose": "研发部办公打印和合同扫描",
+        "status": "APPROVED",
+        "version": 3,
+        "round": 1
+      }
+    },
+    {
+      "case": "两次决定产生两条结果",
+      "method": "GET",
+      "path": "/notices",
+      "actor": "employee_a",
+      "status": 200,
+      "body": {
+        "unread": 2,
+        "items": [
+          {
+            "event": "result:34a56f59-377e-4c7a-8836-c1dc9d437b77",
+            "content": "第1级APPROVE，当前状态APPROVING，意见：",
+            "read": false
+          },
+          {
+            "event": "result:e827c35b-2893-4bef-b91c-bd794b9102de",
+            "content": "第2级APPROVE，当前状态APPROVED，意见：",
+            "read": false
+          }
+        ]
+      }
+    },
+    {
+      "case": "申请作废",
+      "method": "POST",
+      "path": "/purchases/32166751-7bd9-433f-ab81-119a20b8b359/void",
+      "actor": "employee_a",
+      "status": 200,
+      "body": {
+        "id": "32166751-7bd9-433f-ab81-119a20b8b359",
+        "owner": "employee_a",
+        "title": "课堂打印机采购",
+        "category": "打印机",
+        "item_description": "彩色A4打印扫描一体机",
+        "quantity": 10,
+        "unit_price_limit": "3500.00",
+        "total_budget": "35000.00",
+        "purpose": "研发部办公打印和合同扫描",
+        "status": "VOID_PENDING",
+        "version": 4,
+        "round": 2,
+        "task_ids": [
+          "851ad037-23bc-45bb-9cb8-34c0d0440b85"
+        ]
+      }
+    },
+    {
+      "case": "作废待审阻止下单",
+      "method": "POST",
+      "path": "/purchases/32166751-7bd9-433f-ab81-119a20b8b359/fulfill/order",
+      "actor": "buyer",
+      "status": 409,
+      "body": {
+        "error": {
+          "code": "STATE_CONFLICT",
+          "message": "不可跳级或在作废待审时履约"
+        }
+      }
+    },
+    {
+      "case": "领导同意作废",
+      "method": "POST",
+      "path": "/tasks/851ad037-23bc-45bb-9cb8-34c0d0440b85/decision",
+      "actor": "manager",
+      "status": 200,
+      "body": {
+        "id": "32166751-7bd9-433f-ab81-119a20b8b359",
+        "owner": "employee_a",
+        "title": "课堂打印机采购",
+        "category": "打印机",
+        "item_description": "彩色A4打印扫描一体机",
+        "quantity": 10,
+        "unit_price_limit": "3500.00",
+        "total_budget": "35000.00",
+        "purpose": "研发部办公打印和合同扫描",
+        "status": "VOIDED",
+        "version": 5,
+        "round": 2
+      }
+    },
+    {
+      "case": "已作废可删除",
+      "method": "DELETE",
+      "path": "/purchases/32166751-7bd9-433f-ab81-119a20b8b359?version=5",
+      "actor": "employee_a",
+      "status": 200,
+      "body": {
+        "deleted_ids": [
+          "32166751-7bd9-433f-ab81-119a20b8b359"
+        ]
+      }
+    },
+    {
+      "case": "第二条分析",
+      "method": "POST",
+      "path": "/purchases/bd5ece27-58d3-4235-9a6e-a4a9fc8ba4f2/report",
+      "actor": "employee_a",
+      "status": 200,
+      "body": {
+        "id": "e3bc85da-dd65-44c7-8fb9-24477815ebde",
+        "version": 0,
+        "snapshot": {
+          "purchase": {
+            "id": "bd5ece27-58d3-4235-9a6e-a4a9fc8ba4f2",
+            "owner": "employee_a",
+            "title": "课堂打印机采购",
+            "category": "打印机",
+            "item_description": "彩色A4打印扫描一体机",
+            "quantity": 10,
+            "unit_price_limit": "3500.00",
+            "total_budget": "35000.00",
+            "purpose": "研发部办公打印和合同扫描",
+            "status": "DRAFT",
+            "version": 0,
+            "round": 0
+          },
+          "mode": "TEACHING_RULE_REPORT",
+          "stages": [
+            "需求",
+            "供应商背景",
+            "价格",
+            "风险",
+            "报告"
+          ],
+          "warning": "固定教学报告，不是真实供应商调查；正式项目需有效候选和证据"
+        }
+      }
+    },
+    {
+      "case": "第二条报批",
+      "method": "POST",
+      "path": "/purchases/bd5ece27-58d3-4235-9a6e-a4a9fc8ba4f2/submit",
+      "actor": "employee_a",
+      "status": 200,
+      "body": {
+        "id": "bd5ece27-58d3-4235-9a6e-a4a9fc8ba4f2",
+        "owner": "employee_a",
+        "title": "课堂打印机采购",
+        "category": "打印机",
+        "item_description": "彩色A4打印扫描一体机",
+        "quantity": 10,
+        "unit_price_limit": "3500.00",
+        "total_budget": "35000.00",
+        "purpose": "研发部办公打印和合同扫描",
+        "status": "APPROVING",
+        "version": 1,
+        "round": 1,
+        "task_ids": [
+          "6868d653-077c-4a76-89e3-7fe1528f9bfd",
+          "256b5509-cf6c-43b2-a06f-819f9ef4fd1b"
+        ]
+      }
+    },
+    {
+      "case": "正式驳回",
+      "method": "POST",
+      "path": "/tasks/6868d653-077c-4a76-89e3-7fe1528f9bfd/decision",
+      "actor": "manager",
+      "status": 200,
+      "body": {
+        "id": "bd5ece27-58d3-4235-9a6e-a4a9fc8ba4f2",
+        "owner": "employee_a",
+        "title": "课堂打印机采购",
+        "category": "打印机",
+        "item_description": "彩色A4打印扫描一体机",
+        "quantity": 10,
+        "unit_price_limit": "3500.00",
+        "total_budget": "35000.00",
+        "purpose": "研发部办公打印和合同扫描",
+        "status": "REJECTED",
+        "version": 2,
+        "round": 1
+      }
+    },
+    {
+      "case": "驳回后转草稿",
+      "method": "POST",
+      "path": "/purchases/bd5ece27-58d3-4235-9a6e-a4a9fc8ba4f2/reopen",
+      "actor": "employee_a",
+      "status": 200,
+      "body": {
+        "id": "bd5ece27-58d3-4235-9a6e-a4a9fc8ba4f2",
+        "owner": "employee_a",
+        "title": "课堂打印机采购",
+        "category": "打印机",
+        "item_description": "彩色A4打印扫描一体机",
+        "quantity": 10,
+        "unit_price_limit": "3500.00",
+        "total_budget": "35000.00",
+        "purpose": "研发部办公打印和合同扫描",
+        "status": "DRAFT",
+        "version": 3,
+        "round": 1
+      }
+    },
+    {
+      "case": "旧报告不可再提交",
+      "method": "POST",
+      "path": "/purchases/bd5ece27-58d3-4235-9a6e-a4a9fc8ba4f2/submit",
+      "actor": "employee_a",
+      "status": 409,
+      "body": {
+        "error": {
+          "code": "STALE_REPORT",
+          "message": "需要当前草稿版本的已核对报告"
+        }
+      }
+    },
+    {
+      "case": "新版本分析",
+      "method": "POST",
+      "path": "/purchases/bd5ece27-58d3-4235-9a6e-a4a9fc8ba4f2/report",
+      "actor": "employee_a",
+      "status": 200,
+      "body": {
+        "id": "ade8c5e6-bf0b-4159-b1e8-94d047b7eec0",
+        "version": 3,
+        "snapshot": {
+          "purchase": {
+            "id": "bd5ece27-58d3-4235-9a6e-a4a9fc8ba4f2",
+            "owner": "employee_a",
+            "title": "课堂打印机采购",
+            "category": "打印机",
+            "item_description": "彩色A4打印扫描一体机",
+            "quantity": 10,
+            "unit_price_limit": "3500.00",
+            "total_budget": "35000.00",
+            "purpose": "研发部办公打印和合同扫描",
+            "status": "DRAFT",
+            "version": 3,
+            "round": 1
+          },
+          "mode": "TEACHING_RULE_REPORT",
+          "stages": [
+            "需求",
+            "供应商背景",
+            "价格",
+            "风险",
+            "报告"
+          ],
+          "warning": "固定教学报告，不是真实供应商调查；正式项目需有效候选和证据"
+        }
+      }
+    },
+    {
+      "case": "新轮次提交",
+      "method": "POST",
+      "path": "/purchases/bd5ece27-58d3-4235-9a6e-a4a9fc8ba4f2/submit",
+      "actor": "employee_a",
+      "status": 200,
+      "body": {
+        "id": "bd5ece27-58d3-4235-9a6e-a4a9fc8ba4f2",
+        "owner": "employee_a",
+        "title": "课堂打印机采购",
+        "category": "打印机",
+        "item_description": "彩色A4打印扫描一体机",
+        "quantity": 10,
+        "unit_price_limit": "3500.00",
+        "total_budget": "35000.00",
+        "purpose": "研发部办公打印和合同扫描",
+        "status": "APPROVING",
+        "version": 4,
+        "round": 2,
+        "task_ids": [
+          "d327109e-a9c9-48e8-93ad-a9f15e62649b",
+          "74ef38b1-e64b-44c0-bb65-e300430d9b37"
+        ]
+      }
+    },
+    {
+      "case": "旧任务不得批准新轮次",
+      "method": "POST",
+      "path": "/tasks/6868d653-077c-4a76-89e3-7fe1528f9bfd/decision",
+      "actor": "manager",
+      "status": 409,
+      "body": {
+        "error": {
+          "code": "STATE_CONFLICT",
+          "message": "不是当前有效待办"
+        }
+      }
+    },
+    {
+      "case": "新轮次manager通过",
+      "method": "POST",
+      "path": "/tasks/d327109e-a9c9-48e8-93ad-a9f15e62649b/decision",
+      "actor": "manager",
+      "status": 200,
+      "body": {
+        "id": "bd5ece27-58d3-4235-9a6e-a4a9fc8ba4f2",
+        "owner": "employee_a",
+        "title": "课堂打印机采购",
+        "category": "打印机",
+        "item_description": "彩色A4打印扫描一体机",
+        "quantity": 10,
+        "unit_price_limit": "3500.00",
+        "total_budget": "35000.00",
+        "purpose": "研发部办公打印和合同扫描",
+        "status": "APPROVING",
+        "version": 5,
+        "round": 2
+      }
+    },
+    {
+      "case": "新轮次finance通过",
+      "method": "POST",
+      "path": "/tasks/74ef38b1-e64b-44c0-bb65-e300430d9b37/decision",
+      "actor": "finance",
+      "status": 200,
+      "body": {
+        "id": "bd5ece27-58d3-4235-9a6e-a4a9fc8ba4f2",
+        "owner": "employee_a",
+        "title": "课堂打印机采购",
+        "category": "打印机",
+        "item_description": "彩色A4打印扫描一体机",
+        "quantity": 10,
+        "unit_price_limit": "3500.00",
+        "total_budget": "35000.00",
+        "purpose": "研发部办公打印和合同扫描",
+        "status": "APPROVED",
+        "version": 6,
+        "round": 2
+      }
+    },
+    {
+      "case": "模拟order",
+      "method": "POST",
+      "path": "/purchases/bd5ece27-58d3-4235-9a6e-a4a9fc8ba4f2/fulfill/order",
+      "actor": "buyer",
+      "status": 200,
+      "body": {
+        "id": "bd5ece27-58d3-4235-9a6e-a4a9fc8ba4f2",
+        "owner": "employee_a",
+        "title": "课堂打印机采购",
+        "category": "打印机",
+        "item_description": "彩色A4打印扫描一体机",
+        "quantity": 10,
+        "unit_price_limit": "3500.00",
+        "total_budget": "35000.00",
+        "purpose": "研发部办公打印和合同扫描",
+        "status": "ORDERED",
+        "version": 7,
+        "round": 2
+      }
+    },
+    {
+      "case": "模拟receive",
+      "method": "POST",
+      "path": "/purchases/bd5ece27-58d3-4235-9a6e-a4a9fc8ba4f2/fulfill/receive",
+      "actor": "buyer",
+      "status": 200,
+      "body": {
+        "id": "bd5ece27-58d3-4235-9a6e-a4a9fc8ba4f2",
+        "owner": "employee_a",
+        "title": "课堂打印机采购",
+        "category": "打印机",
+        "item_description": "彩色A4打印扫描一体机",
+        "quantity": 10,
+        "unit_price_limit": "3500.00",
+        "total_budget": "35000.00",
+        "purpose": "研发部办公打印和合同扫描",
+        "status": "RECEIVED",
+        "version": 8,
+        "round": 2
+      }
+    },
+    {
+      "case": "模拟close",
+      "method": "POST",
+      "path": "/purchases/bd5ece27-58d3-4235-9a6e-a4a9fc8ba4f2/fulfill/close",
+      "actor": "buyer",
+      "status": 200,
+      "body": {
+        "id": "bd5ece27-58d3-4235-9a6e-a4a9fc8ba4f2",
+        "owner": "employee_a",
+        "title": "课堂打印机采购",
+        "category": "打印机",
+        "item_description": "彩色A4打印扫描一体机",
+        "quantity": 10,
+        "unit_price_limit": "3500.00",
+        "total_budget": "35000.00",
+        "purpose": "研发部办公打印和合同扫描",
+        "status": "CLOSED",
+        "version": 9,
+        "round": 2
+      }
+    },
+    {
+      "case": "关闭后允许删除",
+      "method": "DELETE",
+      "path": "/purchases/bd5ece27-58d3-4235-9a6e-a4a9fc8ba4f2?version=9",
+      "actor": "employee_a",
+      "status": 200,
+      "body": {
+        "deleted_ids": [
+          "bd5ece27-58d3-4235-9a6e-a4a9fc8ba4f2"
+        ]
+      }
+    }
+  ]
+}

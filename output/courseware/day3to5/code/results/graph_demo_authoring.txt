@@ -1,0 +1,7 @@
+实际退出码：0
+STDOUT
+暂停： {'task': '经理审批', 'stage': 'MANAGER'}
+恢复： {'stage': 'FINISHED', 'approved': True}
+验证范围：同进程图状态恢复。身份、分配和版本须由受保护接口先校验。
+
+STDERR

@@ -1,0 +1,109 @@
+{
+  "sourceScanSha256": "b2e6a7de0c0a7687957a734570a6349f07d0245d5d7fa739b0a6494b6fd4c8a5",
+  "faultInjection": [
+    {
+      "psm": 3,
+      "fault": "sleep",
+      "simulatedDurationSeconds": 15,
+      "toolTimeoutSeconds": 4
+    },
+    {
+      "psm": 6,
+      "fault": "process_exit",
+      "exitCode": 42
+    },
+    {
+      "psm": 1,
+      "fault": "successful_process_empty_stdout"
+    }
+  ],
+  "originalJob": {
+    "indexVersion": 1,
+    "status": "FAILED",
+    "error": "DOCUMENT_EMPTY",
+    "attemptCount": 3,
+    "attemptTrace": [
+      {
+        "page": 1,
+        "result": "TimeoutExpired",
+        "strategy": "TESSERACT_PSM_3",
+        "duration_ms": 4001
+      },
+      {
+        "page": 1,
+        "result": "CalledProcessError",
+        "strategy": "TESSERACT_PSM_6",
+        "duration_ms": 2
+      },
+      {
+        "page": 1,
+        "result": "NO_TEXT",
+        "strategy": "TESSERACT_PSM_1",
+        "duration_ms": 2
+      }
+    ],
+    "browserLines": [
+      "第 1 页 · 自动分段 · 超时 （4001 毫秒）",
+      "第 1 页 · 整块识别 · 工具退出失败 （2 毫秒）",
+      "第 1 页 · 方向检测 · 未提取到文字 （2 毫秒）"
+    ],
+    "observationMs": 8578,
+    "sameTimestampAfterObservation": true,
+    "toolCallsAfterObservation": [
+      "3",
+      "6",
+      "1"
+    ]
+  },
+  "beforeReport": {
+    "version": 1,
+    "documentCount": 0,
+    "supplierCount": 0,
+    "formalCount": 0
+  },
+  "manualReview": {
+    "newIndexVersion": 2,
+    "status": "READY",
+    "originalText": "",
+    "reviewedText": "供应商报价单\n演练资料 / 报价编号 OCR-QUOTE-001\n供应商名称：澄印办公设备有限公司（虚构）\n供货品类：打印机\n工商登记状态：存续\n单价：2490 元\n可供数量：30 台\n交货期：4 个工作日\n样例企业与交易均为虚构，仅用于采购系统验收。",
+    "sourceFileByteIdentical": true,
+    "newJobOcrCalls": [
+      "3",
+      "6",
+      "1"
+    ],
+    "newJobOcrStatus": "FAILED",
+    "chunks": 1
+  },
+  "afterReport": {
+    "version": 2,
+    "requestId": "8d2f4abb-7f31-483d-8a3f-20bb1721c1b7",
+    "documentCount": 1,
+    "supplierCount": 1,
+    "formalCount": 1,
+    "alternates": 0,
+    "quantity": 30,
+    "unitPriceLimit": "3500.00",
+    "deliveryLimitWorkdays": 5,
+    "supplier": "澄印办公设备有限公司（虚构）",
+    "quote": {
+      "stock": "30",
+      "source": "knowledge:498c71d0-056e-499c-bc96-8eb9e2460b6e",
+      "quantity": "30",
+      "supplier": "澄印办公设备有限公司（虚构）",
+      "unit_price": "2490.00",
+      "shortlisted": true,
+      "total_price": "74700.00",
+      "evidence_ids": [
+        "knowledge:498c71d0-056e-499c-bc96-8eb9e2460b6e"
+      ],
+      "budget_difference": "30300.00",
+      "delivery_workdays": "4"
+    },
+    "reviewedCitationPages": [
+      1
+    ]
+  },
+  "usesSameImagesAsLocalDeployment": true,
+  "apiImage": "sha256:c0c185005755ec1d539400be6d715dee420759058286f90e42cf2bc21b409e4b"
+}

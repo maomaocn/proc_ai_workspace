@@ -151,6 +151,8 @@ activemq-data/
 
 # Environments
 .env
+.env.*
+!.env.example
 .envrc
 .venv
 env/
@@ -210,6 +212,20 @@ tempCodeRunnerFile.py
 
 # PyPI configuration file
 .pypirc
+
+# Node / frontend
+node_modules/
+frontend/dist/
+backend/data/
+*.tsbuildinfo
+
+# Editors / operating systems
+.DS_Store
+.idea/
+.vscode/
+
+# Baidu Netdisk upload metadata
+*.baiduyun.uploading.cfg
 
 # Marimo
 marimo/_static/

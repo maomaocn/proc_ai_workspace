@@ -1,0 +1,37 @@
+{
+  "date": "2026-11-23",
+  "frontend": {
+    "test_files": 21,
+    "tests_passed": 76,
+    "lint": "passed",
+    "typecheck": "passed",
+    "build": "passed"
+  },
+  "backend": {
+    "tests_passed": 24,
+    "local": "passed",
+    "container": "passed",
+    "ruff": "passed",
+    "alembic": "20261123_0014",
+    "schema_check": "passed"
+  },
+  "browser": {
+    "row_selection": "passed",
+    "batch_selection": "passed",
+    "move_up": "passed",
+    "move_down": "passed",
+    "move_top": "passed",
+    "move_bottom": "passed",
+    "refresh_persistence": "passed",
+    "delete_dialog_and_cancel": "passed",
+    "console_errors": 0
+  },
+  "preservation": {
+    "original_session_count": 13,
+    "original_order_and_dates": "unchanged",
+    "original_archive_flags": "unchanged",
+    "procurement_status_and_versions": "unchanged",
+    "temporary_qa_sessions": "2 logically deleted after testing"
+  },
+  "runtime": "api, frontend and PostgreSQL healthy; existing dependencies reused"
+}

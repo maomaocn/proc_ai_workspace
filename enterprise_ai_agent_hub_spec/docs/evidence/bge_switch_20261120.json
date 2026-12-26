@@ -1,0 +1,128 @@
+{
+  "configuration": {
+    "model_provider": "ollama",
+    "chat_model": "qwen2.5:7b",
+    "embedding_provider": "ollama",
+    "embedding_model": "bge-m3:latest",
+    "default_index_settings": {
+      "split_mode": "recursive",
+      "chunk_size": 700,
+      "chunk_overlap": 100,
+      "semantic_threshold": 0.65
+    },
+    "max_upload_files": 20,
+    "max_file_bytes": 20971520,
+    "max_batch_bytes": 104857600,
+    "split_modes": [
+      "recursive",
+      "fixed",
+      "overlap",
+      "paragraph",
+      "semantic"
+    ]
+  },
+  "reindex_total_s": 14.2878,
+  "documents": [
+    {
+      "id": "3eed2d71-2606-4469-9b91-d79eb1540252",
+      "status": "READY",
+      "index_version": 4,
+      "index_settings": {
+        "split_mode": "semantic",
+        "chunk_size": 700,
+        "chunk_overlap": 0,
+        "semantic_threshold": 0.65
+      },
+      "embedding_profile": "ollama:bge-m3:latest:query-profile-v1",
+      "requires_reindex": false,
+      "chunk_count": 2,
+      "index_stats": {
+        "parse_s": 0.0044,
+        "split_s": 0.8591,
+        "total_s": 3.2662,
+        "write_s": 0.0205,
+        "page_count": 1,
+        "chunk_count": 2,
+        "embedding_s": 2.3801,
+        "pdf_workers": 0,
+        "reused_texts": 0,
+        "embedded_texts": 2,
+        "physical_pages": 1,
+        "parse_cache_hit": true
+      }
+    },
+    {
+      "id": "450e563e-21f0-49c0-afa8-5b4e1194771d",
+      "status": "READY",
+      "index_version": 3,
+      "index_settings": {
+        "split_mode": "recursive",
+        "chunk_size": 700,
+        "chunk_overlap": 100,
+        "semantic_threshold": 0.65
+      },
+      "embedding_profile": "ollama:bge-m3:latest:query-profile-v1",
+      "requires_reindex": false,
+      "chunk_count": 273,
+      "index_stats": {
+        "parse_s": 0.0028,
+        "split_s": 0.0145,
+        "total_s": 12.763,
+        "write_s": 0.2835,
+        "page_count": 140,
+        "chunk_count": 273,
+        "embedding_s": 12.4604,
+        "pdf_workers": 3,
+        "reused_texts": 0,
+        "embedded_texts": 273,
+        "physical_pages": 140,
+        "parse_cache_hit": true
+      }
+    },
+    {
+      "id": "0a240234-8936-465f-9bbc-103c0e2bd4f6",
+      "status": "READY",
+      "index_version": 2,
+      "index_settings": {
+        "split_mode": "legacy",
+        "chunk_size": 700,
+        "chunk_overlap": 100,
+        "semantic_threshold": 0.65
+      },
+      "embedding_profile": "ollama:bge-m3:latest:query-profile-v1",
+      "requires_reindex": false,
+      "chunk_count": 1,
+      "index_stats": {
+        "parse_s": 0.0037,
+        "split_s": 0.0006,
+        "total_s": 2.6529,
+        "write_s": 0.016,
+        "page_count": 1,
+        "chunk_count": 1,
+        "embedding_s": 2.6319,
+        "pdf_workers": 0,
+        "reused_texts": 0,
+        "embedded_texts": 1,
+        "physical_pages": 1,
+        "parse_cache_hit": false
+      }
+    }
+  ],
+  "searches": [
+    {
+      "collection_id": "c0fe3075-4f2a-4c2f-b353-a56a7073f795",
+      "source": "OLLAMA",
+      "hits": 1,
+      "has_sufficient_evidence": true
+    },
+    {
+      "collection_id": "665c2925-e56e-4ef2-be34-297f6ef676e6",
+      "source": "OLLAMA",
+      "hits": 3,
+      "has_sufficient_evidence": true
+    }
+  ],
+  "related_tests_passed": 15,
+  "embedding_batch_size": 32,
+  "embedding_concurrency": 2
+}

@@ -1,0 +1,14 @@
+实际退出码：0
+STDOUT
+工具列表： ['inventory_search']
+真实协议响应： ['{\n  "items": [\n    {\n      "id": "DEMO-PRINTER",\n      "category": "打印机",\n      "stock": 12,\n      "source": "FIXED_TEACHING_DATA"\n    }\n  ],\n  "mode": "fixed_teaching_inventory"\n}']
+非法数量被工具拒绝： True
+协议接线已验证；本例不实现企业用户鉴权，正式项目须经受控工具注册表。
+
+STDERR
+[12/07/26 22:22:03] INFO     Processing request of type            server.py:733
+                             ListToolsRequest                                   
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    

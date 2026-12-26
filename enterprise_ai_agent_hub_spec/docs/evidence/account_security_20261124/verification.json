@@ -1,0 +1,39 @@
+{
+  "date": "2026-11-24",
+  "environment": "isolated codex_account_test_20261124 PostgreSQL database, Mock models, production frontend build, headless Chromium",
+  "checks": [
+    "记住登录仅持久化用户名及 HttpOnly Cookie，不缓存密码",
+    "普通员工无需授权，在页面自行创建个人分类、子类并修改；公共分类无编辑入口，直接 POST SHARED 返回403；仍可创建个人知识库",
+    "新浏览器上下文不含 sessionStorage 时可通过 Cookie 恢复登录",
+    "管理员授权后员工实际创建、修改公共子类成功；撤权后原 JWT 对公共分类立即403，刷新隐藏公共编辑入口；自己的个人分类仍可编辑",
+    "超级管理员按角色拥有分类管理入口",
+    "页面完成找回申请、管理员独立核验签码、用户设置新密码和新密码登录；旧 JWT 及旧记住登录 Cookie 失效",
+    "390px 移动端登录及找回页面无横向溢出"
+  ],
+  "pageErrors": [],
+  "frontendTests": 93,
+  "backendRelatedTests": 52,
+  "realUserPasswordsChanged": false,
+  "realUserCategoryPermissionsChanged": false,
+  "runningServices": [
+    {
+      "origin": "http://127.0.0.1:5173",
+      "login": "passed",
+      "ownCategoryCreate": "visible",
+      "ownCategoryEditing": "visible",
+      "sharedCategoryEditing": "hidden",
+      "directSharedCreate": 403,
+      "pageErrors": []
+    },
+    {
+      "origin": "http://127.0.0.1:5174",
+      "login": "passed",
+      "ownCategoryCreate": "visible",
+      "ownCategoryEditing": "visible",
+      "sharedCategoryEditing": "hidden",
+      "directSharedCreate": 403,
+      "pageErrors": []
+    }
+  ],
+  "alembicSchemaCheck": "No new upgrade operations detected"
+}

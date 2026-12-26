@@ -1,0 +1,208 @@
+{
+  "request_id": "8dc6b5f5-7517-4abc-acd5-7a0f2e2ac33d",
+  "analysis_id": "f87d5d34-3d31-45f1-929e-c0842595272a",
+  "report_version": 2,
+  "sha256": "8157c7ebd8c0b80a1697bfcbb42c5eb9fc51dbc80ec838879c94307be94f3aec",
+  "model": "qwen2.5:7b",
+  "events": [
+    {
+      "s": 6.269,
+      "status": "PENDING",
+      "agent": "QUEUED",
+      "phase": null,
+      "received_chars": 0,
+      "preview_chars": 0,
+      "completed": 0
+    },
+    {
+      "s": 6.774,
+      "status": "RUNNING",
+      "agent": "requirements_agent",
+      "phase": "READING_EVIDENCE",
+      "received_chars": 0,
+      "preview_chars": 0,
+      "completed": 0
+    },
+    {
+      "s": 8.294,
+      "status": "RUNNING",
+      "agent": "requirements_agent",
+      "phase": "GENERATING",
+      "received_chars": 2,
+      "preview_chars": 0,
+      "completed": 0
+    },
+    {
+      "s": 17.464,
+      "status": "RUNNING",
+      "agent": "supplier_agent",
+      "phase": "READING_EVIDENCE",
+      "received_chars": 0,
+      "preview_chars": 0,
+      "completed": 1
+    },
+    {
+      "s": 20.009,
+      "status": "RUNNING",
+      "agent": "supplier_agent",
+      "phase": "SEARCHING_SUPPLIER",
+      "received_chars": 0,
+      "preview_chars": 0,
+      "completed": 1
+    },
+    {
+      "s": 28.199,
+      "status": "RUNNING",
+      "agent": "supplier_agent",
+      "phase": "GENERATING",
+      "received_chars": 0,
+      "preview_chars": 0,
+      "completed": 1
+    },
+    {
+      "s": 41.973,
+      "status": "RUNNING",
+      "agent": "price_agent",
+      "phase": "READING_EVIDENCE",
+      "received_chars": 0,
+      "preview_chars": 0,
+      "completed": 2
+    },
+    {
+      "s": 44.013,
+      "status": "RUNNING",
+      "agent": "price_agent",
+      "phase": "FETCHING_MARKET",
+      "received_chars": 0,
+      "preview_chars": 0,
+      "completed": 2
+    },
+    {
+      "s": 47.087,
+      "status": "RUNNING",
+      "agent": "price_agent",
+      "phase": "GENERATING",
+      "received_chars": 0,
+      "preview_chars": 0,
+      "completed": 2
+    },
+    {
+      "s": 58.822,
+      "status": "RUNNING",
+      "agent": "price_agent",
+      "phase": "GENERATING",
+      "received_chars": 2,
+      "preview_chars": 0,
+      "completed": 2
+    },
+    {
+      "s": 62.39,
+      "status": "RUNNING",
+      "agent": "price_agent",
+      "phase": "GENERATING",
+      "received_chars": 2,
+      "preview_chars": 0,
+      "completed": 2
+    },
+    {
+      "s": 71.072,
+      "status": "RUNNING",
+      "agent": "price_agent",
+      "phase": "GENERATING",
+      "received_chars": 1065,
+      "preview_chars": 0,
+      "completed": 2
+    },
+    {
+      "s": 82.825,
+      "status": "RUNNING",
+      "agent": "price_agent",
+      "phase": "VALIDATING",
+      "received_chars": 2128,
+      "preview_chars": 0,
+      "completed": 2
+    },
+    {
+      "s": 110.431,
+      "status": "RUNNING",
+      "agent": "risk_agent",
+      "phase": "READING_EVIDENCE",
+      "received_chars": 0,
+      "preview_chars": 0,
+      "completed": 3
+    },
+    {
+      "s": 112.469,
+      "status": "RUNNING",
+      "agent": "risk_agent",
+      "phase": "GENERATING",
+      "received_chars": 2,
+      "preview_chars": 0,
+      "completed": 3
+    },
+    {
+      "s": 118.596,
+      "status": "RUNNING",
+      "agent": "risk_agent",
+      "phase": "GENERATING",
+      "received_chars": 2,
+      "preview_chars": 0,
+      "completed": 3
+    },
+    {
+      "s": 136.967,
+      "status": "RUNNING",
+      "agent": "report_agent",
+      "phase": "READING_EVIDENCE",
+      "received_chars": 0,
+      "preview_chars": 0,
+      "completed": 4
+    },
+    {
+      "s": 138.505,
+      "status": "RUNNING",
+      "agent": "report_agent",
+      "phase": "GENERATING",
+      "received_chars": 2,
+      "preview_chars": 0,
+      "completed": 4
+    },
+    {
+      "s": 165.57,
+      "status": "READY",
+      "agent": "COMPLETED",
+      "phase": "COMPLETED",
+      "received_chars": 0,
+      "preview_chars": 0,
+      "completed": 5
+    }
+  ],
+  "market_prices": [
+    {
+      "comparison_status": "NEEDS_SPECIFICATION_AND_TERMS_REVIEW",
+      "conditions": {
+        "refurbished": false,
+        "tax_shipping_delivery": "NEEDS_REVIEW"
+      },
+      "content_sha256": "6875d90cb69185e54acb560fe70ba59b68be957f93cf747a105c8cb799fa27b6",
+      "currency": "CNY",
+      "excerpt": "MKFP4CH/A currentPrice.raw_amount=449.00; priceCurrency=CNY",
+      "id": "market:bda293546bb5cf1e31537c69",
+      "observed_at": "2026-11-20T22:05:58.501155+00:00",
+      "page_title": "70W 电源适配器 - Apple (中国大陆)",
+      "price_kind": "EXACT",
+      "product_name": "70W 电源适配器",
+      "seller": "Apple 中国官网",
+      "sku": "MKFP4CH/A",
+      "source": "web:market:d880dd6b1ea5d876786c",
+      "source_url": "https://www.apple.com.cn/shop/product/mkfp4ch/a",
+      "specification": "Apple 商品编号 MKFP4CH/A",
+      "unit_price": "449.00",
+      "verification": "MANUFACTURER_PAGE_DATA"
+    }
+  ],
+  "research_status": {
+    "price_agent": "EVIDENCE_COLLECTED",
+    "supplier_agent": "EVIDENCE_COLLECTED"
+  }
+}

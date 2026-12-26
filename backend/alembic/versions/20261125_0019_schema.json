@@ -1,0 +1,176 @@
+{
+  "tables": [
+    "approval_rules",
+    "departments",
+    "inventory_items",
+    "mcp_servers",
+    "menus",
+    "permissions",
+    "roles",
+    "suppliers",
+    "tool_policies",
+    "menu_permissions",
+    "role_permissions",
+    "supplier_quotes",
+    "users",
+    "admin_grantable_permissions",
+    "admin_grantable_roles",
+    "audit_events",
+    "idempotency_records",
+    "knowledge_categories",
+    "password_reset_requests",
+    "purchase_requests",
+    "remember_sessions",
+    "user_groups",
+    "user_permissions",
+    "user_roles",
+    "admin_manageable_groups",
+    "agent_runs",
+    "approval_tasks",
+    "chat_sessions",
+    "group_permissions",
+    "group_roles",
+    "knowledge_collections",
+    "purchase_candidates",
+    "user_group_members",
+    "agent_events",
+    "agent_steps",
+    "approval_decisions",
+    "chat_messages",
+    "knowledge_acl",
+    "knowledge_documents",
+    "knowledge_publications",
+    "procurement_analyses",
+    "knowledge_change_requests",
+    "knowledge_chunks",
+    "supplier_extractions",
+    "workflow_resume_events",
+    "supplier_dossier_drafts"
+  ],
+  "timestamp_deleted": [
+    "users",
+    "user_groups",
+    "chat_sessions",
+    "knowledge_collections"
+  ],
+  "active_constraints": {
+    "user_permissions": [
+      [
+        "uq_user_permissions_source",
+        [
+          "user_id",
+          "permission_id",
+          "grantor_id"
+        ]
+      ]
+    ],
+    "user_group_members": [
+      [
+        "uq_group_members_group_user",
+        [
+          "group_id",
+          "user_id"
+        ]
+      ]
+    ],
+    "knowledge_categories": [
+      [
+        "uq_knowledge_category_sibling",
+        [
+          "name",
+          "parent_id",
+          "created_by"
+        ]
+      ]
+    ],
+    "knowledge_acl": [
+      [
+        "uq_knowledge_acl_grant",
+        [
+          "collection_id",
+          "principal_type",
+          "principal_id",
+          "permission"
+        ]
+      ]
+    ],
+    "knowledge_chunks": [
+      [
+        "uq_knowledge_chunks_document_index",
+        [
+          "document_id",
+          "chunk_index"
+        ]
+      ],
+      [
+        "uq_knowledge_chunks_vector_id",
+        [
+          "vector_id"
+        ]
+      ]
+    ],
+    "purchase_candidates": [
+      [
+        "uq_purchase_candidates_request_quote",
+        [
+          "request_id",
+          "source_quote_id"
+        ]
+      ]
+    ]
+  },
+  "partial": [
+    {
+      "table": "user_groups",
+      "name": "uq_user_groups_active_name",
+      "columns": [
+        "name"
+      ],
+      "where": "is_delete = false"
+    },
+    {
+      "table": "user_roles",
+      "name": "uq_user_roles_source",
+      "columns": [
+        "user_id",
+        "role",
+        "COALESCE(grantor_id, '00000000-0000-0000-0000-000000000000'::uuid)"
+      ],
+      "where": "is_delete = false"
+    },
+    {
+      "table": "knowledge_collections",
+      "name": "uq_knowledge_collection_owner_name",
+      "columns": [
+        "created_by",
+        "name"
+      ],
+      "where": "is_delete = false"
+    },
+    {
+      "table": "knowledge_documents",
+      "name": "uq_knowledge_documents_active_sha",
+      "columns": [
+        "collection_id",
+        "sha256"
+      ],
+      "where": "is_delete = false AND status <> 'DELETED'"
+    },
+    {
+      "table": "knowledge_publications",
+      "name": "uq_knowledge_publication_pending",
+      "columns": [
+        "collection_id"
+      ],
+      "where": "is_delete = false AND status = 'PENDING'"
+    },
+    {
+      "table": "knowledge_change_requests",
+      "name": "uq_knowledge_change_pending",
+      "columns": [
+        "collection_id"
+      ],
+      "where": "is_delete = false AND status = 'PENDING'"
+    }
+  ]
+}

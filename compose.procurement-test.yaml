@@ -1,0 +1,5 @@
+# Compatibility entry point only. The former TEST stack has been consolidated.
+# Both files now address the SAME project, database, volumes and port 5173.
+name: enterprise-ai-agent-hub
+include:
+  - path: compose.yaml

@@ -1,0 +1,50 @@
+{
+  "original_request_id": "b58ac7aa-9f29-4b54-a7e4-983b0150eeea",
+  "original_status": "DRAFT",
+  "original_report_id": "218713a6-fcde-4c55-9d6c-89533d814a4e",
+  "original_report_sha256": "65049934c4d304e1066f80de20b36abf299f690bdec7096234fcdb4940604be4",
+  "original_unchanged": true,
+  "test_request_id": "21e5fc2c-7f2a-4bc2-b8bf-c5327f849ea6",
+  "test_report_id": "b54f75c8-690d-4dfa-8f4d-b47c3e04b8b2",
+  "test_status": "DRAFT",
+  "research_mode": "OFFLINE_DEMO",
+  "report_file": "/Users/robert/Desktop/github_project/proc_ai_workspace/output/test-data/TEST采购分析报告_10台打印机_20261124.md",
+  "test_url": "http://127.0.0.1:5175/procurements/21e5fc2c-7f2a-4bc2-b8bf-c5327f849ea6",
+  "candidates": [
+    {
+      "supplier": "TEST低价限量设备（虚构）",
+      "unit_price": "2990.00",
+      "total_price": "29900.00",
+      "stock": 6,
+      "eligible": false,
+      "source_type": "DEMO"
+    },
+    {
+      "supplier": "TEST优选办公设备（虚构）",
+      "unit_price": "3390.00",
+      "total_price": "33900.00",
+      "stock": 20,
+      "eligible": true,
+      "source_type": "DEMO"
+    },
+    {
+      "supplier": "TEST稳供设备（虚构）",
+      "unit_price": "3450.00",
+      "total_price": "34500.00",
+      "stock": 20,
+      "eligible": true,
+      "source_type": "DEMO"
+    },
+    {
+      "supplier": "TEST超预算设备（虚构）",
+      "unit_price": "3650.00",
+      "total_price": "36500.00",
+      "stock": 20,
+      "eligible": false,
+      "source_type": "DEMO"
+    }
+  ],
+  "blockers": [],
+  "report_sha256": "febb89a3ee81d0abb10c929d505a7f2d4800a32ae56663ae7fa63d388a2085bb",
+  "provider": "MOCK"
+}

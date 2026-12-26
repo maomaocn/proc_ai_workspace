@@ -1,0 +1,36 @@
+{
+  "date": "2026-11-21",
+  "frontend": {
+    "test_files": 21,
+    "tests_passed": 67,
+    "eslint": "passed",
+    "typecheck": "passed",
+    "build": "passed"
+  },
+  "backend": {
+    "related_tests_passed": 30,
+    "host": "passed",
+    "running_container": "passed",
+    "ruff": "passed",
+    "alembic_head": "20261121_0013",
+    "schema_check": "passed"
+  },
+  "durable_cleanup_smoke": "approved deletion committed, immediately unreadable, worker removed file, SQL chunks and Chroma vectors",
+  "isolation": "integration tests and durable cleanup smoke used a separately created temporary PostgreSQL database; removed after verification",
+  "browser": {
+    "owned": 3,
+    "private_owned": 2,
+    "shared_owned": 1,
+    "all_accessible": 5,
+    "shared_filter": "only owned public library",
+    "withdrawal": "approval form, no request submitted",
+    "child_category": "parent preselected to 耗材, no category submitted",
+    "page_console_errors": 0
+  },
+  "runtime": "api, frontend and PostgreSQL healthy; application dependencies reused from existing local images",
+  "screenshots": [
+    "owned-shared.jpg",
+    "withdrawal-approval-dialog.jpg",
+    "child-category-parent.jpg"
+  ]
+}

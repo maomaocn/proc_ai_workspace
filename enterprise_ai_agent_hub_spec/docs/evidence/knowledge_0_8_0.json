@@ -1,0 +1,310 @@
+{
+  "date": "2026-11-20",
+  "version": "0.8.0",
+  "backend_tests": 75,
+  "frontend_tests": 14,
+  "ingestion": {
+    "configuration": {
+      "model_provider": "ollama",
+      "chat_model": "qwen2.5:7b",
+      "embedding_provider": "ollama",
+      "embedding_model": "qwen3-embedding:0.6b",
+      "default_index_settings": {
+        "split_mode": "recursive",
+        "chunk_size": 700,
+        "chunk_overlap": 100,
+        "semantic_threshold": 0.65
+      },
+      "max_upload_files": 20,
+      "max_file_bytes": 20971520,
+      "max_batch_bytes": 104857600,
+      "split_modes": [
+        "recursive",
+        "fixed",
+        "overlap",
+        "paragraph",
+        "semantic"
+      ]
+    },
+    "collection_id": "3fd7d3cf-4ce2-4f52-acc8-35a8db55d8de",
+    "upload_response_s": 0.039,
+    "accepted": 2,
+    "initial_statuses": [
+      "PENDING",
+      "PENDING"
+    ],
+    "first_index": [
+      {
+        "filename": "AI大模型企业面试宝典.pdf",
+        "chunk_count": 273,
+        "index_stats": {
+          "parse_s": 2.0716,
+          "split_s": 0.0076,
+          "total_s": 16.2794,
+          "write_s": 0.2958,
+          "page_count": 140,
+          "chunk_count": 273,
+          "embedding_s": 13.9009,
+          "pdf_workers": 3,
+          "reused_texts": 0,
+          "embedded_texts": 273,
+          "physical_pages": 140,
+          "parse_cache_hit": false
+        },
+        "embedding_profile": "ollama:qwen3-embedding:0.6b:query-profile-v1"
+      },
+      {
+        "filename": "验证采购制度.md",
+        "chunk_count": 1,
+        "index_stats": {
+          "parse_s": 0.0322,
+          "split_s": 0.0784,
+          "total_s": 0.1733,
+          "write_s": 0.0147,
+          "page_count": 1,
+          "chunk_count": 1,
+          "embedding_s": 0.0345,
+          "pdf_workers": 0,
+          "reused_texts": 1,
+          "embedded_texts": 0,
+          "physical_pages": 1,
+          "parse_cache_hit": false
+        },
+        "embedding_profile": "ollama:qwen3-embedding:0.6b:query-profile-v1"
+      }
+    ],
+    "first_end_to_end_s": 17.6376,
+    "max_health_ms_during_index": 2.95,
+    "cached_reindex": [
+      {
+        "filename": "AI大模型企业面试宝典.pdf",
+        "chunk_count": 273,
+        "index_stats": {
+          "parse_s": 0.0055,
+          "split_s": 0.0092,
+          "total_s": 0.6238,
+          "write_s": 0.5738,
+          "page_count": 140,
+          "chunk_count": 273,
+          "embedding_s": 0.0313,
+          "pdf_workers": 3,
+          "reused_texts": 273,
+          "embedded_texts": 0,
+          "physical_pages": 140,
+          "parse_cache_hit": true
+        }
+      },
+      {
+        "filename": "验证采购制度.md",
+        "chunk_count": 1,
+        "index_stats": {
+          "parse_s": 0.0022,
+          "split_s": 0.009,
+          "total_s": 0.4869,
+          "write_s": 0.3387,
+          "page_count": 1,
+          "chunk_count": 1,
+          "embedding_s": 0.1294,
+          "pdf_workers": 0,
+          "reused_texts": 1,
+          "embedded_texts": 0,
+          "physical_pages": 1,
+          "parse_cache_hit": true
+        }
+      }
+    ],
+    "cached_reindex_end_to_end_s": 1.8097,
+    "search": {
+      "source": "OLLAMA",
+      "has_sufficient_evidence": true
+    },
+    "semantic": {
+      "status": "READY",
+      "index_settings": {
+        "split_mode": "semantic",
+        "chunk_size": 700,
+        "chunk_overlap": 0,
+        "semantic_threshold": 0.65
+      },
+      "chunk_count": 2
+    }
+  },
+  "pdf_parse_benchmark": {
+    "source": "AI大模型企业面试宝典.pdf",
+    "runs": [
+      {
+        "maximum": 1,
+        "duration_s": 4.6206,
+        "physical_pages": 140,
+        "pdf_workers": 1
+      },
+      {
+        "maximum": 4,
+        "duration_s": 1.9969,
+        "physical_pages": 140,
+        "pdf_workers": 3
+      },
+      {
+        "maximum": 1,
+        "duration_s": 4.6579,
+        "physical_pages": 140,
+        "pdf_workers": 1
+      },
+      {
+        "maximum": 4,
+        "duration_s": 1.9441,
+        "physical_pages": 140,
+        "pdf_workers": 3
+      }
+    ],
+    "identical_pages": true,
+    "serial_mean_s": 4.6392,
+    "parallel_mean_s": 1.9705,
+    "speedup": 2.354
+  },
+  "local_chat": {
+    "elapsed_s": 4.4724,
+    "result": {
+      "intent": {
+        "category": "笔记本电脑",
+        "item_description": null,
+        "quantity": 10,
+        "unit_price_limit": "6000.00",
+        "total_budget": "60000.00",
+        "purpose": "研发办公",
+        "priority": "NORMAL",
+        "notes": null
+      },
+      "missing_fields": [],
+      "follow_up_question": null,
+      "requires_confirmation": true,
+      "source": "OLLAMA"
+    }
+  },
+  "container_ingestion": {
+    "configuration": {
+      "model_provider": "ollama",
+      "chat_model": "qwen2.5:7b",
+      "embedding_provider": "ollama",
+      "embedding_model": "qwen3-embedding:0.6b",
+      "default_index_settings": {
+        "split_mode": "recursive",
+        "chunk_size": 700,
+        "chunk_overlap": 100,
+        "semantic_threshold": 0.65
+      },
+      "max_upload_files": 20,
+      "max_file_bytes": 20971520,
+      "max_batch_bytes": 104857600,
+      "split_modes": [
+        "recursive",
+        "fixed",
+        "overlap",
+        "paragraph",
+        "semantic"
+      ]
+    },
+    "collection_id": "665c2925-e56e-4ef2-be34-297f6ef676e6",
+    "upload_response_s": 0.0399,
+    "accepted": 2,
+    "initial_statuses": [
+      "PENDING",
+      "PENDING"
+    ],
+    "first_index": [
+      {
+        "filename": "AI大模型企业面试宝典.pdf",
+        "chunk_count": 273,
+        "index_stats": {
+          "parse_s": 2.2485,
+          "split_s": 0.0027,
+          "total_s": 16.337,
+          "write_s": 0.253,
+          "page_count": 140,
+          "chunk_count": 273,
+          "embedding_s": 13.8318,
+          "pdf_workers": 3,
+          "reused_texts": 0,
+          "embedded_texts": 273,
+          "physical_pages": 140,
+          "parse_cache_hit": false
+        },
+        "embedding_profile": "ollama:qwen3-embedding:0.6b:query-profile-v1"
+      },
+      {
+        "filename": "验证采购制度.md",
+        "chunk_count": 1,
+        "index_stats": {
+          "parse_s": 0.0029,
+          "split_s": 0.0243,
+          "total_s": 1.5318,
+          "write_s": 0.0229,
+          "page_count": 1,
+          "chunk_count": 1,
+          "embedding_s": 1.4798,
+          "pdf_workers": 0,
+          "reused_texts": 0,
+          "embedded_texts": 1,
+          "physical_pages": 1,
+          "parse_cache_hit": false
+        },
+        "embedding_profile": "ollama:qwen3-embedding:0.6b:query-profile-v1"
+      }
+    ],
+    "first_end_to_end_s": 17.4016,
+    "max_health_ms_during_index": 4.34,
+    "cached_reindex": [
+      {
+        "filename": "AI大模型企业面试宝典.pdf",
+        "chunk_count": 273,
+        "index_stats": {
+          "parse_s": 0.0042,
+          "split_s": 0.0061,
+          "total_s": 0.4355,
+          "write_s": 0.3986,
+          "page_count": 140,
+          "chunk_count": 273,
+          "embedding_s": 0.0248,
+          "pdf_workers": 3,
+          "reused_texts": 273,
+          "embedded_texts": 0,
+          "physical_pages": 140,
+          "parse_cache_hit": true
+        }
+      },
+      {
+        "filename": "验证采购制度.md",
+        "chunk_count": 1,
+        "index_stats": {
+          "parse_s": 0.0009,
+          "split_s": 0.0008,
+          "total_s": 0.0993,
+          "write_s": 0.0958,
+          "page_count": 1,
+          "chunk_count": 1,
+          "embedding_s": 0.0008,
+          "pdf_workers": 0,
+          "reused_texts": 1,
+          "embedded_texts": 0,
+          "physical_pages": 1,
+          "parse_cache_hit": true
+        }
+      }
+    ],
+    "cached_reindex_end_to_end_s": 1.242,
+    "search": {
+      "source": "OLLAMA",
+      "has_sufficient_evidence": true
+    },
+    "semantic": {
+      "status": "READY",
+      "index_settings": {
+        "split_mode": "semantic",
+        "chunk_size": 700,
+        "chunk_overlap": 0,
+        "semantic_threshold": 0.65
+      },
+      "chunk_count": 2
+    }
+  }
+}

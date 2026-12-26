@@ -1,0 +1,30 @@
+{
+  "transport": "local Compose Nginx -> FastAPI",
+  "streams": [
+    {
+      "collection_id": "665c2925-e56e-4ef2-be34-297f6ef676e6",
+      "status": 200,
+      "content_type": "text/event-stream; charset=utf-8",
+      "snapshot_count": 1,
+      "duration_s": 0.015,
+      "documents": 2,
+      "all_ready": true,
+      "unauthenticated_status": 401
+    },
+    {
+      "collection_id": "c0fe3075-4f2a-4c2f-b353-a56a7073f795",
+      "status": 200,
+      "content_type": "text/event-stream; charset=utf-8",
+      "snapshot_count": 1,
+      "duration_s": 0.0085,
+      "documents": 1,
+      "all_ready": true,
+      "unauthenticated_status": 401
+    }
+  ],
+  "embedding_model": "bge-m3:latest",
+  "document_count": 3,
+  "chunk_count": 276,
+  "existing_data_preserved": true,
+  "document_filter_verified": true
+}

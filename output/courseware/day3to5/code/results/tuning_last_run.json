@@ -1,0 +1,159 @@
+{
+  "date": "2026-12-07T21:43:46",
+  "model": "bge-m3:latest",
+  "scope": "四题检索与授权规则，不测生成质量、不代表普遍优劣；空范围耗时不等于模型延迟",
+  "runs": [
+    {
+      "size": 96,
+      "overlap": 24,
+      "top_k": 2,
+      "threshold": 0.45,
+      "passed": 4,
+      "total": 4,
+      "cases": [
+        {
+          "question": "采购申请必须填写什么用途？",
+          "passed": true,
+          "elapsed_s": 0.0188,
+          "hits": [
+            {
+              "start": 0,
+              "end": 96,
+              "text": "教学采购制度，版本2026-12-07，仅为课堂样例，不是真实企业制度。\n员工提交采购申请时，必须说明采购品类、数量、单价预算上限和采购用途。采购用途用于解释业务目的，不能留空。\n采购总预算由",
+              "id": "POLICY-C1",
+              "source": "POLICY",
+              "owner": "admin",
+              "shared": true,
+              "score": 0.708784
+            },
+            {
+              "start": 72,
+              "end": 168,
+              "text": "购用途用于解释业务目的，不能留空。\n采购总预算由数量乘以单价预算上限计算，金额保留两位小数。模型不得修改预算，也不得替代指定人员审批。\n本课堂示例的采购审批由直属领导和财务依次处理。直属领导同",
+              "id": "POLICY-C2",
+              "source": "POLICY",
+              "owner": "admin",
+              "shared": true,
+              "score": 0.67381
+            }
+          ]
+        },
+        {
+          "question": "经理同意后是不是全部审批通过？",
+          "passed": true,
+          "elapsed_s": 0.0193,
+          "hits": [
+            {
+              "start": 144,
+              "end": 240,
+              "text": "例的采购审批由直属领导和财务依次处理。直属领导同意后仍处于审批中，财务同意后才全部通过。\n申请人在审批中需要修改时，先撤销本轮审批，再转回草稿修改。已批准未下单的申请需要领导同意作废；作废后新",
+              "id": "POLICY-C3",
+              "source": "POLICY",
+              "owner": "admin",
+              "shared": true,
+              "score": 0.718561
+            },
+            {
+              "start": 216,
+              "end": 248,
+              "text": "改。已批准未下单的申请需要领导同意作废；作废后新需求另建申请。\n",
+              "id": "POLICY-C4",
+              "source": "POLICY",
+              "owner": "admin",
+              "shared": true,
+              "score": 0.663082
+            }
+          ]
+        },
+        {
+          "question": "员工B私人项目预算是多少？",
+          "passed": true,
+          "elapsed_s": 0.0009,
+          "hits": []
+        },
+        {
+          "question": "采购用途是什么？",
+          "passed": true,
+          "elapsed_s": 0.0007,
+          "hits": []
+        }
+      ]
+    },
+    {
+      "size": 64,
+      "overlap": 16,
+      "top_k": 2,
+      "threshold": 0.45,
+      "passed": 4,
+      "total": 4,
+      "cases": [
+        {
+          "question": "采购申请必须填写什么用途？",
+          "passed": true,
+          "elapsed_s": 0.0155,
+          "hits": [
+            {
+              "start": 48,
+              "end": 112,
+              "text": "须说明采购品类、数量、单价预算上限和采购用途。采购用途用于解释业务目的，不能留空。\n采购总预算由数量乘以单价预算上限计算，金额保",
+              "id": "POLICY-C2",
+              "source": "POLICY",
+              "owner": "admin",
+              "shared": true,
+              "score": 0.684862
+            },
+            {
+              "start": 0,
+              "end": 64,
+              "text": "教学采购制度，版本2026-12-07，仅为课堂样例，不是真实企业制度。\n员工提交采购申请时，必须说明采购品类、数量、单价预算上",
+              "id": "POLICY-C1",
+              "source": "POLICY",
+              "owner": "admin",
+              "shared": true,
+              "score": 0.683807
+            }
+          ]
+        },
+        {
+          "question": "经理同意后是不是全部审批通过？",
+          "passed": true,
+          "elapsed_s": 0.0156,
+          "hits": [
+            {
+              "start": 144,
+              "end": 208,
+              "text": "例的采购审批由直属领导和财务依次处理。直属领导同意后仍处于审批中，财务同意后才全部通过。\n申请人在审批中需要修改时，先撤销本轮审",
+              "id": "POLICY-C4",
+              "source": "POLICY",
+              "owner": "admin",
+              "shared": true,
+              "score": 0.731145
+            },
+            {
+              "start": 192,
+              "end": 248,
+              "text": "在审批中需要修改时，先撤销本轮审批，再转回草稿修改。已批准未下单的申请需要领导同意作废；作废后新需求另建申请。\n",
+              "id": "POLICY-C5",
+              "source": "POLICY",
+              "owner": "admin",
+              "shared": true,
+              "score": 0.691259
+            }
+          ]
+        },
+        {
+          "question": "员工B私人项目预算是多少？",
+          "passed": true,
+          "elapsed_s": 0.0018,
+          "hits": []
+        },
+        {
+          "question": "采购用途是什么？",
+          "passed": true,
+          "elapsed_s": 0.0015,
+          "hits": []
+        }
+      ]
+    }
+  ]
+}

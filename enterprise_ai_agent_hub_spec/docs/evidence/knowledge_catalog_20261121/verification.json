@@ -1,0 +1,63 @@
+{
+  "library_id": "f9ad4d27-bc0e-4135-b2ad-7d38db28c99c",
+  "document_id": "8997466d-4a56-409e-a759-fccb30146d02",
+  "embedding_profile": "ollama:bge-m3:latest:query-profile-v1",
+  "index_stats": {
+    "parse_s": 0.0018,
+    "split_s": 0.001,
+    "total_s": 1.0566,
+    "write_s": 0.0834,
+    "page_count": 1,
+    "started_at": "2026-11-20T23:04:54.179187+00:00",
+    "chunk_count": 1,
+    "embedding_s": 0.9696,
+    "pdf_workers": 0,
+    "reused_texts": 0,
+    "total_chunks": 1,
+    "embedded_texts": 1,
+    "physical_pages": 1,
+    "written_chunks": 1,
+    "parse_cache_hit": false,
+    "completed_chunks": 1
+  },
+  "private_before_review": true,
+  "category_id": "75220d4e-ab46-5eaf-90ef-5e033e6ab434",
+  "publication_id": "184e901d-5c11-456b-82ec-a17517cb4162",
+  "private_while_pending": true,
+  "public_after_review": true,
+  "other_user_permission": "READ",
+  "private_library_id": "1f1e7979-202f-430a-bcfd-32514305d97d",
+  "private_library_still_hidden": true,
+  "chat_id": "655a2329-58dd-4d8b-b5c7-589a83dcd4d5",
+  "session_scope": [
+    "f9ad4d27-bc0e-4135-b2ad-7d38db28c99c"
+  ],
+  "message_scope": {
+    "category_id": "f38a7394-c386-5690-bb40-699614620dde",
+    "collection_ids": [
+      "f9ad4d27-bc0e-4135-b2ad-7d38db28c99c"
+    ]
+  },
+  "knowledge_result": {
+    "hits": [
+      {
+        "collection_id": "f9ad4d27-bc0e-4135-b2ad-7d38db28c99c",
+        "document_id": "8997466d-4a56-409e-a759-fccb30146d02",
+        "filename": "研发耗材采购指南-功能验收.md",
+        "chunk_id": "f3d66dcd-36a4-4f87-bafc-96941e46a58f",
+        "page_number": 1,
+        "snippet": "# 研发耗材采购指南（功能验收资料）\n\n耗材采购前，需要核对：规格型号、实际领用数量、现有库存、人民币单价与总预算。\n供应商资料应记录主体名称、资料来源、报价时效、税费运费和交付条件。\n涉及部门预算时，按照公司正式制度提交审批；本文是功能验收资料，不替代正式采购制度。",
+        "score": 0.8126
+      }
+    ],
+    "answer": "根据《研发耗材采购指南-功能验收.md》第 1 页：# 研发耗材采购指南（功能验收资料）\n\n耗材采购前，需要核对：规格型号、实际领用数量、现有库存、人民币单价与总预算。\n供应商资料应记录主体名称、资料来源、报价时效、税费运费和交付条件。\n涉及部门预算时，按照公司正式制度提交审批；本文是功能验收资料，不替代正式采购制度。",
+    "source": "OLLAMA",
+    "has_sufficient_evidence": true
+  },
+  "assistant_content": "根据《研发耗材采购指南-功能验收.md》第 1 页：# 研发耗材采购指南（功能验收资料）\n\n耗材采购前，需要核对：规格型号、实际领用数量、现有库存、人民币单价与总预算。\n供应商资料应记录主体名称、资料来源、报价时效、税费运费和交付条件。\n涉及部门预算时，按照公司正式制度提交审批；本文是功能验收资料，不替代正式采购制度。\n\n请补充采购品类、采购数量、单价预算上限、采购用途。",
+  "original_data_preserved": true,
+  "original_purchase_count": 10,
+  "original_document_count": 3,
+  "current_document_count": 4,
+  "current_chunk_count": 277
+}

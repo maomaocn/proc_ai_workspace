@@ -1,0 +1,36 @@
+{
+  "date": "2026-11-24",
+  "environment": "isolated codex_intent_confirm_20261124 PostgreSQL, Mock models, production frontend, headless Chrome",
+  "frontendTests": 111,
+  "backendRelatedTests": 9,
+  "checks": [
+    "未填用途时顶部显示缺失项，确认失败会定位用途输入框，不发送确认请求、不创建采购申请",
+    "后端拒绝用途为空的确认，申请列表没有新增单据",
+    "网络失败在卡片内显示，保留重试入口",
+    "补全用途、商品描述保持空白时确认成功，后台按品类生成描述；卡片显示已确认并链接到申请列表中的新申请，仍待提交审批",
+    "相同确认重试不会重复建单，刷新仍显示已确认；390px无横向溢出"
+  ],
+  "pageErrors": [],
+  "realPrinterRequestConfirmed": false,
+  "realProcurementsCreated": false,
+  "runningServices": [
+    {
+      "origin": "http://127.0.0.1:5173",
+      "messageStatus": "COMPLETED",
+      "hasProcurement": false,
+      "purposePresent": false,
+      "confirmationRequests": 0,
+      "pageErrors": []
+    },
+    {
+      "origin": "http://127.0.0.1:5174",
+      "messageStatus": "COMPLETED",
+      "hasProcurement": false,
+      "purposePresent": false,
+      "confirmationRequests": 0,
+      "pageErrors": []
+    }
+  ],
+  "temporaryDatabaseRemoved": true,
+  "alembicSchemaCheck": "No new upgrade operations detected"
+}

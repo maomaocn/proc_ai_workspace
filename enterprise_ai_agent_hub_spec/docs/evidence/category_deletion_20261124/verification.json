@@ -1,0 +1,36 @@
+{
+  "date": "2026-11-24",
+  "environment": "isolated codex_category_delete_20261124 PostgreSQL, Mock embeddings and production frontend build, headless Chrome",
+  "frontendTests": 97,
+  "backendRelatedTests": 52,
+  "checks": [
+    "分类旁有删除按钮，点击仅打开二次确认，取消和 Escape 均未发送删除请求",
+    "390px 确认弹窗没有横向溢出，默认焦点位于取消按钮",
+    "确认后只发送一次删除请求，分类从列表消失，子分类上移",
+    "原知识库自动归入通用资料，原文、哈希、索引片段及 READY 状态均保留，实际检索仍命中文档",
+    "历史会话和已选知识库保留，会话更新时间与顺序不被分类删除改变"
+  ],
+  "pageErrors": [],
+  "realCategoriesDeleted": false,
+  "runningServices": [
+    {
+      "origin": "http://127.0.0.1:5173",
+      "deleteButton": "visible",
+      "confirmation": "passed",
+      "cancel": "no mutation",
+      "deleteRequests": 0,
+      "pageErrors": []
+    },
+    {
+      "origin": "http://127.0.0.1:5174",
+      "deleteButton": "visible",
+      "confirmation": "passed",
+      "cancel": "no mutation",
+      "deleteRequests": 0,
+      "pageErrors": []
+    }
+  ],
+  "liveApiDeleteRoute": "registered",
+  "temporaryDatabaseRemoved": true,
+  "alembicSchemaCheck": "No new upgrade operations detected"
+}

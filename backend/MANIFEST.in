@@ -1,0 +1,2 @@
+include app/analysis/fixtures/supplier_background_demo.json
+include app/analysis/fixtures/supplier_background_seed_demo.json

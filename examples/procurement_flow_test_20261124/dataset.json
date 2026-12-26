@@ -1,0 +1,114 @@
+{
+  "test_tag": "TEST-PRN-E2E-20261124",
+  "fictional": true,
+  "knowledge_collection_name": "TEST采购全流程演练资料",
+  "quoted_at": "2026-11-24T01:00:00Z",
+  "items": [
+    {
+      "key": "standard",
+      "sku": "TEST-PRN-COLOR-STD",
+      "category": "TEST打印机",
+      "model": "TEST-A4-COLOR-STD 虚构彩色A4一体机",
+      "available_qty": 20,
+      "reference_price": "3490.00",
+      "active": true
+    },
+    {
+      "key": "limited",
+      "sku": "TEST-PRN-COLOR-LIMITED",
+      "category": "TEST打印机",
+      "model": "TEST-A4-COLOR-LIMITED 虚构限量批次",
+      "available_qty": 6,
+      "reference_price": "2990.00",
+      "active": true
+    }
+  ],
+  "suppliers": [
+    {
+      "key": "A",
+      "name": "TEST优选办公设备（虚构）",
+      "unit_price": "3390.00",
+      "item_key": "standard",
+      "delivery_workdays": 7,
+      "background": {
+        "registration": "TEST-PRN-E2E-20261124：A为虚构注册主体，无真实工商核验。",
+        "qualifications": "TEST-PRN-E2E-20261124：模拟设备授权及售后档案，不是真实资质证明。",
+        "performance": "TEST-PRN-E2E-20261124：模拟交期7个工作日。",
+        "legal_risks": "TEST-PRN-E2E-20261124：风险仅为案例设定，真实司法情况未核验。",
+        "source_reference": "TEST-PRN-E2E-20261124/02/A",
+        "checked_at": "2026-11-24T01:00:00Z",
+        "manually_verified": false
+      },
+      "expected_total": "33900.00"
+    },
+    {
+      "key": "B",
+      "name": "TEST稳供设备（虚构）",
+      "unit_price": "3450.00",
+      "item_key": "standard",
+      "delivery_workdays": 25,
+      "background": {
+        "registration": "TEST-PRN-E2E-20261124：B为虚构注册主体，无真实工商核验。",
+        "qualifications": "TEST-PRN-E2E-20261124：模拟设备授权及售后档案，不是真实资质证明。",
+        "performance": "TEST-PRN-E2E-20261124：模拟交期25个工作日。",
+        "legal_risks": "TEST-PRN-E2E-20261124：风险仅为案例设定，真实司法情况未核验。",
+        "source_reference": "TEST-PRN-E2E-20261124/02/B",
+        "checked_at": "2026-11-24T01:00:00Z",
+        "manually_verified": false
+      },
+      "expected_total": "34500.00"
+    },
+    {
+      "key": "C",
+      "name": "TEST超预算设备（虚构）",
+      "unit_price": "3650.00",
+      "item_key": "standard",
+      "delivery_workdays": 5,
+      "background": {
+        "registration": "TEST-PRN-E2E-20261124：C为虚构注册主体，无真实工商核验。",
+        "qualifications": "TEST-PRN-E2E-20261124：模拟设备授权及售后档案，不是真实资质证明。",
+        "performance": "TEST-PRN-E2E-20261124：模拟交期5个工作日。",
+        "legal_risks": "TEST-PRN-E2E-20261124：风险仅为案例设定，真实司法情况未核验。",
+        "source_reference": "TEST-PRN-E2E-20261124/02/C",
+        "checked_at": "2026-11-24T01:00:00Z",
+        "manually_verified": false
+      },
+      "expected_total": "36500.00"
+    },
+    {
+      "key": "D",
+      "name": "TEST低价限量设备（虚构）",
+      "unit_price": "2990.00",
+      "item_key": "limited",
+      "delivery_workdays": 35,
+      "background": {
+        "registration": "TEST-PRN-E2E-20261124：D为虚构注册主体，无真实工商核验。",
+        "qualifications": "TEST-PRN-E2E-20261124：模拟设备授权及售后档案，不是真实资质证明。",
+        "performance": "TEST-PRN-E2E-20261124：模拟交期35个工作日。",
+        "legal_risks": "TEST-PRN-E2E-20261124：风险仅为案例设定，真实司法情况未核验。",
+        "source_reference": "TEST-PRN-E2E-20261124/02/D",
+        "checked_at": "2026-11-24T01:00:00Z",
+        "manually_verified": false
+      },
+      "expected_total": "29900.00"
+    }
+  ],
+  "intent": {
+    "category": "TEST打印机",
+    "item_description": "TEST彩色A4一体机，自动双面，有线与无线网络",
+    "quantity": 10,
+    "unit_price_limit": "3500.00",
+    "total_budget": "35000.00",
+    "purpose": "TEST销售部新门店开业的办公打印、合同扫描和资料复印",
+    "priority": "NORMAL",
+    "notes": "TEST-PRN-E2E-20261124 仅本地模拟，不进行真实采购、支付或物流"
+  },
+  "expected_eligible": [
+    "A",
+    "B"
+  ],
+  "expected_ineligible": [
+    "C",
+    "D"
+  ]
+}

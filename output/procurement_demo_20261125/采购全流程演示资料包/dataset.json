@@ -1,0 +1,73 @@
+{
+  "tag": "DEMO-FLOW-20261125",
+  "fictional": true,
+  "collection_name": "DEMO 全流程采购演示资料 20261125",
+  "suppliers": [
+    {
+      "code": "A",
+      "name": "DEMO青禾办公设备（虚构）",
+      "price": "3290.00",
+      "qty": 30,
+      "days": 5,
+      "warranty": 3,
+      "item": "standard",
+      "reason": "预算内，交期5个工作日，3年保修，推荐优先比较",
+      "filename": "02_供应商A档案及报价.md"
+    },
+    {
+      "code": "B",
+      "name": "DEMO恒信文印设备（虚构）",
+      "price": "3350.00",
+      "qty": 25,
+      "days": 10,
+      "warranty": 3,
+      "item": "standard",
+      "reason": "预算内，交期10个工作日，3年保修，作为第二候选",
+      "filename": "03_供应商B档案及报价.md"
+    },
+    {
+      "code": "C",
+      "name": "DEMO远航办公科技（虚构）",
+      "price": "3450.00",
+      "qty": 20,
+      "days": 7,
+      "warranty": 2,
+      "item": "standard",
+      "reason": "预算内，交期7个工作日，2年保修，与第二家按统一分数比较",
+      "filename": "04_供应商C档案及报价.md"
+    },
+    {
+      "code": "D",
+      "name": "DEMO高配文印设备（虚构）",
+      "price": "3790.00",
+      "qty": 30,
+      "days": 3,
+      "warranty": 3,
+      "item": "standard",
+      "reason": "单价3790元超过3500元上限，总价37900元超过35000元预算，应排除",
+      "filename": "05_供应商D档案及报价.md"
+    },
+    {
+      "code": "E",
+      "name": "DEMO限量办公设备（虚构）",
+      "price": "2890.00",
+      "qty": 6,
+      "days": 5,
+      "warranty": 1,
+      "item": "limited",
+      "reason": "虽然便宜但只有6台，不能满足10台需求，应排除",
+      "filename": "06_供应商E档案及报价.md"
+    }
+  ],
+  "intent": {
+    "category": "DEMO打印机",
+    "item_description": "DEMO-A4-COLOR-20261125 彩色A4激光一体机，打印复印扫描、自动双面、有线和无线网络",
+    "quantity": 10,
+    "unit_price_limit": "3500.00",
+    "total_budget": "35000.00",
+    "purpose": "演示研发部扩建10个工位，用于日常办公打印、合同扫描及技术资料复印",
+    "priority": "NORMAL",
+    "notes": "DEMO-FLOW-20261125；全部为虚构数据，需求10台，目标10个工作日内交付，统一含税含运费及安装培训，仅模拟采购。"
+  },
+  "input": "采购10台DEMO打印机，每台预算上限3500元，用于演示研发部扩建新工位办公打印、合同扫描和技术资料复印，要求彩色A4、自动双面、网络和扫描，10个工作日交付，仅虚构演示。"
+}

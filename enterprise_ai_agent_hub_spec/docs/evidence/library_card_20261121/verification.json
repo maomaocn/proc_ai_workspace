@@ -1,0 +1,13 @@
+{
+  "library_id": "30062669-f464-4358-9cc4-c971557305ee",
+  "library_name": "AI 面试宝典",
+  "blank_card_opens_edit": true,
+  "blank_footer_opens_edit": true,
+  "edit_button_works": true,
+  "publication_button_is_independent": true,
+  "escape_closes": true,
+  "viewing_documents_scrolls": true,
+  "mobile_dialog_fits": true,
+  "knowledge_write_requests": 0,
+  "runtime_errors": []
+}

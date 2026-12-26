@@ -1,0 +1,15 @@
+{
+  "entry": "http://127.0.0.1:5173",
+  "database": "enterprise_ai_agent_hub",
+  "original_account_login": true,
+  "original_pdf_download": true,
+  "merged_demo_accounts_login": true,
+  "merged_knowledge_search_hits": 5,
+  "prepared_report_ready": true,
+  "approval_preview_matches_manager_finance": true,
+  "manager_finance_pending_tasks_preserved": true,
+  "buyer_unread_copy_preserved": true,
+  "unrelated_user_denied": true,
+  "no_existing_approval_advanced": true,
+  "browser_errors": []
+}

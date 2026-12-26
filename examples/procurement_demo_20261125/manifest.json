@@ -1,0 +1,352 @@
+{
+  "tag": "DEMO-FLOW-20261125",
+  "test_only": false,
+  "frontend": "http://127.0.0.1:5173",
+  "cases": {
+    "01": {
+      "session_id": "da25408c-6925-4d60-8e8b-1f2f844f3e22",
+      "title": "DEMO 01 现场从零发起采购",
+      "prepared": true
+    },
+    "02": {
+      "session_id": "9f48ad47-ae27-455d-856f-40b49421616b",
+      "title": "DEMO 02 报告已生成·待提交",
+      "request_id": "6835ba65-0a5c-4e2b-8493-467628b3bcc6",
+      "report_id": "cc76c1bd-7006-4165-bafa-48bff291389d",
+      "supplier_scores": [
+        {
+          "name": "DEMO青禾办公设备（虚构）",
+          "score": "96.35",
+          "shortlisted": true,
+          "selection_reason": "按统一条件及评分入围比较"
+        },
+        {
+          "name": "DEMO恒信文印设备（虚构）",
+          "score": "90.88",
+          "shortlisted": true,
+          "selection_reason": "按统一条件及评分入围比较"
+        },
+        {
+          "name": "DEMO远航办公科技（虚构）",
+          "score": "90.13",
+          "shortlisted": true,
+          "selection_reason": "按统一条件及评分入围比较"
+        },
+        {
+          "name": "DEMO限量办公设备（虚构）",
+          "score": "80.00",
+          "shortlisted": false,
+          "selection_reason": "排序未进入前三，保留完整评分供复核"
+        },
+        {
+          "name": "DEMO高配文印设备（虚构）",
+          "score": "65.00",
+          "shortlisted": false,
+          "selection_reason": "排序未进入前三，保留完整评分供复核"
+        }
+      ],
+      "status": "DRAFT",
+      "version": 1,
+      "prepared": true
+    },
+    "03": {
+      "session_id": "b24ab451-2f8b-4fe9-b299-d0378e532fbb",
+      "title": "DEMO 03 直属领导待审批",
+      "request_id": "7191dc47-bafa-414b-b943-c3358519594a",
+      "report_id": "d87d090f-e1c3-4212-9d4f-8e471f7dd909",
+      "supplier_scores": [
+        {
+          "name": "DEMO青禾办公设备（虚构）",
+          "score": "96.35",
+          "shortlisted": true,
+          "selection_reason": "按统一条件及评分入围比较"
+        },
+        {
+          "name": "DEMO恒信文印设备（虚构）",
+          "score": "90.88",
+          "shortlisted": true,
+          "selection_reason": "按统一条件及评分入围比较"
+        },
+        {
+          "name": "DEMO远航办公科技（虚构）",
+          "score": "90.13",
+          "shortlisted": true,
+          "selection_reason": "按统一条件及评分入围比较"
+        },
+        {
+          "name": "DEMO限量办公设备（虚构）",
+          "score": "80.00",
+          "shortlisted": false,
+          "selection_reason": "排序未进入前三，保留完整评分供复核"
+        },
+        {
+          "name": "DEMO高配文印设备（虚构）",
+          "score": "65.00",
+          "shortlisted": false,
+          "selection_reason": "排序未进入前三，保留完整评分供复核"
+        }
+      ],
+      "task_ids": [
+        "18265de6-8bc7-49b1-ae11-bad03e5e99fa",
+        "c4619ad4-2b52-438a-95db-031f4943ff74"
+      ],
+      "status": "PENDING_APPROVAL",
+      "version": 2,
+      "prepared": true
+    },
+    "04": {
+      "session_id": "de131a7f-0271-45ba-ace8-3ea36eff5988",
+      "title": "DEMO 04 财务待审批",
+      "request_id": "0196b000-5bbb-4273-aef2-7a3259013a5d",
+      "report_id": "ef6d32a6-1f3c-4bdd-8580-45ad698b4028",
+      "supplier_scores": [
+        {
+          "name": "DEMO青禾办公设备（虚构）",
+          "score": "96.35",
+          "shortlisted": true,
+          "selection_reason": "按统一条件及评分入围比较"
+        },
+        {
+          "name": "DEMO恒信文印设备（虚构）",
+          "score": "90.88",
+          "shortlisted": true,
+          "selection_reason": "按统一条件及评分入围比较"
+        },
+        {
+          "name": "DEMO远航办公科技（虚构）",
+          "score": "90.13",
+          "shortlisted": true,
+          "selection_reason": "按统一条件及评分入围比较"
+        },
+        {
+          "name": "DEMO限量办公设备（虚构）",
+          "score": "80.00",
+          "shortlisted": false,
+          "selection_reason": "排序未进入前三，保留完整评分供复核"
+        },
+        {
+          "name": "DEMO高配文印设备（虚构）",
+          "score": "65.00",
+          "shortlisted": false,
+          "selection_reason": "排序未进入前三，保留完整评分供复核"
+        }
+      ],
+      "task_ids": [
+        "56b097dc-438b-4c7e-b58b-7427717d905b",
+        "1e894e99-ef96-4b05-8264-439bf9023a47"
+      ],
+      "status": "PENDING_APPROVAL",
+      "version": 3,
+      "prepared": true
+    },
+    "05": {
+      "session_id": "240034bc-2f6c-4502-96c1-a09a029d9dac",
+      "title": "DEMO 05 已通过·待采购部查收",
+      "request_id": "25e6958a-a337-4310-a8bf-52ffa2c699dd",
+      "report_id": "7c8356fa-8f98-4335-af2b-b5a02c8021aa",
+      "supplier_scores": [
+        {
+          "name": "DEMO青禾办公设备（虚构）",
+          "score": "96.35",
+          "shortlisted": true,
+          "selection_reason": "按统一条件及评分入围比较"
+        },
+        {
+          "name": "DEMO恒信文印设备（虚构）",
+          "score": "90.88",
+          "shortlisted": true,
+          "selection_reason": "按统一条件及评分入围比较"
+        },
+        {
+          "name": "DEMO远航办公科技（虚构）",
+          "score": "90.13",
+          "shortlisted": true,
+          "selection_reason": "按统一条件及评分入围比较"
+        },
+        {
+          "name": "DEMO限量办公设备（虚构）",
+          "score": "80.00",
+          "shortlisted": false,
+          "selection_reason": "排序未进入前三，保留完整评分供复核"
+        },
+        {
+          "name": "DEMO高配文印设备（虚构）",
+          "score": "65.00",
+          "shortlisted": false,
+          "selection_reason": "排序未进入前三，保留完整评分供复核"
+        }
+      ],
+      "task_ids": [
+        "a876fe4c-a51d-4ce2-9aa2-236ef725964f",
+        "9adc5c05-9ee4-412b-a870-f2b359f0dd2a"
+      ],
+      "status": "APPROVED",
+      "version": 4,
+      "prepared": true
+    }
+  },
+  "directory": {
+    "test_only": true,
+    "users": {
+      "demo_employee": {
+        "id": "926f4cf1-3326-57c6-a19d-a2000852f3e4",
+        "nickname": "张晨 · 演示申请人",
+        "department_id": "5bd801c3-e249-4fe1-8383-8e974b4eb9d9",
+        "manager_id": "f1dd4f7e-d745-57e2-a2be-851e54978fa1"
+      },
+      "demo_manager": {
+        "id": "f1dd4f7e-d745-57e2-a2be-851e54978fa1",
+        "nickname": "李明 · 演示直属领导",
+        "department_id": "5bd801c3-e249-4fe1-8383-8e974b4eb9d9",
+        "manager_id": null
+      },
+      "demo_finance": {
+        "id": "b1cf6787-def9-521d-9972-205697b04e5a",
+        "nickname": "王敏 · 演示财务",
+        "department_id": "9ec7cf2c-c1d0-4fd8-9362-7728369b74ec",
+        "manager_id": null
+      },
+      "demo_procurement": {
+        "id": "e4932598-6d63-546d-827c-33f0dfde4331",
+        "nickname": "赵洁 · 演示采购员",
+        "department_id": "f0ad6ac7-056e-4d48-9cc2-3ce142c48802",
+        "manager_id": null
+      },
+      "demo_observer": {
+        "id": "5ff003ce-69b8-519a-9f2e-b00585fdc260",
+        "nickname": "周宁 · 演示无关员工",
+        "department_id": "5bd801c3-e249-4fe1-8383-8e974b4eb9d9",
+        "manager_id": null
+      }
+    },
+    "created_users": []
+  },
+  "collection_id": "85af3913-f21d-4350-b01c-4b9e1f4f5700",
+  "category_id": "24f58bb6-9e17-49d8-84fd-5a009ee87daf",
+  "documents": [
+    {
+      "id": "2d068c02-11c9-4c56-b0e0-653d3625da08",
+      "filename": "00_演示采购审批制度.md",
+      "sha256": "b2f2bb292e2e48c1f3a12b90029363e097511dc7ff246ad6ba495ac6db17192f",
+      "status": "READY",
+      "chunk_count": 1
+    },
+    {
+      "id": "2135ea66-f668-4237-9407-5dd88a8d131e",
+      "filename": "01_打印机需求清单.md",
+      "sha256": "ddd063e4f5bd65e38c9fd068c6653c9d67e1a20403ee9ad63e419868f66bfc7d",
+      "status": "READY",
+      "chunk_count": 1
+    },
+    {
+      "id": "9c6469e2-9c4d-4ad9-9917-ae2fef139252",
+      "filename": "02_供应商A档案及报价.md",
+      "sha256": "8034aa768b0daeb4153179b73b8115a7ea5d1b84d65c0cfcf40683a9a0a041be",
+      "status": "READY",
+      "chunk_count": 1
+    },
+    {
+      "id": "3ad46492-aad5-4b94-8902-fe53bbb5d989",
+      "filename": "03_供应商B档案及报价.md",
+      "sha256": "4f06dd8defac18cec2756d74d1efd63530eae617f4a53697fa892f23a30fef21",
+      "status": "READY",
+      "chunk_count": 1
+    },
+    {
+      "id": "3c4b192b-265b-4138-9799-801ea4dc2033",
+      "filename": "04_供应商C档案及报价.md",
+      "sha256": "2301a0d6b6c3b46749806b9b957e3f295afa19ed9c910b9dd37ddad8b2037d1d",
+      "status": "READY",
+      "chunk_count": 1
+    },
+    {
+      "id": "c51ebd2e-468f-4a36-9c8c-d49173374bff",
+      "filename": "05_供应商D档案及报价.md",
+      "sha256": "eec27a6707e06acbd6a828ef1d9469e932d353e80c6f33fd04d49dd86975f7f7",
+      "status": "READY",
+      "chunk_count": 1
+    },
+    {
+      "id": "98946344-5a8c-4daf-a2a9-d15386fc5755",
+      "filename": "06_供应商E档案及报价.md",
+      "sha256": "17dedf9ac722467248da9163fe2323f6bf4a59342e4fa45eea2ae67423eca1fc",
+      "status": "READY",
+      "chunk_count": 1
+    },
+    {
+      "id": "7710a2e7-670e-4add-afeb-81bc2a25f22b",
+      "filename": "07_报价比较与评分口径.md",
+      "sha256": "e5099cf01c3fd7cb3abcde43f51b46c5f2dc5d4c8ab89393a6f58f4d669e133b",
+      "status": "READY",
+      "chunk_count": 1
+    },
+    {
+      "id": "e9d619bf-146d-4942-b7a1-9e08fa4495b5",
+      "filename": "08_采购部交接与验收.md",
+      "sha256": "b6342cb94f7a1c05569f47e2ec61ec26d4929d85dcf12c74233aa803487290bc",
+      "status": "READY",
+      "chunk_count": 1
+    }
+  ],
+  "inventory": {
+    "standard": {
+      "id": "995a9fc2-a6bc-4449-bd14-461778cd5036",
+      "sku": "DEMO-PRN-STD-20261125",
+      "available_qty": 30
+    },
+    "limited": {
+      "id": "13b29b89-92ce-4586-8df6-665bfa65bc0d",
+      "sku": "DEMO-PRN-LIMIT-20261125",
+      "available_qty": 6
+    }
+  },
+  "suppliers": {
+    "A": {
+      "name": "DEMO青禾办公设备（虚构）",
+      "supplier_id": "d7d947d2-e31e-46bb-a374-c715c3022756",
+      "quote_id": "0a98c4fa-b027-4da3-bdc5-2705ba28f71b",
+      "dossier_id": "f9da466c-9989-4a2b-bdf2-c2eccc3e531d",
+      "price": "3290.00",
+      "available_qty": 30
+    },
+    "B": {
+      "name": "DEMO恒信文印设备（虚构）",
+      "supplier_id": "22bdd4ad-df13-4d57-be2c-84a465f3d729",
+      "quote_id": "0af67578-c67d-448c-bf8d-2ffc32c9d9a4",
+      "dossier_id": "1eea4c99-18bd-4293-91cc-34c68434658b",
+      "price": "3350.00",
+      "available_qty": 25
+    },
+    "C": {
+      "name": "DEMO远航办公科技（虚构）",
+      "supplier_id": "76a7042a-040a-46c9-81c6-867646064592",
+      "quote_id": "b1b2224c-fd12-4f99-b70d-d626ad650d09",
+      "dossier_id": "f105db28-faf7-4d76-9add-7b9c0db4e478",
+      "price": "3450.00",
+      "available_qty": 20
+    },
+    "D": {
+      "name": "DEMO高配文印设备（虚构）",
+      "supplier_id": "633ec5e5-1d47-4ac0-8b9e-2b402124464c",
+      "quote_id": "b6d71cea-e1c5-44c1-a0f3-8b2705f3c416",
+      "dossier_id": "0f825094-052e-4f7e-b24d-395e7fc3ccb9",
+      "price": "3790.00",
+      "available_qty": 30
+    },
+    "E": {
+      "name": "DEMO限量办公设备（虚构）",
+      "supplier_id": "4c319d9c-3a21-4684-9414-80076500e871",
+      "quote_id": "8a33c13a-f72e-4367-a624-95ef19da8ee7",
+      "dossier_id": "afdce022-223a-4ee8-b30f-908c3064951f",
+      "price": "2890.00",
+      "available_qty": 6
+    }
+  },
+  "buyer_unread_copy_id": "a5f27f42-ce8c-43c6-a04e-449bb26bbb23",
+  "live_upload_file": "examples/procurement_demo_20261125/live_upload/09_现场上传_需求补充说明.md",
+  "browser_verification_request_id": "456a492e-63c9-411c-8e3e-4a7e1ed4e2a1",
+  "workspace": "enterprise_ai_agent_hub",
+  "single_database": true,
+  "fictional_data": true,
+  "environment": "local"
+}

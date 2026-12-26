@@ -1,0 +1,296 @@
+{
+  "pdfSha256": "e6a0a1a0db811ebd36ab9a61e02fd61ea8fa9ccba225b4927bb2f96323d1a6e2",
+  "injectedFault": "只在初次上传时让第 2 和第 3 页的 Tesseract 调用返回错误。重建时，第 3 页运行真实 Tesseract。",
+  "initialIndex": {
+    "version": 1,
+    "pages": 3,
+    "indexedPages": [
+      1
+    ],
+    "toolCalls": [
+      {
+        "generation": "initial",
+        "stage": "render",
+        "page": 2,
+        "strategy": "-"
+      },
+      {
+        "generation": "initial",
+        "stage": "ocr",
+        "page": 2,
+        "strategy": "3"
+      },
+      {
+        "generation": "initial",
+        "stage": "ocr",
+        "page": 2,
+        "strategy": "6"
+      },
+      {
+        "generation": "initial",
+        "stage": "ocr",
+        "page": 2,
+        "strategy": "1"
+      },
+      {
+        "generation": "initial",
+        "stage": "render",
+        "page": 2,
+        "strategy": "-"
+      },
+      {
+        "generation": "initial",
+        "stage": "ocr",
+        "page": 2,
+        "strategy": "6"
+      },
+      {
+        "generation": "initial",
+        "stage": "render",
+        "page": 2,
+        "strategy": "-"
+      },
+      {
+        "generation": "initial",
+        "stage": "ocr",
+        "page": 2,
+        "strategy": "11"
+      },
+      {
+        "generation": "initial",
+        "stage": "render",
+        "page": 3,
+        "strategy": "-"
+      },
+      {
+        "generation": "initial",
+        "stage": "ocr",
+        "page": 3,
+        "strategy": "3"
+      },
+      {
+        "generation": "initial",
+        "stage": "ocr",
+        "page": 3,
+        "strategy": "6"
+      },
+      {
+        "generation": "initial",
+        "stage": "ocr",
+        "page": 3,
+        "strategy": "1"
+      },
+      {
+        "generation": "initial",
+        "stage": "render",
+        "page": 3,
+        "strategy": "-"
+      },
+      {
+        "generation": "initial",
+        "stage": "ocr",
+        "page": 3,
+        "strategy": "6"
+      },
+      {
+        "generation": "initial",
+        "stage": "render",
+        "page": 3,
+        "strategy": "-"
+      },
+      {
+        "generation": "initial",
+        "stage": "ocr",
+        "page": 3,
+        "strategy": "11"
+      }
+    ]
+  },
+  "beforeReport": {
+    "version": 1,
+    "formal": 1,
+    "quote": {
+      "company": "清页办公设备有限公司",
+      "page": 1,
+      "stock": 36,
+      "unit": 2680,
+      "days": 3,
+      "total": 80400,
+      "reviewed": false,
+      "matchingChunk": "90ae7f78-d3bf-40d3-bcce-5f3fc69638de",
+      "sourceExcerpt": "供应商报价单\n演练资料 / 报价编号 MIXED-TEXT-001\n供应商名称：清页办公设备有限公司（虚构）\n供货品类：打印机\n工商登记状态：存续\n单价：2680 元\n可供数量：36台\n交货期：3 个工作日\n样例公司和报价均为虚构，仅用于验收。",
+      "checked": true
+    }
+  },
+  "reindexed": {
+    "version": 2,
+    "reviewed": [
+      2
+    ],
+    "recognized": [
+      3
+    ],
+    "trace": [
+      {
+        "page": 3,
+        "phase": "STANDARD",
+        "result": "SUSPECT_FIELD",
+        "strategy": "TESSERACT_PSM_3",
+        "operation": "OCR",
+        "duration_ms": 338
+      },
+      {
+        "page": 3,
+        "field": "可供数量",
+        "phase": "ENHANCED",
+        "result": "FIELD_RECOVERED",
+        "strategy": "TESSERACT_FIELD_LINE",
+        "operation": "OCR",
+        "duration_ms": 62,
+        "original_value": "42人台",
+        "corrected_value": "42台"
+      }
+    ],
+    "toolCalls": [
+      {
+        "generation": "reindex",
+        "stage": "render",
+        "page": 3,
+        "strategy": "-"
+      },
+      {
+        "generation": "reindex",
+        "stage": "ocr",
+        "page": 3,
+        "strategy": "3"
+      },
+      {
+        "generation": "reindex",
+        "stage": "render",
+        "page": 3,
+        "strategy": "-"
+      },
+      {
+        "generation": "reindex",
+        "stage": "ocr",
+        "page": 3,
+        "strategy": "13"
+      }
+    ],
+    "physicalPages": [
+      1,
+      2,
+      3
+    ],
+    "preservedOriginalBytes": true,
+    "page3StockInScan": "42 台",
+    "page3StockInOcr": "可供数量: 42台",
+    "page3HasNoManualConfirmation": true
+  },
+  "report": {
+    "version": 2,
+    "requestId": "6f5ed18a-9c4f-4815-90e0-5cc7eb17ed1b",
+    "matchedSuppliers": 3,
+    "formalCount": 2,
+    "quoteChecks": [
+      {
+        "company": "清页办公设备有限公司",
+        "page": 1,
+        "stock": 36,
+        "unit": 2680,
+        "days": 3,
+        "total": 80400,
+        "reviewed": false,
+        "matchingChunk": "7885b055-eac5-427f-8bb2-6de8f5cc7c7c",
+        "sourceExcerpt": "供应商报价单\n演练资料 / 报价编号 MIXED-TEXT-001\n供应商名称：清页办公设备有限公司（虚构）\n供货品类：打印机\n工商登记状态：存续\n单价：2680 元\n可供数量：36台\n交货期：3 个工作日\n样例公司和报价均为虚构，仅用于验收。",
+        "checked": true
+      },
+      {
+        "company": "澄印办公设备有限公司",
+        "page": 2,
+        "stock": 30,
+        "unit": 2490,
+        "days": 4,
+        "total": 74700,
+        "reviewed": true,
+        "matchingChunk": "f20c137b-1ee1-469a-b753-cc106d10fd9b",
+        "sourceExcerpt": "供应商报价单\n演练资料 / 报价编号 OCR-QUOTE-001\n供应商名称：澄印办公设备有限公司（虚构）\n供货品类：打印机\n工商登记状态：存续\n单价：2490 元\n可供数量：30 台\n交货期：4 个工作日\n样例企业与交易均为虚构，仅用于采购系统验收。",
+        "checked": true
+      }
+    ],
+    "page3": {
+      "supplier": "拓墨办公设备有限公司 《虚构)",
+      "shortlisted": false,
+      "notes": [
+        "该 OCR 原页尚未校准，其字段待核验",
+        "产品规格与税运口径尚须核对；知识库记载未作为本次有效报价",
+        "经营状态待核验，须确认企业处于存续状态"
+      ],
+      "excludedStock": true
+    }
+  },
+  "browserSourceLinks": [
+    {
+      "supplier": "清页办公设备有限公司",
+      "physicalPage": 1,
+      "openedCorrectPage": true
+    },
+    {
+      "supplier": "澄印办公设备有限公司",
+      "physicalPage": 2,
+      "openedCorrectPage": true
+    }
+  ],
+  "confirmedReport": {
+    "version": 3,
+    "formalCount": 3,
+    "quoteChecks": [
+      {
+        "company": "清页办公设备有限公司",
+        "page": 1,
+        "stock": 36,
+        "unit": 2680,
+        "days": 3,
+        "total": 80400,
+        "reviewed": false,
+        "matchingChunk": "0956680f-6fd2-4862-ac50-853e3b6b6f5a",
+        "sourceExcerpt": "供应商报价单\n演练资料 / 报价编号 MIXED-TEXT-001\n供应商名称：清页办公设备有限公司（虚构）\n供货品类：打印机\n工商登记状态：存续\n单价：2680 元\n可供数量：36台\n交货期：3 个工作日\n样例公司和报价均为虚构，仅用于验收。",
+        "checked": true
+      },
+      {
+        "company": "澄印办公设备有限公司",
+        "page": 2,
+        "stock": 30,
+        "unit": 2490,
+        "days": 4,
+        "total": 74700,
+        "reviewed": true,
+        "matchingChunk": "b7ec9385-123f-4644-aed4-306a2b5f3a27",
+        "sourceExcerpt": "供应商报价单\n演练资料 / 报价编号 OCR-QUOTE-001\n供应商名称：澄印办公设备有限公司（虚构）\n供货品类：打印机\n工商登记状态：存续\n单价：2490 元\n可供数量：30 台\n交货期：4 个工作日\n样例企业与交易均为虚构，仅用于采购系统验收。",
+        "checked": true
+      },
+      {
+        "company": "拓墨办公设备有限公司",
+        "page": 3,
+        "stock": 42,
+        "unit": 3190,
+        "days": 5,
+        "total": 95700,
+        "reviewed": true,
+        "matchingChunk": "05153b7a-5b83-4631-a90d-cdb2d676e63f",
+        "sourceExcerpt": "供应商报价单\n\n演练资料 / 报价编号 MIXED-SCAN-003\n\n供应商名称：拓墨办公设备有限公司（虚构）\n供货品类: 打印机\n\n工商登记状态: 存续\n\n单价: 3190 元\n\n可供数量: 42台\n\n交货期: 5 个工作日\n\n样例公司和报价均为虚构，仅用于验收。",
+        "checked": true
+      }
+    ],
+    "ocrCallsAfterConfirmation": 0,
+    "browserOpenedPhysicalPage": 3,
+    "autoRepairedQuantityPreserved": true,
+    "originalStockUnitPreserved": true
+  },
+  "testRuntime": {
+    "apiImage": "sha256:c82bb4d4052a9c86a73842e25b8bdce246b480df9bda3a7130a208d8b59cb3f8",
+    "frontendImage": "sha256:71b983e1ce4265dde55134513ff450a7a5f47fb9471f1776f1de7668fff64519",
+    "procurementModelProvider": "mock",
+    "ocrEngine": "Tesseract"
+  }
+}

@@ -1,0 +1,249 @@
+{
+  "date": "2026-12-07T21:38:23",
+  "day": 3,
+  "mode": "real_http_sqlite",
+  "passed": 15,
+  "records": [
+    {
+      "case": "A创建草稿",
+      "method": "POST",
+      "path": "/purchases",
+      "actor": "employee_a",
+      "status": 201,
+      "body": {
+        "id": "8cb6018b-ead8-437b-8a8f-4e7f4471175e",
+        "owner": "employee_a",
+        "title": "课堂打印机采购",
+        "category": "打印机",
+        "item_description": "彩色A4打印扫描一体机",
+        "quantity": 10,
+        "unit_price_limit": "3500.00",
+        "total_budget": "35000.00",
+        "purpose": "研发部办公打印和合同扫描",
+        "status": "DRAFT",
+        "version": 0,
+        "round": 0
+      }
+    },
+    {
+      "case": "缺少登录",
+      "method": "GET",
+      "path": "/purchases",
+      "actor": null,
+      "status": 401,
+      "body": {
+        "error": {
+          "code": "UNAUTHORIZED",
+          "message": "需要登录"
+        }
+      }
+    },
+    {
+      "case": "B读取A",
+      "method": "GET",
+      "path": "/purchases/8cb6018b-ead8-437b-8a8f-4e7f4471175e",
+      "actor": "employee_b",
+      "status": 403,
+      "body": {
+        "error": {
+          "code": "FORBIDDEN",
+          "message": "只能操作本人申请"
+        }
+      }
+    },
+    {
+      "case": "经理无申请创建权限",
+      "method": "POST",
+      "path": "/purchases",
+      "actor": "manager",
+      "status": 403,
+      "body": {
+        "error": {
+          "code": "FORBIDDEN",
+          "message": "缺少操作权限"
+        }
+      }
+    },
+    {
+      "case": "草稿编辑CAS",
+      "method": "PATCH",
+      "path": "/purchases/8cb6018b-ead8-437b-8a8f-4e7f4471175e",
+      "actor": "employee_a",
+      "status": 200,
+      "body": {
+        "id": "8cb6018b-ead8-437b-8a8f-4e7f4471175e",
+        "owner": "employee_a",
+        "title": "课堂打印机采购",
+        "category": "打印机",
+        "item_description": "彩色A4打印扫描一体机",
+        "quantity": 12,
+        "unit_price_limit": "3500.00",
+        "total_budget": "42000.00",
+        "purpose": "研发部办公打印和合同扫描",
+        "status": "DRAFT",
+        "version": 1,
+        "round": 0
+      }
+    },
+    {
+      "case": "旧版本编辑",
+      "method": "PATCH",
+      "path": "/purchases/8cb6018b-ead8-437b-8a8f-4e7f4471175e",
+      "actor": "employee_a",
+      "status": 409,
+      "body": {
+        "error": {
+          "code": "STATE_CONFLICT",
+          "message": "版本已变化，请刷新后重试"
+        }
+      }
+    },
+    {
+      "case": "草稿取消",
+      "method": "POST",
+      "path": "/purchases/8cb6018b-ead8-437b-8a8f-4e7f4471175e/cancel",
+      "actor": "employee_a",
+      "status": 200,
+      "body": {
+        "id": "8cb6018b-ead8-437b-8a8f-4e7f4471175e",
+        "owner": "employee_a",
+        "title": "课堂打印机采购",
+        "category": "打印机",
+        "item_description": "彩色A4打印扫描一体机",
+        "quantity": 12,
+        "unit_price_limit": "3500.00",
+        "total_budget": "42000.00",
+        "purpose": "研发部办公打印和合同扫描",
+        "status": "CANCELLED",
+        "version": 2,
+        "round": 0
+      }
+    },
+    {
+      "case": "取消状态不能直接编辑",
+      "method": "PATCH",
+      "path": "/purchases/8cb6018b-ead8-437b-8a8f-4e7f4471175e",
+      "actor": "employee_a",
+      "status": 409,
+      "body": {
+        "error": {
+          "code": "STATE_CONFLICT",
+          "message": "仅草稿可编辑，审批中先撤销"
+        }
+      }
+    },
+    {
+      "case": "转回草稿",
+      "method": "POST",
+      "path": "/purchases/8cb6018b-ead8-437b-8a8f-4e7f4471175e/reopen",
+      "actor": "employee_a",
+      "status": 200,
+      "body": {
+        "id": "8cb6018b-ead8-437b-8a8f-4e7f4471175e",
+        "owner": "employee_a",
+        "title": "课堂打印机采购",
+        "category": "打印机",
+        "item_description": "彩色A4打印扫描一体机",
+        "quantity": 12,
+        "unit_price_limit": "3500.00",
+        "total_budget": "42000.00",
+        "purpose": "研发部办公打印和合同扫描",
+        "status": "DRAFT",
+        "version": 3,
+        "round": 0
+      }
+    },
+    {
+      "case": "第二条草稿",
+      "method": "POST",
+      "path": "/purchases",
+      "actor": "employee_a",
+      "status": 201,
+      "body": {
+        "id": "fa02380d-6bec-4d9c-a4be-e9cad1373b40",
+        "owner": "employee_a",
+        "title": "课堂打印机采购",
+        "category": "打印机",
+        "item_description": "彩色A4打印扫描一体机",
+        "quantity": 10,
+        "unit_price_limit": "3500.00",
+        "total_budget": "35000.00",
+        "purpose": "研发部办公打印和合同扫描",
+        "status": "DRAFT",
+        "version": 0,
+        "round": 0
+      }
+    },
+    {
+      "case": "批量中含过期版本",
+      "method": "POST",
+      "path": "/purchases/batch-delete",
+      "actor": "employee_a",
+      "status": 409,
+      "body": {
+        "error": {
+          "code": "STATE_CONFLICT",
+          "message": "版本已变化，请刷新后重试"
+        }
+      }
+    },
+    {
+      "case": "整批失败后第二条仍存在",
+      "method": "GET",
+      "path": "/purchases/fa02380d-6bec-4d9c-a4be-e9cad1373b40",
+      "actor": "employee_a",
+      "status": 200,
+      "body": {
+        "id": "fa02380d-6bec-4d9c-a4be-e9cad1373b40",
+        "owner": "employee_a",
+        "title": "课堂打印机采购",
+        "category": "打印机",
+        "item_description": "彩色A4打印扫描一体机",
+        "quantity": 10,
+        "unit_price_limit": "3500.00",
+        "total_budget": "35000.00",
+        "purpose": "研发部办公打印和合同扫描",
+        "status": "DRAFT",
+        "version": 0,
+        "round": 0
+      }
+    },
+    {
+      "case": "合法批量删除",
+      "method": "POST",
+      "path": "/purchases/batch-delete",
+      "actor": "employee_a",
+      "status": 200,
+      "body": {
+        "deleted_ids": [
+          "8cb6018b-ead8-437b-8a8f-4e7f4471175e",
+          "fa02380d-6bec-4d9c-a4be-e9cad1373b40"
+        ]
+      }
+    },
+    {
+      "case": "删除后详情404",
+      "method": "GET",
+      "path": "/purchases/8cb6018b-ead8-437b-8a8f-4e7f4471175e",
+      "actor": "employee_a",
+      "status": 404,
+      "body": {
+        "error": {
+          "code": "NOT_FOUND",
+          "message": "申请不存在"
+        }
+      }
+    },
+    {
+      "case": "重启后仍不显示已删除",
+      "method": "GET",
+      "path": "/purchases",
+      "actor": "employee_a",
+      "status": 200,
+      "body": {
+        "items": [],
+        "total": 0
+      }
+    }
+  ]
+}
